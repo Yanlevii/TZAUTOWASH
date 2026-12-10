@@ -353,14 +353,15 @@ function precoTexto(p) {
   if (p && p.min != null) return 'a partir de ' + real(p.min);
   return String(p).toLowerCase();
 }
-function valorHTML(preco, promo, cond) {
-  if (natal && promo != null) return `<span class="sr">De </span><s>${real(preco)}</s><span class="sr"> por </span><b>${real(promo)}</b>${cond ? ` <small>${esc(cond)}</small>` : ''}`;
+function valorHTML(preco, promo, cond, de) {
+  if (natal && promo != null) return `<span class="sr">De </span><s>${real(de != null ? de : preco)}</s><span class="sr"> por </span><b>${real(promo)}</b>${cond ? ` <small>${esc(cond)}</small>` : ''}`;
   if (typeof preco === 'number') return `<b>${real(preco)}</b>`;
   if (preco && preco.min != null) return `<small>a partir de</small> <b>${real(preco.min)}</b>`;
   return `<b class="txt">${esc(preco)}</b>`;
 }
-function linhaHTML([rot, preco, promo, cond]) {
-  return `<div class="linha${rot ? '' : ' unica'}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valorHTML(preco, promo, cond)}</span></div>`;
+function linhaHTML(l) {
+  const [rot, preco, promo, cond] = l;
+  return `<div class="linha${rot ? '' : ' unica'}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valorHTML(preco, promo, cond, l.de)}</span></div>`;
 }
 const linhasDoServico = s => s.p || (s.lista || []).map(i => [i.curto || i.nome, i.preco]);
 
@@ -386,7 +387,7 @@ function valorItem(item, tipo) {
     rot, emPromo, curto,
     cond: emPromo ? cond || '' : '',
     numero: emPromo ? promo : typeof preco === 'number' ? preco : null,
-    completo: emPromo ? `${curto} (oferta de Natal, de ${real(preco)})` : curto,
+    completo: emPromo ? `${curto} (oferta de Natal, de ${real(l.de != null ? l.de : preco)})` : curto,
   };
 }
 const exato = v => !!v && v.numero != null && !v.cond;
@@ -584,8 +585,9 @@ function natalHTML() {
     /* Economia: a maior entre os tamanhos ("até" quando os valores mudam de um tamanho para outro). */
     let economia = '';
     if (promos.length) {
-      const maior = promos.reduce((a, l) => (l[1] - l[2] > a[1] - a[2] ? l : a));
-      const valor = maior[1] - maior[2], igual = promos.every(l => l[1] - l[2] === valor);
+      const dif = l => (l.de != null ? l.de : l[1]) - l[2];
+      const maior = promos.reduce((a, l) => (dif(l) > dif(a) ? l : a));
+      const valor = dif(maior), igual = promos.every(l => dif(l) === valor);
       economia = `Economia de ${igual ? '' : 'até '}${real(valor)}${maior[3] ? ' ' + maior[3] : ''}`;
     }
     const unica = linhas.length === 1 && promos.length === 1 ? promos[0] : null;

@@ -365,8 +365,8 @@ function linhaDoTipo(it, tipo) {
 function precoDe(it, tipo, comNatal) {
   const l = linhaDoTipo(it, tipo);
   if (!l) return null;
-  const [rot, p, promo, cond] = l;
-  if (comNatal && HOJE_NATAL && promo != null) return { v: promo, aviso: `Oferta de Natal (de ${brl(p)})${cond ? ' ' + cond : ''}`, natalTxt: `Oferta de Natal: de ${brl(p)} por ${brl(promo)}${cond ? ' ' + cond : ''}.`, rot };
+  const [rot, p, promo, cond] = l, de = l.de != null ? l.de : p;
+  if (comNatal && HOJE_NATAL && promo != null) return { v: promo, aviso: `Oferta de Natal (de ${brl(de)})${cond ? ' ' + cond : ''}`, natalTxt: `Oferta de Natal: de ${brl(de)} por ${brl(promo)}${cond ? ' ' + cond : ''}.`, rot };
   if (typeof p === 'number') return { v: p, aviso: '', rot };
   if (p && p.min != null) return { v: p.min, aviso: `Preço "a partir de". Confira o valor após a avaliação.`, rot };
   return { v: 0, aviso: `${p}: preencha o valor.`, rot };

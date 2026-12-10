@@ -7,6 +7,8 @@
          { min: 300 } → a partir de R$ 300
       'Sob orçamento' → texto
   Linha de preço: [rótulo, preço, preçoNatal, condiçãoNatal]
+  Brindes de Natal (natal.inclui) entram no desconto: o "De" mostra o preço do serviço + o valor dos brindes.
+  Ex.: Polimento Técnico R$ 499 + Fusso Coat R$ 100 = de R$ 599 por R$ 380. Preço "a partir de" conta pelo mínimo.
   Rótulo vazio ('') mostra só o valor.
 */
 
@@ -157,6 +159,7 @@ const CATEGORIAS = [
           titulo: 'Combo de Natal TZ Protection',
           brinde: 'Valores normais da vitrificação, com vitrificação do par de faróis e dos plásticos externos de brinde.',
           curto: 'vitrificação do par de faróis e dos plásticos externos',
+          inclui: ['vit-farois', 'vit-plasticos-ext'],
           obs: ['A vitrificação dos faróis não inclui restauração, lixamento ou correção de danos existentes.', 'Utilizamos produtos específicos e compatíveis com cada superfície.'],
         },
       },
@@ -343,6 +346,22 @@ const CATEGORIAS = [
     },
   },
 ];
+
+/* Natal: soma o valor dos brindes ao "De" de cada linha (linha.de). Sem preço de Natal, o cliente paga o preço normal
+   e o desconto é o valor dos brindes. Calculado aqui para valer no site, no orçamento e no PDF. */
+(() => {
+  const preco = {};
+  for (const c of CATEGORIAS) for (const s of c.servicos) for (const i of s.lista || [])
+    preco[i.id] = typeof i.preco === 'number' ? i.preco : i.preco && i.preco.min != null ? i.preco.min : 0;
+  for (const c of CATEGORIAS) for (const s of c.servicos) {
+    const ids = s.natal && s.natal.inclui;
+    if (!ids || !s.p) continue;
+    const extra = ids.reduce((t, id) => t + (preco[id] || 0), 0);
+    if (!extra) continue;
+    s.natal.valorBrinde = extra;
+    for (const l of s.p) if (typeof l[1] === 'number') { l.de = l[1] + extra; if (l[2] == null) l[2] = l[1]; }
+  }
+})();
 
 // Adicionais oferecidos no formulário de orçamento, por tipo de veículo (ids acima).
 const ADICIONAIS = {
