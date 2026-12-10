@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerenciamento | TZ Auto Wash</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070708">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/tz-icone.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+body { background: radial-gradient(900px 500px at 100% -10%, rgba(216,176,98,.08), transparent 60%), var(--bg); min-height: 100vh; }
+.g-topo { position: sticky; top: 0; z-index: 30; background: rgba(7,7,8,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.g-topo .wrap { display: flex; align-items: center; gap: 14px; height: 68px; }
+.g-topo .marca { margin-right: auto; }
+.g-topo .marca-tz { width: 38px; height: 32px; }
+.g-sub { font: 600 11px/1 var(--f-txt); letter-spacing: .2em; text-transform: uppercase; color: var(--ouro); }
+.abas { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.abas button { border: 0; background: transparent; color: var(--mut); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.abas button[aria-selected="true"] { background: var(--ouro-bg); color: var(--ouro2); }
+@media (max-width: 640px) { .g-topo .marca-txt { display: none; } .abas button { padding: 9px 10px; font-size: 13px; } }
+main.g { padding: 28px 0 120px; }
+.g h1 { font: 700 clamp(34px, 5vw, 52px)/.95 var(--f-disp); text-transform: uppercase; }
+.g h2 { font: 600 12px/1 var(--f-txt); letter-spacing: .2em; text-transform: uppercase; color: var(--ouro); margin: 30px 0 12px; display: flex; align-items: center; gap: 10px; }
+.g h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
+.painel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.g-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 960px) { .g-grid { grid-template-columns: 1fr; } }
+.c2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 560px) { .c2, .c3 { grid-template-columns: 1fr; } .c3 > :first-child { grid-column: auto; } }
+.campo + .campo, .c2 + .campo, .campo + .c2 { margin-top: 12px; }
+.c2 > .campo, .c3 > .campo { margin-top: 0; align-content: start; }
+.campo input[type=date] { min-height: 48px; }
+.tipos-op { margin-top: 4px; }
+.item { position: relative; padding: 16px; border-radius: 14px; border: 1px solid var(--line); border-left: 3px solid var(--ouro); background: #0b0b0d; margin-bottom: 10px; }
+.item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font: 600 11px/1 var(--f-txt); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.item-top .acoes-i { display: flex; gap: 6px; }
+.mini { border: 1px solid var(--line2); background: transparent; color: var(--mut); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.mini:hover { color: var(--txt); border-color: var(--ouro); }
+.mini.perigo:hover { color: #ff9aa2; border-color: #ff9aa2; }
+.item .sub-t { text-align: right; margin-top: 10px; color: var(--ouro2); font-weight: 600; font-size: 14px; }
+.item .aviso-p { font-size: 12px; color: #f3d6a0; margin-top: 6px; }
+.add-linha { display: flex; gap: 8px; }
+.add-linha select { flex: 1; min-width: 0; }
+@media (max-width: 560px) { .add-linha { flex-direction: column; } }
+.resumo-g { position: sticky; top: 88px; }
+.tot { display: flex; justify-content: space-between; padding: 8px 0; color: var(--mut); font-size: 15px; }
+.tot.grande { border-top: 1px solid rgba(216,176,98,.4); margin-top: 8px; padding-top: 16px; color: var(--txt); align-items: baseline; }
+.tot.grande b { font: 700 40px/1 var(--f-disp); background: var(--grad-ouro); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btns { display: grid; gap: 8px; margin-top: 18px; }
+.btns .btn { width: 100%; }
+.msg { min-height: 1.3em; font-size: 13.5px; color: var(--mut); margin-top: 10px; text-align: center; }
+.msg.ok { color: #8ee6a8; } .msg.erro { color: #ff9aa2; }
+.switch { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--prata); cursor: pointer; margin-top: 12px; }
+.switch input { width: 18px; height: 18px; accent-color: var(--ouro); }
+.fotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.fotos div { position: relative; }
+.fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.fotos button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.75); color: #fff; cursor: pointer; }
+.hist { display: grid; gap: 10px; }
+.hist-item { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.hist-item .num { font: 700 22px/1 var(--f-disp); color: var(--ouro2); }
+.hist-item b { display: block; font-weight: 600; }
+.hist-item small { color: var(--mut); font-size: 13px; }
+.hist-item .valor-h { font: 700 22px/1 var(--f-disp); text-align: right; }
+.hist-item .acoes-h { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.busca { margin-bottom: 14px; }
+.vazio-g { padding: 40px 20px; text-align: center; color: var(--mut); border: 1px dashed var(--line2); border-radius: 16px; }
+.trava { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: radial-gradient(700px 400px at 50% 0%, rgba(216,176,98,.12), transparent 60%), var(--bg); }
+.trava form { width: min(380px, 100%); text-align: center; }
+.trava svg { width: 72px; height: 60px; margin: 0 auto 18px; }
+.trava h1 { font: 700 34px/1 var(--f-disp); text-transform: uppercase; }
+.trava p { color: var(--mut); font-size: 14px; margin: 10px 0 20px; }
+.trava input { text-align: center; font-size: 24px; letter-spacing: .5em; padding: 14px; }
+.trava input::placeholder { letter-spacing: normal; font-size: 15px; }
+.trava .btn { width: 100%; margin-top: 12px; }
+.trava .link { background: none; border: 0; color: var(--mut2); font-size: 13px; margin-top: 16px; cursor: pointer; text-decoration: underline; }
+.dica { font-size: 12.5px; color: var(--mut2); margin-top: 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="tz-prata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#d6d6d6"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".6" stop-color="#c4c4c4"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient>
+    <symbol id="tz" viewBox="0 0 120 100"><path d="M0 0H120V16L74 84H120V100H52V84L98 16H36V100H20V16H0Z" fill="url(#tz-prata)"/></symbol>
+  </defs>
+</svg>
+
+<!-- Trava com PIN: evita curiosos neste aparelho. Os dados ficam só no navegador deste aparelho. -->
+<div class="trava" id="trava">
+  <form id="travaForm" autocomplete="off">
+    <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg>
+    <h1 id="travaTitulo">Área da equipe</h1>
+    <p id="travaTexto">Digite o PIN para entrar.</p>
+    <label class="sr" for="pin">PIN</label>
+    <input class="campo-pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required autocomplete="off" style="width:100%;border-radius:12px;border:1px solid var(--line2);background:#0a0a0c">
+    <input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" placeholder="Repita o PIN" autocomplete="off" hidden style="width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line2);background:#0a0a0c" aria-label="Repita o PIN">
+    <button class="btn btn-ouro" type="submit">Entrar</button>
+    <p class="msg erro" id="travaMsg" role="alert"></p>
+    <a class="link" href="index.html" style="display:block">Voltar para o site</a>
+  </form>
+</div>
+
+<header class="g-topo">
+  <div class="wrap">
+    <a class="marca" href="index.html" aria-label="Voltar para o site"><svg class="marca-tz" viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg><span class="marca-txt"><span class="g-sub">Gerenciamento</span></span></a>
+    <div class="abas" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="aba-orc" id="t-orc">Orçamento</button>
+      <button role="tab" aria-selected="false" aria-controls="aba-hist" id="t-hist">Histórico</button>
+      <button role="tab" aria-selected="false" aria-controls="aba-aj" id="t-aj">Ajustes</button>
+    </div>
+  </div>
+</header>
+
+<main class="g wrap">
+  <!-- Orçamento -->
+  <section id="aba-orc" role="tabpanel" aria-labelledby="t-orc">
+    <h1>Orçamento em PDF</h1>
+    <p style="color:var(--mut);margin-top:8px">Os preços vêm do catálogo do site, sempre atualizados. Você pode editar tudo antes de gerar.</p>
+    <div class="g-grid">
+      <div>
+        <h2>Cliente</h2>
+        <div class="painel">
+          <div class="c2">
+            <label class="campo">Nome<input id="cli" maxlength="80" autocomplete="off"></label>
+            <label class="campo">WhatsApp<input id="tel" inputmode="tel" maxlength="20" placeholder="(85) 9 0000-0000" autocomplete="off"></label>
+          </div>
+          <label class="campo">Veículo<input id="vei" maxlength="80" placeholder="Modelo, ano e placa" autocomplete="off"></label>
+          <label class="campo"><span>Endereço / bairro <span class="opc">(opcional)</span></span><input id="end" maxlength="120" autocomplete="off"></label>
+          <fieldset style="border:0;padding:0;margin:12px 0 0">
+            <legend class="campo" style="margin-bottom:8px">Tipo de veículo (define os preços)</legend>
+            <div class="tipos-op" id="tipos">
+              <label class="chip"><input type="radio" name="tipo" value="hs" checked><span>Hatch ou sedan</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="suv"><span>SUV</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="cam"><span>Caminhonete</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="moto"><span>Moto</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <h2>Dados do orçamento</h2>
+        <div class="painel c3">
+          <label class="campo">Número<input id="num" maxlength="12"></label>
+          <label class="campo">Data<input type="date" id="dt"></label>
+          <label class="campo">Validade<input type="date" id="val"></label>
+        </div>
+
+        <h2>Serviços</h2>
+        <div id="itens"></div>
+        <div class="add-linha">
+          <label class="sr" for="pre">Serviço do catálogo</label>
+          <select id="pre" style="padding:13px 14px;border-radius:12px;border:1px solid var(--line2);background:#0a0a0c"></select>
+          <button class="btn btn-p" type="button" id="add">+ Adicionar</button>
+          <button class="btn btn-p" type="button" id="addLivre">+ Item livre</button>
+        </div>
+        <label class="switch" id="natalSw" hidden><input type="checkbox" id="usaNatal" checked> Usar preços da campanha de Natal nos itens novos</label>
+
+        <h2>Desconto e pagamento</h2>
+        <div class="painel">
+          <div class="c2">
+            <label class="campo">Tipo de desconto<select id="dtipo"><option value="p">Percentual (%)</option><option value="v">Valor (R$)</option></select></label>
+            <label class="campo">Desconto<input id="dval" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+          </div>
+          <label class="campo">Forma de pagamento<input id="pag" maxlength="160"></label>
+          <label class="campo">Observações<textarea id="obs" rows="4" maxlength="1200"></textarea></label>
+          <label class="switch"><input type="checkbox" id="usaRegras" checked> Incluir as condições de atendimento no PDF</label>
+        </div>
+
+        <h2>Fotos do veículo <span class="opc" style="letter-spacing:0;text-transform:none">(opcional)</span></h2>
+        <div class="painel">
+          <input type="file" id="fo" accept="image/*" multiple hidden>
+          <button class="btn btn-p" type="button" id="fob" style="width:100%">+ Adicionar fotos</button>
+          <div class="fotos" id="th"></div>
+          <p class="dica">As fotos entram no PDF, mas não ficam salvas no histórico.</p>
+        </div>
+      </div>
+
+      <aside class="resumo-g">
+        <h2>Resumo</h2>
+        <div class="painel" style="border-color:rgba(216,176,98,.35)">
+          <div class="tot"><span>Subtotal</span><span id="t1">R$ 0,00</span></div>
+          <div class="tot"><span>Desconto</span><span id="t2">R$ 0,00</span></div>
+          <div class="tot grande"><span>Total</span><b id="t3">R$ 0,00</b></div>
+          <div class="btns">
+            <button class="btn btn-ouro" type="button" id="pdf">Gerar PDF</button>
+            <button class="btn" type="button" id="salvar">Salvar no histórico</button>
+            <button class="btn btn-zap" type="button" id="zapCli">Enviar resumo no WhatsApp do cliente</button>
+            <button class="btn btn-p" type="button" id="novo">Novo orçamento</button>
+          </div>
+          <p class="msg" id="msg" role="status"></p>
+          <p class="dica">No WhatsApp vai o texto do orçamento. Para mandar o PDF, anexe o arquivo gerado na conversa.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Histórico -->
+  <section id="aba-hist" role="tabpanel" aria-labelledby="t-hist" hidden>
+    <h1>Histórico</h1>
+    <p style="color:var(--mut);margin:8px 0 20px">Orçamentos salvos neste aparelho. Faça um backup de vez em quando.</p>
+    <label class="campo busca">Buscar<input id="busca" placeholder="Cliente, veículo ou número" autocomplete="off"></label>
+    <div class="hist" id="hist"></div>
+    <div class="acoes" style="margin-top:20px">
+      <button class="btn btn-p" type="button" id="exportar">Baixar backup</button>
+      <button class="btn btn-p" type="button" id="importarB">Restaurar backup</button>
+      <input type="file" id="importar" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <!-- Ajustes -->
+  <section id="aba-aj" role="tabpanel" aria-labelledby="t-aj" hidden>
+    <h1>Ajustes</h1>
+    <h2>Empresa no PDF</h2>
+    <div class="painel">
+      <label class="campo">Nome<input id="emp" maxlength="60"></label>
+      <label class="campo">Contato (telefone, Instagram, cidade)<input id="empc" maxlength="140"></label>
+    </div>
+    <h2>Padrões de novos orçamentos</h2>
+    <div class="painel">
+      <div class="c2">
+        <label class="campo">Validade (dias)<input id="valDias" type="number" min="1" max="90" inputmode="numeric"></label>
+        <label class="campo">Próximo número<input id="proxNum" type="number" min="1" inputmode="numeric"></label>
+      </div>
+      <label class="campo">Forma de pagamento<input id="pagPad" maxlength="160"></label>
+      <label class="campo">Observações<textarea id="obsPad" rows="4" maxlength="1200"></textarea></label>
+      <button class="btn btn-p" type="button" id="salvarAj" style="margin-top:14px">Salvar ajustes</button>
+      <p class="msg" id="msgAj" role="status"></p>
+    </div>
+    <h2>Acesso</h2>
+    <div class="painel">
+      <p style="color:var(--mut);font-size:14px">O PIN só impede que outra pessoa abra esta área neste aparelho. Os orçamentos ficam guardados no navegador deste aparelho; se limpar os dados do navegador, eles somem (por isso o backup).</p>
+      <div class="acoes" style="margin-top:14px">
+        <button class="btn btn-p" type="button" id="trocarPin">Trocar PIN</button>
+        <button class="btn btn-p" type="button" id="sair">Sair</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="dados.js"></script>
+<script src="assets/js/jspdf.umd.min.js" defer></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const brl = v => 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const num = v => { const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const numCampo = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; };
+const iso = d => { d = new Date(d); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fd = s => { if (!s) return '-'; const a = s.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; };
+const CH = { pin: 'tzg-pin', aj: 'tzg-ajustes', hist: 'tzg-historico', sess: 'tzg-sessao' };
+const ler = (k, pad) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : pad; } catch (e) { return pad; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+/* ---------- Trava com PIN (SHA-256 com sal; é uma trava local, não um login) ---------- */
+function sha256(ascii) {
+  const r = (v, a) => (v >>> a) | (v << (32 - a));
+  let res = '', words = [], len = ascii.length * 8, hash = [], k = [], pc = 0, isC = {};
+  for (let c = 2; pc < 64; c++) if (!isC[c]) { for (let i = 0; i < 313; i += c) isC[i] = c; hash[pc] = (Math.pow(c, .5) * 4294967296) | 0; k[pc++] = (Math.pow(c, 1 / 3) * 4294967296) | 0; }
+  hash = hash.slice(0, 8); ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+  words[words.length] = (len / 4294967296) | 0; words[words.length] = len;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), old = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      const t1 = hash[7] + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (r(w15, 7) ^ r(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (r(w2, 17) ^ r(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0; hash.length = 8;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) { const b = (hash[i] >> (j * 8)) & 255; res += (b < 16 ? '0' : '') + b.toString(16); }
+  return res;
+}
+let modoTrava = 'entrar';
+function prepararTrava() {
+  const salvo = ler(CH.pin, null);
+  let sessao = false;
+  try { sessao = sessionStorage.getItem(CH.sess) === '1'; } catch (e) { /* sem sessão */ }
+  if (salvo && sessao) { $('trava').hidden = true; return; }
+  modoTrava = salvo ? 'entrar' : 'criar';
+  $('travaTitulo').textContent = salvo ? 'Área da equipe' : 'Criar PIN';
+  $('travaTexto').textContent = salvo ? 'Digite o PIN para entrar.' : 'Escolha um PIN de 4 a 8 números para proteger esta área neste aparelho.';
+  $('pin2').hidden = !!salvo;
+  $('pin2').required = !salvo;
+  $('trava').hidden = false;
+  setTimeout(() => $('pin').focus(), 50);
+}
+$('travaForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = $('pin').value.trim();
+  if (!/^\d{4,8}$/.test(p)) { $('travaMsg').textContent = 'Use de 4 a 8 números.'; return; }
+  if (modoTrava !== 'entrar') {
+    if (p !== $('pin2').value.trim()) { $('travaMsg').textContent = 'Os PINs não conferem.'; return; }
+    const sal = Math.random().toString(36).slice(2);
+    gravar(CH.pin, { sal, h: sha256(sal + p) });
+  } else {
+    const s = ler(CH.pin, {});
+    if (sha256(s.sal + p) !== s.h) { $('travaMsg').textContent = 'PIN incorreto.'; $('pin').value = ''; return; }
+  }
+  try { sessionStorage.setItem(CH.sess, '1'); } catch (e) { /* ok */ }
+  $('pin').value = $('pin2').value = ''; $('travaMsg').textContent = '';
+  $('trava').hidden = true;
+});
+$('trocarPin').onclick = () => { modoTrava = 'trocar'; $('travaTitulo').textContent = 'Novo PIN'; $('travaTexto').textContent = 'Digite e repita o novo PIN.'; $('pin2').hidden = false; $('pin2').required = true; $('trava').hidden = false; $('pin').focus(); };
+$('sair').onclick = () => { try { sessionStorage.removeItem(CH.sess); } catch (e) { /* ok */ } prepararTrava(); };
+
+/* ---------- Abas ---------- */
+const ABAS = [['t-orc', 'aba-orc'], ['t-hist', 'aba-hist'], ['t-aj', 'aba-aj']];
+function abrirAba(id) {
+  for (const [t, p] of ABAS) { $(t).setAttribute('aria-selected', String(t === id)); $(p).hidden = t !== id; }
+  if (id === 't-hist') desenharHist();
+  scrollTo(0, 0);
+}
+for (const [t] of ABAS) $(t).onclick = () => abrirAba(t);
+
+/* ---------- Ajustes ---------- */
+const AJ_PAD = {
+  emp: EMPRESA.nome,
+  empc: `${EMPRESA.telefone} · @${EMPRESA.instagram} · ${EMPRESA.cidade}`,
+  valDias: 7, proxNum: 1,
+  pag: 'Pix, cartão ou dinheiro',
+  obs: 'Valor final confirmado após a avaliação das condições do veículo e do local de atendimento. Serviços adicionais somente mediante autorização do cliente.',
+};
+let AJ = Object.assign({}, AJ_PAD, ler(CH.aj, {}));
+function mostrarAjustes() { $('emp').value = AJ.emp; $('empc').value = AJ.empc; $('valDias').value = AJ.valDias; $('proxNum').value = AJ.proxNum; $('pagPad').value = AJ.pag; $('obsPad').value = AJ.obs; }
+$('salvarAj').onclick = () => {
+  AJ = { emp: $('emp').value.trim() || AJ_PAD.emp, empc: $('empc').value.trim(), valDias: Math.max(1, Math.round(numCampo($('valDias').value)) || 7), proxNum: Math.max(1, Math.round(numCampo($('proxNum').value)) || 1), pag: $('pagPad').value.trim(), obs: $('obsPad').value.trim() };
+  gravar(CH.aj, AJ);
+  $('msgAj').textContent = 'Ajustes salvos.'; $('msgAj').className = 'msg ok';
+};
+
+/* ---------- Catálogo (lido do dados.js do site) ---------- */
+const HOJE_NATAL = (() => {
+  if (CAMPANHA.natalAtivo !== true) return false;
+  const t = String(CAMPANHA.natalAte || '').trim();
+  if (!t) return true;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if (!m) return false;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59, 999);
+  return d.getMonth() === +m[2] - 1 && Date.now() <= d.getTime();
+})();
+const ROT = { hs: [HS], suv: [SC, SUV], cam: [SC, CAM], moto: [] };
+const ROT_VEIC = [HS, SC, SUV, CAM];
+const CAT = [];
+for (const c of CATEGORIAS) for (const s of c.servicos) {
+  const inc = s.inclui ? 'Inclui: ' + s.inclui.map(t => t.charAt(0).toLowerCase() + t.slice(1)).join(', ') + '.' : '';
+  if (s.p) CAT.push({ id: s.id, nome: s.nome, desc: [s.desc, inc].filter(Boolean).join(' '), linhas: s.p, cat: c, natal: s.natal });
+  for (const i of s.lista || []) {
+    const inf = c.info && c.info.itens.find(([t]) => i.nome.toLowerCase().includes(t.toLowerCase()));
+    CAT.push({ id: i.id, nome: i.nome, desc: inf ? inf[1] : s.desc || '', linhas: [['', i.preco]], cat: c });
+  }
+}
+const tipoAtual = () => (document.querySelector('input[name="tipo"]:checked') || {}).value || 'hs';
+function linhaDoTipo(it, tipo) {
+  if (it.linhas.length === 1) return it.linhas[0];
+  return it.linhas.find(l => ROT[tipo].includes(l[0])) || null;
+}
+function precoDe(it, tipo, comNatal) {
+  const l = linhaDoTipo(it, tipo);
+  if (!l) return null;
+  const [rot, p, promo, cond] = l;
+  if (comNatal && HOJE_NATAL && promo != null) return { v: promo, aviso: `Oferta de Natal (de ${brl(p)})${cond ? ' ' + cond : ''}`, natalTxt: `Oferta de Natal: de ${brl(p)} por ${brl(promo)}${cond ? ' ' + cond : ''}.`, rot };
+  if (typeof p === 'number') return { v: p, aviso: '', rot };
+  if (p && p.min != null) return { v: p.min, aviso: `Preço "a partir de". Confira o valor após a avaliação.`, rot };
+  return { v: 0, aviso: `${p}: preencha o valor.`, rot };
+}
+function montarSelect() {
+  const tipo = tipoAtual(), veic = tipo === 'moto' ? 'moto' : 'carro';
+  let h = '';
+  for (const c of CATEGORIAS.filter(c => c.veiculo === veic)) {
+    const ops = CAT.filter(i => i.cat === c).map((it, k) => {
+      const pr = precoDe(it, tipo, $('usaNatal').checked);
+      if (!pr) return '';
+      const idx = CAT.indexOf(it);
+      return `<option value="${idx}">${esc(it.nome)}${pr.rot && !ROT_VEIC.includes(pr.rot) ? ' (' + esc(pr.rot.toLowerCase()) + ')' : ''} · ${pr.v ? brl(pr.v) : 'a definir'}</option>`;
+    }).join('');
+    h += `<optgroup label="${esc(c.titulo)}">${ops}</optgroup>`;
+  }
+  $('pre').innerHTML = h;
+}
+
+/* ---------- Itens e totais ---------- */
+let IT = [], IM = [], editando = null;
+function totais() {
+  const s = IT.reduce((a, i) => a + i.q * i.p, 0), dv = numCampo($('dval').value);
+  const d = $('dtipo').value === 'p' ? s * Math.min(Math.max(dv, 0), 100) / 100 : Math.min(Math.max(dv, 0), s);
+  $('t1').textContent = brl(s); $('t2').textContent = '- ' + brl(d); $('t3').textContent = brl(s - d);
+  return { s, d, t: s - d };
+}
+function desenharItens() {
+  $('itens').innerHTML = IT.length ? IT.map((it, i) => `<div class="item">
+    <div class="item-top"><span>Item ${i + 1}</span><span class="acoes-i">${i ? `<button class="mini" type="button" data-sobe="${i}" aria-label="Subir item ${i + 1}">↑</button>` : ''}<button class="mini perigo" type="button" data-r="${i}">Remover</button></span></div>
+    <label class="campo">Serviço<input data-i="${i}" data-k="n" maxlength="120"></label>
+    <label class="campo">Descrição (editável)<textarea data-i="${i}" data-k="d" rows="3" maxlength="900"></textarea></label>
+    <div class="c2" style="margin-top:12px"><label class="campo">Quantidade<input data-i="${i}" data-k="q" type="number" min="1" step="1" inputmode="numeric"></label><label class="campo">Preço unitário (R$)<input data-i="${i}" data-k="p" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+    ${it.aviso ? `<p class="aviso-p">${esc(it.aviso)}</p>` : ''}
+    <div class="sub-t" id="s${i}"></div></div>`).join('') : '<p class="vazio-g">Nenhum serviço ainda. Escolha no catálogo abaixo.</p>';
+  for (const e of document.querySelectorAll('[data-i]')) {
+    const it = IT[+e.dataset.i], k = e.dataset.k;
+    e.value = it[k];
+    e.oninput = () => { it[k] = (k === 'q' || k === 'p') ? numCampo(e.value) : e.value; sub(+e.dataset.i); totais(); };
+  }
+  for (const b of document.querySelectorAll('[data-r]')) b.onclick = () => { IT.splice(+b.dataset.r, 1); desenharItens(); };
+  for (const b of document.querySelectorAll('[data-sobe]')) b.onclick = () => { const i = +b.dataset.sobe; [IT[i - 1], IT[i]] = [IT[i], IT[i - 1]]; desenharItens(); };
+  IT.forEach((_, i) => sub(i)); totais();
+}
+function sub(i) { const e = $('s' + i); if (e) e.textContent = 'Subtotal: ' + brl(IT[i].q * IT[i].p); }
+$('add').onclick = () => {
+  const it = CAT[+$('pre').value]; if (!it) return;
+  const tipo = tipoAtual(), pr = precoDe(it, tipo, $('usaNatal').checked);
+  const rot = pr.rot && ROT_VEIC.includes(pr.rot) ? ` (${pr.rot})` : '';
+  let d = it.desc;
+  const natalAqui = HOJE_NATAL && $('usaNatal').checked && it.natal;
+  if (natalAqui || pr.natalTxt) d = 'Oferta de Natal' + (natalAqui ? ' (' + it.natal.titulo + ')' : '') + ': ' + (pr.natalTxt ? pr.natalTxt.replace('Oferta de Natal: ', '') + ' ' : '') + (natalAqui ? it.natal.brinde + ' ' : '') + d;
+  IT.push({ n: it.nome + rot, d, q: 1, p: pr.v, aviso: pr.aviso });
+  desenharItens();
+};
+$('addLivre').onclick = () => { IT.push({ n: '', d: '', q: 1, p: 0, aviso: '' }); desenharItens(); const ins = document.querySelectorAll('[data-k="n"]'); ins[ins.length - 1].focus(); };
+for (const r of document.querySelectorAll('input[name="tipo"]')) r.onchange = montarSelect;
+$('usaNatal').onchange = montarSelect;
+$('dval').oninput = totais; $('dtipo').onchange = totais;
+
+/* ---------- Fotos ---------- */
+$('fob').onclick = () => $('fo').click();
+$('fo').onchange = () => {
+  for (const f of $('fo').files) {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      IM.push({ u: c.toDataURL('image/jpeg', .82), w: c.width, h: c.height }); mostrarFotos();
+    }; im.src = r.result; };
+    r.readAsDataURL(f);
+  }
+  $('fo').value = '';
+};
+function mostrarFotos() {
+  $('th').innerHTML = IM.map((m, i) => `<div><img src="${m.u}" alt="Foto ${i + 1}"><button type="button" data-x="${i}" aria-label="Remover foto ${i + 1}">×</button></div>`).join('');
+  for (const b of document.querySelectorAll('[data-x]')) b.onclick = () => { IM.splice(+b.dataset.x, 1); mostrarFotos(); };
+}
+
+/* ---------- Estado do orçamento ---------- */
+const CAMPOS = ['cli', 'tel', 'vei', 'end', 'num', 'dt', 'val', 'dtipo', 'dval', 'pag', 'obs'];
+function estado() {
+  const o = { id: editando || Date.now().toString(36), tipo: tipoAtual(), itens: IT.map(i => ({ n: i.n, d: i.d, q: i.q, p: i.p })), regras: $('usaRegras').checked, total: totais().t, salvoEm: new Date().toISOString() };
+  for (const c of CAMPOS) o[c] = $(c).value;
+  return o;
+}
+function carregar(o, copia) {
+  for (const c of CAMPOS) $(c).value = o[c] == null ? '' : o[c];
+  const r = document.querySelector(`input[name="tipo"][value="${o.tipo || 'hs'}"]`); if (r) r.checked = true;
+  $('usaRegras').checked = o.regras !== false;
+  IT = (o.itens || []).map(i => Object.assign({ aviso: '' }, i));
+  IM = []; mostrarFotos();
+  editando = copia ? null : o.id;
+  if (copia) { $('num').value = proximoNumero(); $('dt').value = iso(Date.now()); $('val').value = iso(Date.now() + AJ.valDias * 864e5); }
+  montarSelect(); desenharItens();
+}
+const proximoNumero = () => String(AJ.proxNum).padStart(3, '0');
+function novo() {
+  editando = null;
+  for (const c of ['cli', 'tel', 'vei', 'end']) $(c).value = '';
+  $('num').value = proximoNumero(); $('dt').value = iso(Date.now()); $('val').value = iso(Date.now() + AJ.valDias * 864e5);
+  $('dtipo').value = 'p'; $('dval').value = 0; $('pag').value = AJ.pag; $('obs').value = AJ.obs; $('usaRegras').checked = true;
+  IT = []; IM = []; mostrarFotos(); montarSelect(); desenharItens();
+  aviso('');
+}
+function aviso(t, tipo) { $('msg').textContent = t; $('msg').className = 'msg' + (tipo ? ' ' + tipo : ''); }
+function salvar(silencioso) {
+  if (!IT.length) { aviso('Adicione pelo menos um serviço.', 'erro'); return false; }
+  const o = estado(), hist = ler(CH.hist, []);
+  const i = hist.findIndex(h => h.id === o.id);
+  if (i >= 0) hist[i] = o; else {
+    hist.unshift(o);
+    /* Número usado: o próximo passa a ser o seguinte. */
+    const n = parseInt(o.num, 10);
+    if (n >= AJ.proxNum) { AJ.proxNum = n + 1; gravar(CH.aj, AJ); }
+  }
+  editando = o.id;
+  if (!gravar(CH.hist, hist)) { aviso('Não foi possível salvar neste navegador.', 'erro'); return false; }
+  if (!silencioso) aviso('Salvo no histórico.', 'ok');
+  return true;
+}
+$('salvar').onclick = () => salvar(false);
+$('novo').onclick = novo;
+
+/* ---------- Histórico ---------- */
+function desenharHist() {
+  const q = $('busca').value.trim().toLowerCase(), hist = ler(CH.hist, []);
+  const lista = hist.filter(h => !q || [h.cli, h.vei, h.num, h.tel].join(' ').toLowerCase().includes(q));
+  $('hist').innerHTML = lista.length ? lista.map(h => `<article class="hist-item">
+    <span class="num">Nº ${esc(h.num || '-')}</span>
+    <div><b>${esc(h.cli || 'Sem nome')}</b><small>${esc(h.vei || '')}${h.vei ? ' · ' : ''}${fd(h.dt)} · ${h.itens.length} ${h.itens.length === 1 ? 'item' : 'itens'}</small></div>
+    <span class="valor-h">${brl(h.total || 0)}</span>
+    <div class="acoes-h"><button class="mini" type="button" data-abrir="${h.id}">Abrir</button><button class="mini" type="button" data-dup="${h.id}">Duplicar</button><button class="mini" type="button" data-pdfh="${h.id}">PDF</button><button class="mini perigo" type="button" data-del="${h.id}">Excluir</button></div>
+  </article>`).join('') : `<p class="vazio-g">${hist.length ? 'Nada encontrado.' : 'Nenhum orçamento salvo ainda.'}</p>`;
+}
+$('busca').oninput = desenharHist;
+$('hist').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const hist = ler(CH.hist, []), id = b.dataset.abrir || b.dataset.dup || b.dataset.pdfh || b.dataset.del, o = hist.find(h => h.id === id);
+  if (!o) return;
+  if (b.dataset.del) {
+    if (!confirm(`Excluir o orçamento Nº ${o.num} de ${o.cli || 'sem nome'}? Não dá para desfazer.`)) return;
+    gravar(CH.hist, hist.filter(h => h.id !== id)); desenharHist(); return;
+  }
+  carregar(o, !!b.dataset.dup); abrirAba('t-orc');
+  if (b.dataset.pdfh) gerarPDF();
+  else aviso(b.dataset.dup ? 'Cópia criada com um número novo. Salve para guardar.' : 'Orçamento aberto para edição.', 'ok');
+};
+$('exportar').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'tz-gerenciamento', versao: 1, ajustes: AJ, historico: ler(CH.hist, []) }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-tz-orcamentos-${iso(Date.now())}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('importarB').onclick = () => $('importar').click();
+$('importar').onchange = () => {
+  const f = $('importar').files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.app !== 'tz-gerenciamento' || !Array.isArray(d.historico)) throw 0;
+      const atual = ler(CH.hist, []), ids = new Set(atual.map(h => h.id));
+      const novos = d.historico.filter(h => h && h.id && !ids.has(h.id));
+      if (!confirm(`Restaurar ${novos.length} orçamento(s) do backup? Os que já estão aqui são mantidos.`)) return;
+      gravar(CH.hist, atual.concat(novos));
+      desenharHist();
+    } catch (e) { alert('Arquivo de backup inválido.'); }
+  };
+  r.readAsText(f); $('importar').value = '';
+};
+
+/* ---------- WhatsApp do cliente ---------- */
+$('zapCli').onclick = () => {
+  if (!IT.length) { aviso('Adicione pelo menos um serviço.', 'erro'); return; }
+  let tel = $('tel').value.replace(/\D/g, '');
+  if (tel.length >= 10 && tel.length <= 11) tel = '55' + tel;
+  const T = totais();
+  const linhas = [`Olá${$('cli').value.trim() ? ', ' + $('cli').value.trim().split(' ')[0] : ''}! Segue o orçamento Nº ${$('num').value} da ${AJ.emp}.`, ''];
+  if ($('vei').value.trim()) linhas.push(`Veículo: ${$('vei').value.trim()}`);
+  for (const i of IT) linhas.push(`• ${i.n}${i.q > 1 ? ' x' + i.q : ''}: ${brl(i.q * i.p)}`);
+  if (T.d > 0) linhas.push(`Desconto: - ${brl(T.d)}`);
+  linhas.push(`Total: ${brl(T.t)}`, `Válido até ${fd($('val').value)}.`);
+  if ($('pag').value.trim()) linhas.push(`Pagamento: ${$('pag').value.trim()}`);
+  const url = (tel.length >= 12 ? `https://wa.me/${tel}` : 'https://wa.me/') + '?text=' + encodeURIComponent(linhas.join('\n'));
+  const w = window.open(url, '_blank'); if (w) w.opener = null; else location.href = url;
+};
+
+/* ---------- PDF ---------- */
+/* Monograma TZ (mesmo desenho do site) desenhado em vetor no PDF. */
+function logoTZ(doc, x, y, h) {
+  const k = h / 100, P = [[0, 0], [120, 0], [120, 16], [74, 84], [120, 84], [120, 100], [52, 100], [52, 84], [98, 16], [36, 16], [36, 100], [20, 100], [20, 16], [0, 16]];
+  const rel = []; for (let i = 1; i < P.length; i++) rel.push([(P[i][0] - P[i - 1][0]) * k, (P[i][1] - P[i - 1][1]) * k]);
+  doc.setFillColor(236, 236, 236);
+  doc.lines(rel, x + P[0][0] * k, y + P[0][1] * k, [1, 1], 'F', true);
+  return 120 * k;
+}
+async function gerarPDF() {
+  if (!IT.length) { aviso('Adicione pelo menos um serviço.', 'erro'); return; }
+  if (!window.jspdf) { aviso('O gerador de PDF ainda está carregando. Tente de novo em instantes.', 'erro'); return; }
+  salvar(true);
+  const T = totais(), doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 16;
+  const v = id => $(id).value.trim();
+  const OURO = [216, 176, 98], OURO2 = [242, 215, 155];
+  let y;
+  function cab() {
+    doc.setFillColor(8, 8, 9); doc.rect(0, 0, W, 40, 'F');
+    const lw = logoTZ(doc, M, 10, 15);
+    doc.setDrawColor(70, 70, 70); doc.setLineWidth(.2); doc.line(M + lw + 4, 10, M + lw + 4, 25);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(240, 240, 240);
+    doc.text((AJ.emp || 'TZ Auto Wash').toUpperCase().replace(/^TZ\s+/, '').split('').join(' '), M + lw + 8, 16.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(170, 170, 170);
+    doc.text('ESTÉTICA AUTOMOTIVA', M + lw + 8, 22, { charSpace: .6 });
+    doc.setFontSize(8); doc.text(doc.splitTextToSize(AJ.empc || '', 110), M, 33);
+    doc.setTextColor(...OURO2); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text('ORÇAMENTO', W - M, 16, { align: 'right' });
+    doc.setFontSize(10); doc.text('Nº ' + (v('num') || '-'), W - M, 22.5, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(185, 185, 185);
+    doc.text('Data: ' + fd(v('dt')) + '   ·   Validade: ' + fd(v('val')), W - M, 33, { align: 'right' });
+    doc.setFillColor(...OURO); doc.rect(0, 40, W, 1, 'F');
+  }
+  function cabTabela() {
+    doc.setFillColor(14, 14, 15); doc.rect(M, y, W - 2 * M, 9, 'F');
+    doc.setTextColor(...OURO2); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+    doc.text('SERVIÇO', M + 4, y + 6); doc.text('QTD', W - M - 64, y + 6, { align: 'right' });
+    doc.text('UNITÁRIO', W - M - 34, y + 6, { align: 'right' }); doc.text('TOTAL', W - M - 4, y + 6, { align: 'right' });
+    y += 9;
+  }
+  const cabe = h => { if (y + h > 272) { doc.addPage(); cab(); y = 52; return true; } return false; };
+  cab(); y = 52;
+  /* Cliente */
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(150, 120, 60); doc.text('CLIENTE', M, y, { charSpace: .5 });
+  doc.text('VEÍCULO', W / 2 + 4, y, { charSpace: .5 }); y += 5.5;
+  doc.setTextColor(20, 20, 20); doc.setFontSize(12); doc.text(doc.splitTextToSize(v('cli') || '-', W / 2 - M - 4)[0], M, y);
+  doc.text(doc.splitTextToSize(v('vei') || '-', W / 2 - M - 4)[0], W / 2 + 4, y); y += 5.5;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(90, 90, 90);
+  doc.text([v('tel'), v('end')].filter(Boolean).join('  ·  '), M, y);
+  const tipoTxt = { hs: 'Hatch ou sedan', suv: 'SUV', cam: 'Caminhonete', moto: 'Moto' }[tipoAtual()];
+  doc.text(tipoTxt, W / 2 + 4, y); y += 10;
+  cabTabela();
+  IT.forEach((it, i) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    const nl = doc.splitTextToSize(it.n || '-', W - 2 * M - 84);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3);
+    const dl = it.d ? doc.splitTextToSize(it.d, W - 2 * M - 84) : [];
+    const h = 4 + nl.length * 4.6 + dl.length * 3.4 + 4;
+    if (cabe(h)) cabTabela();
+    if (i % 2 === 0) { doc.setFillColor(247, 244, 237); doc.rect(M, y, W - 2 * M, h, 'F'); }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 15, 15);
+    doc.text(nl, M + 4, y + 6);
+    doc.text(String(it.q), W - M - 64, y + 6, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.text(brl(it.p), W - M - 34, y + 6, { align: 'right' });
+    doc.setFont('helvetica', 'bold'); doc.text(brl(it.q * it.p), W - M - 4, y + 6, { align: 'right' });
+    if (dl.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(100, 100, 100); doc.text(dl, M + 4, y + 5.6 + nl.length * 4.6); }
+    y += h;
+  });
+  /* Totais */
+  cabe(38); y += 8;
+  const bx = W - M - 82;
+  const linhaT = (a, b) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(80, 80, 80); doc.text(a, bx + 4, y); doc.text(b, W - M - 4, y, { align: 'right' }); y += 6.5; };
+  linhaT('Subtotal', brl(T.s));
+  if (T.d > 0) linhaT('Desconto', '- ' + brl(T.d));
+  doc.setFillColor(8, 8, 9); doc.roundedRect(bx, y - 3, 82, 14, 2, 2, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(200, 200, 200); doc.text('TOTAL', bx + 5, y + 5.6);
+  doc.setFontSize(15); doc.setTextColor(...OURO2); doc.text(brl(T.t), W - M - 5, y + 6, { align: 'right' });
+  y += 20;
+  const bloco = (titulo, texto, tam) => {
+    if (!texto) return;
+    const ls = doc.splitTextToSize(texto, W - 2 * M);
+    cabe(9 + ls.length * (tam * .41));
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(150, 120, 60); doc.text(titulo, M, y, { charSpace: .5 }); y += 5;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); doc.setTextColor(55, 55, 55); doc.text(ls, M, y); y += ls.length * (tam * .41) + 6;
+  };
+  bloco('FORMA DE PAGAMENTO', v('pag'), 10);
+  bloco('OBSERVAÇÕES', v('obs'), 9.3);
+  if ($('usaRegras').checked && typeof REGRAS !== 'undefined') bloco('CONDIÇÕES DE ATENDIMENTO', REGRAS.map(r => '• ' + r).join('\n'), 8.2);
+  /* Fotos */
+  if (IM.length) {
+    doc.addPage(); cab();
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(150, 120, 60); doc.text('FOTOS DO VEÍCULO', M, 52, { charSpace: .5 });
+    const N = IM.length, cols = Math.min(N, Math.ceil(Math.sqrt(N))), rows = Math.ceil(N / cols), gp = 4, top = 56, aw = W - 2 * M, ah = 270 - top;
+    const cw = (aw - gp * (cols - 1)) / cols, ch = (ah - gp * (rows - 1)) / rows;
+    IM.forEach((m, i) => { const r = Math.floor(i / cols), c = i % cols, k = Math.min(cw / m.w, ch / m.h), w = m.w * k, h = m.h * k; doc.addImage(m.u, 'JPEG', M + c * (cw + gp) + (cw - w) / 2, top + r * (ch + gp) + (ch - h) / 2, w, h); });
+  }
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p);
+    doc.setFillColor(...OURO); doc.rect(0, 284, W, .7, 'F'); doc.setFillColor(8, 8, 9); doc.rect(0, 284.7, W, 12.3, 'F');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(160, 160, 160);
+    doc.text(`${AJ.emp}  ·  Orçamento válido até ${fd(v('val'))}`, M, 291.5);
+    doc.text(`Página ${p} de ${n}`, W - M, 291.5, { align: 'right' });
+  }
+  const nome = 'orcamento-' + (v('num') || '001') + (v('cli') ? '-' + v('cli').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '') + '.pdf';
+  try { doc.save(nome); aviso('PDF gerado e salvo no histórico.', 'ok'); }
+  catch (e) { aviso('Não foi possível baixar o PDF neste navegador.', 'erro'); }
+}
+$('pdf').onclick = gerarPDF;
+
+/* ---------- Início ---------- */
+$('natalSw').hidden = !HOJE_NATAL;
+mostrarAjustes();
+novo();
+prepararTrava();
+</script>
+</body>
+</html>

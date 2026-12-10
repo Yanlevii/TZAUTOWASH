@@ -1,0 +1,403 @@
+/*
+  TZ Auto Wash: fonte única de serviços, preços e textos do site.
+  Cards, ofertas de Natal, comparativos, formulário de orçamento e mensagens de WhatsApp leem daqui.
+  Para mudar um preço ou um texto, altere somente este arquivo.
+
+  Preço:          99  → R$ 99
+         { min: 300 } → a partir de R$ 300
+      'Sob orçamento' → texto
+  Linha de preço: [rótulo, preço, preçoNatal, condiçãoNatal]
+  Rótulo vazio ('') mostra só o valor.
+*/
+
+const EMPRESA = {
+  nome: 'TZ Auto Wash',
+  whatsapp: '5585996558272', // somente números: 55 + DDD + número
+  telefone: '(85) 9 9655-8272',
+  instagram: 'tzautowash',
+  cidade: 'Fortaleza - CE',
+  endereco: 'Rua Hill Moraes, 362', // espaço próprio, somente com agendamento
+};
+
+/*
+  Campanha de Natal
+  natalAtivo: false desliga ofertas, brindes e preços promocionais em todo o site.
+  natalAte: último dia das ofertas no formato 'AAAA-MM-DD' (ex.: '2026-12-31').
+            Vazio: nenhuma data é exibida. Depois do último dia, as ofertas saem do ar sozinhas.
+            Data em outro formato ou inexistente (ex.: '31/12/2026', '2026-02-30'): as ofertas
+            ficam fora do ar até a data ser corrigida.
+*/
+const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
+
+// Rótulos de veículo (o formulário usa estes rótulos para escolher o preço certo).
+const HS = 'Hatch e sedan';
+const SC = 'SUV e caminhonete';
+const SUV = 'SUV';
+const CAM = 'Caminhonete';
+
+const OBS_CONDICOES = 'Os valores consideram as condições habituais de uso do veículo. Casos de acúmulo excessivo de pelos de animais, areia, lama, manchas severas ou sujeiras impregnadas serão avaliados individualmente, podendo haver ajuste no orçamento mediante aprovação prévia do cliente.';
+const OBS_DURABILIDADE = 'A durabilidade das proteções depende do uso e da manutenção.';
+const OBS_MOTO_POLIMENTO = ['Respeitamos as condições da pintura e dos componentes da motocicleta.', 'Motocicletas de grande porte sob avaliação.'];
+
+const CATEGORIAS = [
+  {
+    id: 'lavagens', menu: 'Lavagens', titulo: 'Lavagens automotivas', veiculo: 'carro',
+    intro: 'Da manutenção periódica ao detalhamento mais criterioso, com proteção prolongada da pintura.',
+    notas: [OBS_CONDICOES, OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'tz-manutencao', nome: 'TZ Manutenção', nivel: 'Essencial',
+        p: [['Valor de referência', 99]],
+        desc: 'Indicada para veículos que recebem cuidados regularmente e precisam de uma manutenção periódica.',
+        destaques: ['Lavagem externa com técnica segura', 'Proteção de pintura de até 30 dias'],
+        inclui: ['Pré-lavagem', 'Lavagem externa com técnica segura', 'Limpeza superficial de rodas e caixas de rodas', 'Aspiração interna', 'Limpeza de manutenção do painel, portas e console', 'Proteção de pintura de até 30 dias', 'Aplicação de pretinho nos pneus'],
+        obs: ['A limpeza das rodas e caixas de rodas é superficial, utilizando produtos apropriados e enxágue, sem detalhamento profundo.', 'Não inclui descontaminação, higienização profunda ou remoção de sujeiras severas.'],
+      },
+      {
+        id: 'tz-detail', nome: 'TZ Detail', nivel: 'Completo',
+        p: [['Valor de referência', 169]],
+        desc: 'Indicada para clientes que desejam uma limpeza mais completa, com renovação do acabamento interno e externo.',
+        destaques: ['Condicionamento dos plásticos internos e externos', 'Sanitização interna'],
+        inclui: ['Pré-lavagem', 'Lavagem externa detalhada', 'Limpeza de rodas e caixas de rodas', 'Aspiração interna', 'Limpeza de painel, portas e console', 'Condicionamento dos plásticos internos e externos', 'Condicionamento dos bancos de couro, quando aplicável', 'Sanitização interna', 'Proteção de pintura de até 30 dias', 'Acabamento dos pneus'],
+        tempo: '3 a 4 horas',
+        jaInclui: ['sanitizacao', 'cond-plasticos', 'cond-couro'],
+      },
+      {
+        id: 'tz-detail-premium', nome: 'TZ Detail Premium', nivel: 'Premium',
+        p: [[HS, 299], [SC, 349]],
+        desc: 'Indicada para clientes que desejam um detalhamento mais criterioso, associado à proteção prolongada da pintura.',
+        destaques: ['Descontaminação leve da pintura', 'Proteção de pintura de até 4 meses'],
+        inclui: ['Pré-lavagem técnica', 'Lavagem externa detalhada', 'Descontaminação leve da pintura', 'Proteção de pintura de até 4 meses', 'Limpeza detalhada das rodas', 'Limpeza detalhada das caixas de rodas', 'Condicionamento das caixas de rodas', 'Aspiração interna', 'Detalhamento do painel, portas e console', 'Limpeza dos cantos de portas', 'Condicionamento de plásticos internos e externos', 'Condicionamento do couro, quando aplicável', 'Sanitização interna', 'Selante sintético nos pneus'],
+        obs: ['Não inclui polimento, desmontagem, higienização profunda, tratamento de motor ou descontaminação avançada.'],
+        jaInclui: ['sanitizacao', 'descont-leve', 'cond-plasticos', 'cond-couro', 'cond-caixas'],
+      },
+    ],
+    comparativo: {
+      titulo: 'Compare as lavagens',
+      colunas: ['tz-manutencao', 'tz-detail', 'tz-detail-premium'],
+      linhas: [
+        ['Pré-lavagem', 'Sim', 'Sim', 'Técnica'],
+        ['Lavagem externa', 'Com técnica segura', 'Detalhada', 'Detalhada'],
+        ['Descontaminação leve da pintura', '', '', 'Sim'],
+        ['Proteção de pintura', 'Até 30 dias', 'Até 30 dias', 'Até 4 meses'],
+        ['Rodas e caixas de rodas', 'Limpeza superficial', 'Limpeza', 'Limpeza detalhada e condicionamento das caixas'],
+        ['Aspiração interna', 'Sim', 'Sim', 'Sim'],
+        ['Painel, portas e console', 'Limpeza de manutenção', 'Limpeza', 'Detalhamento e limpeza dos cantos de portas'],
+        ['Condicionamento de plásticos internos e externos', '', 'Sim', 'Sim'],
+        ['Condicionamento do couro, quando aplicável', '', 'Sim', 'Sim'],
+        ['Sanitização interna', '', 'Sim', 'Sim'],
+        ['Pneus', 'Pretinho', 'Acabamento', 'Selante sintético'],
+      ],
+    },
+  },
+
+  {
+    id: 'polimentos', menu: 'Polimentos', titulo: 'Polimentos e restauração', veiculo: 'carro',
+    intro: 'Do brilho renovado à correção avançada da pintura, respeitando os limites técnicos de cada procedimento.',
+    notas: [OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'polimento-comercial', nome: 'Polimento Comercial', nivel: 'Essencial',
+        p: [[HS, 249, 199], [SC, 349, 299]],
+        desc: 'Também conhecido como polimento cristalizado, tem como objetivo recuperar o brilho e melhorar o acabamento visual da pintura.',
+        destaques: ['Selante sintético Maker', 'Proteção de até 4 meses'],
+        inclui: ['Lavagem preparatória', 'Descontaminação leve da pintura', 'Inspeção técnica da pintura', 'Medição da espessura da pintura em superfícies compatíveis', 'Polimento em etapa única', 'Aplicação do selante sintético Maker', 'Proteção de até 4 meses'],
+        obs: ['O polimento comercial tem foco na recuperação do brilho e na melhoria estética da pintura, podendo reduzir pequenas imperfeições superficiais.', 'O selante utilizado também possui propriedades que ajudam a disfarçar temporariamente pequenas imperfeições. Esse efeito não representa a remoção definitiva dos riscos.', 'Não é indicado para clientes que desejam uma correção avançada da pintura.'],
+        jaInclui: ['descont-leve'],
+      },
+      {
+        id: 'polimento-tecnico', nome: 'Polimento Técnico', nivel: 'Premium',
+        p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
+        desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
+        destaques: ['Etapas de corte, refino e lustro, conforme necessidade', 'Avaliação das condições do verniz'],
+        inclui: ['Lavagem técnica', 'Descontaminação da pintura', 'Inspeção técnica', 'Medição da espessura da pintura em superfícies compatíveis', 'Avaliação das condições do verniz', 'Etapas de corte, refino e lustro, conforme necessidade', 'Correção de riscos superficiais, hologramas e outras imperfeições corrigíveis', 'Acabamento e proteção final'],
+        obs: ['O procedimento pode alcançar até 95% de correção dos defeitos corrigíveis, dependendo das condições da pintura.', 'A porcentagem de correção não é garantida. A prioridade será sempre preservar a integridade do verniz e da pintura original.', 'Riscos profundos, danos que ultrapassam o verniz e defeitos que exigem repintura não estão inclusos.'],
+        jaInclui: ['descont-leve'],
+        natal: {
+          titulo: 'Polimento Técnico com Fusso Coat',
+          brinde: 'Aplicação de Fusso Coat como proteção adicional, com durabilidade de até 12 meses, conforme uso e manutenção.',
+          curto: 'aplicação de Fusso Coat como proteção adicional',
+          inclui: ['fusso'],
+        },
+      },
+      {
+        id: 'polimento-localizado', nome: 'Polimento localizado', novo: true,
+        p: [['Por peça', { min: 100 }]],
+        desc: 'Indicado para correção de riscos superficiais e imperfeições em regiões específicas da pintura, mediante avaliação técnica.',
+      },
+      {
+        id: 'farol-express', nome: 'Restauração de faróis Express', novo: true,
+        p: [['O par', 149]],
+        desc: 'Indicada para faróis com oxidação leve. Inclui polimento e aplicação de proteção UV compatível.',
+      },
+      {
+        id: 'farol-completa', nome: 'Restauração completa de faróis', novo: true,
+        p: [['O par', { min: 250 }]],
+        desc: 'Inclui lixamento técnico, polimento e aplicação de proteção UV apropriada, conforme o estado dos faróis.',
+        obs: ['Danos internos, trincas e infiltrações não estão inclusos.'],
+      },
+    ],
+  },
+
+  {
+    id: 'vitrificacao', menu: 'Vitrificação', titulo: 'Vitrificação', veiculo: 'carro', destaque: true,
+    intro: 'Proteção para a pintura e para superfícies específicas do veículo, com produtos compatíveis com cada superfície.',
+    notas: [OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'tz-protection', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
+        p: [[HS, 899], [SC, 1099]],
+        desc: 'Vitrificação de pintura com polimento técnico e aplicação do vitrificador VX45.',
+        destaques: ['Inclui polimento técnico', 'Proteção de até 3 anos, conforme uso e manutenção'],
+        inclui: ['Lavagem técnica', 'Descontaminação leve da pintura', 'Inspeção técnica', 'Medição da espessura da pintura em superfícies compatíveis', 'Polimento técnico', 'Preparação da superfície', 'Aplicação do vitrificador VX45', 'Proteção de até 3 anos, conforme uso e manutenção'],
+        beneficios: ['Brilho intenso', 'Facilidade de limpeza', 'Repelência à água', 'Proteção contra agentes contaminantes e ação dos raios UV', 'Preservação do acabamento da pintura'],
+        tempo: '1 dia de serviço, respeitando as condições e o período de cura do produto',
+        jaInclui: ['descont-leve'],
+        natal: {
+          titulo: 'Combo de Natal TZ Protection',
+          brinde: 'Valores normais da vitrificação, com vitrificação do par de faróis e dos plásticos externos de brinde.',
+          curto: 'vitrificação do par de faróis e dos plásticos externos',
+          obs: ['A vitrificação dos faróis não inclui restauração, lixamento ou correção de danos existentes.', 'Utilizamos produtos específicos e compatíveis com cada superfície.'],
+        },
+      },
+      {
+        id: 'manutencao-vitrificacao', nome: 'Manutenção de vitrificação', novo: true,
+        p: [['', { min: 149 }]],
+        inclui: ['Lavagem técnica', 'Inspeção das condições da proteção', 'Limpeza da superfície', 'Aplicação de produto de manutenção compatível com o vitrificador'],
+        obs: ['Não inclui reaplicação completa do vitrificador ou polimento técnico.'],
+      },
+      {
+        id: 'vitrificacoes-especificas', nome: 'Vitrificações específicas', zap: 'vitrificações específicas',
+        desc: 'Todos os serviços incluem limpeza, preparação da superfície e aplicação de vitrificador compatível.',
+        lista: [
+          { id: 'vit-plasticos-ext', curto: 'Plásticos externos', nome: 'Vitrificação de plásticos externos', preco: { min: 250 } },
+          { id: 'vit-plasticos-int', curto: 'Plásticos internos', nome: 'Vitrificação de plásticos internos', preco: 250 },
+          { id: 'vit-couro', curto: 'Bancos de couro', nome: 'Vitrificação dos bancos de couro', preco: 250 },
+          { id: 'vit-vidros', curto: 'Todos os vidros', nome: 'Vitrificação de todos os vidros', preco: 200 },
+          { id: 'vit-rodas', curto: 'Quatro rodas', nome: 'Vitrificação das quatro rodas', preco: 200 },
+          { id: 'vit-black-piano', curto: 'Black piano interno', nome: 'Vitrificação de black piano interno', preco: { min: 150 } },
+          { id: 'vit-farois', curto: 'Par de faróis', nome: 'Vitrificação do par de faróis', preco: 100 },
+        ],
+        obs: ['A vitrificação das rodas não inclui desmontagem.', 'A vitrificação de plásticos externos pode sofrer alteração de valor conforme a quantidade e o estado de conservação das peças.', 'A vitrificação dos faróis não inclui restauração.', 'A durabilidade segue as especificações do produto utilizado.'],
+      },
+    ],
+  },
+
+  {
+    id: 'higienizacao', menu: 'Higienização', titulo: 'Higienização interna', veiculo: 'carro',
+    intro: 'Limpeza profunda de bancos, carpetes e revestimentos, com sanitização interna.',
+    notas: [OBS_CONDICOES],
+    servicos: [
+      {
+        id: 'hig-tecido-sem', nome: 'Higienização completa de bancos de tecido sem remoção', kicker: 'Higienização completa', titulo: 'Bancos de tecido sem remoção',
+        p: [['', { min: 300 }]],
+        inclui: ['Aspiração completa', 'Limpeza profunda dos bancos', 'Limpeza dos carpetes e tapetes', 'Limpeza do painel, portas e console', 'Extração de sujeiras e resíduos', 'Sanitização interna', 'Condicionamento dos plásticos', 'Secagem e acabamento'],
+        jaInclui: ['sanitizacao', 'cond-plasticos'],
+      },
+      {
+        id: 'hig-tecido-com', nome: 'Higienização completa de bancos de tecido com remoção', kicker: 'Higienização completa', titulo: 'Bancos de tecido com remoção',
+        p: [['', { min: 400 }]],
+        inclui: ['Remoção e reinstalação dos bancos', 'Aspiração completa', 'Limpeza profunda dos bancos', 'Limpeza detalhada dos carpetes e áreas acessíveis após a remoção', 'Limpeza dos tapetes, painel, portas e console', 'Extração de sujeiras e resíduos', 'Sanitização interna', 'Condicionamento dos plásticos', 'Secagem e acabamento'],
+        obs: ['A remoção dos bancos será realizada somente quando houver condições técnicas e de segurança adequadas no local do atendimento, respeitando os procedimentos do fabricante.'],
+        jaInclui: ['sanitizacao', 'cond-plasticos'],
+      },
+      {
+        id: 'hig-couro', nome: 'Higienização completa de veículos com bancos de couro', kicker: 'Higienização completa', titulo: 'Veículos com bancos de couro',
+        p: [['', { min: 250 }]],
+        inclui: ['Aspiração completa', 'Limpeza técnica dos bancos de couro', 'Limpeza dos carpetes e tapetes', 'Limpeza do painel, portas e console', 'Condicionamento dos plásticos', 'Condicionamento do couro', 'Sanitização interna', 'Acabamento final'],
+        jaInclui: ['sanitizacao', 'cond-plasticos', 'cond-couro'],
+      },
+      {
+        id: 'hig-teto', nome: 'Higienização de teto', novo: true,
+        p: [['', { min: 100 }]],
+        desc: 'Limpeza técnica do revestimento do teto, utilizando métodos de baixa umidade e respeitando as condições do tecido e da sua fixação.',
+      },
+      {
+        id: 'impermeabilizacao', nome: 'Impermeabilização de bancos de tecido', novo: true,
+        p: [['', { min: 200 }]],
+        desc: 'Aplicação de produto específico para reduzir a absorção de líquidos e facilitar a manutenção dos bancos.',
+        obs: ['A impermeabilização não torna o tecido completamente imune a manchas ou líquidos.'],
+      },
+      {
+        id: 'pelos', nome: 'Remoção excessiva de pelos de animais', novo: true,
+        p: [['', 'Sob avaliação']],
+        desc: 'Quantidades habituais de pelos e sujeiras fazem parte do serviço contratado, respeitando o nível de limpeza de cada pacote. Casos de acúmulo excessivo são avaliados individualmente, podendo haver ajuste no orçamento mediante aprovação prévia do cliente.',
+      },
+    ],
+  },
+
+  {
+    id: 'ppf', menu: 'PPF', titulo: 'PPF: película de proteção de pintura', veiculo: 'carro', destaque: true,
+    intro: 'Película de proteção transparente contra riscos leves e o desgaste do uso diário.',
+    notas: ['A aplicação não inclui restauração ou correção de danos preexistentes.', OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'ppf-kit-basico', nome: 'PPF Kit Básico',
+        p: [['', 550, 349, 'no Pix']],
+        destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
+        inclui: ['Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
+        beneficios: ['Proteção contra riscos leves', 'Redução do desgaste provocado pelo uso diário', 'Preservação da pintura nas áreas protegidas'],
+      },
+      {
+        id: 'ppf-localizado', nome: 'PPF localizado', zap: 'PPF localizado',
+        lista: [
+          { id: 'ppf-multimidia', curto: 'Multimídia', nome: 'PPF multimídia', preco: 250 },
+          { id: 'ppf-farol-un', curto: 'Farol transparente, unidade', nome: 'PPF farol transparente, unidade', preco: 280 },
+          { id: 'ppf-farol-par', curto: 'Faróis transparentes, par', nome: 'PPF faróis transparentes, par', preco: 500 },
+          { id: 'ppf-black-piano', curto: 'Black piano interno', nome: 'PPF black piano interno', preco: { min: 200 } },
+          { id: 'ppf-outras', curto: 'Outras peças', nome: 'PPF em outras peças', preco: 'Sob orçamento' },
+          { id: 'ppf-full', curto: 'PPF Full', nome: 'PPF Full', preco: 'Sob orçamento' },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'adicionais', menu: 'Adicionais', titulo: 'Produtos e serviços adicionais', veiculo: 'carro', avulso: true,
+    intro: 'Complementos para o seu serviço, com valores para contratação junto com outro serviço.',
+    notas: ['Os valores de adicionais consideram a contratação junto com outro serviço. Serviços avulsos podem sofrer ajustes conforme o deslocamento.'],
+    servicos: [
+      {
+        id: 'adicionais-lista', nome: 'Tabela de adicionais', zap: 'serviços adicionais',
+        lista: [
+          { id: 'fusso', nome: 'Aplicação de Fusso Coat', preco: 100 },
+          { id: 'enceramento', nome: 'Enceramento técnico', preco: 100 },
+          { id: 'sanitizacao', nome: 'Sanitização interna', preco: 50 },
+          { id: 'descont-leve', nome: 'Descontaminação leve da pintura', preco: 100 },
+          { id: 'descont-avancada', nome: 'Descontaminação avançada', preco: 'Sob orçamento' },
+          { id: 'descont-vidros', nome: 'Descontaminação de vidros', preco: 60 },
+          { id: 'cond-plasticos', nome: 'Condicionamento de plásticos internos', preco: 40 },
+          { id: 'cond-couro', nome: 'Condicionamento de couro', preco: 40 },
+          { id: 'rodas-tecnica', nome: 'Limpeza técnica de rodas e caixas de rodas', preco: 60 },
+          { id: 'motor', nome: 'Limpeza e condicionamento do motor', preco: 150 },
+          { id: 'cond-caixas', nome: 'Condicionamento das caixas de rodas', preco: 20 },
+        ],
+      },
+    ],
+    info: {
+      titulo: 'Entenda as diferenças',
+      itens: [
+        ['Fusso Coat', 'Aplicação de proteção sintética premium, com foco em durabilidade, repelência à água e resistência às condições de uso. Proteção de até 12 meses, conforme manutenção.'],
+        ['Enceramento técnico', 'Preparação e aplicação criteriosa de cera automotiva, com foco no brilho, acabamento e proteção da pintura. A durabilidade dependerá da cera utilizada.'],
+        ['Descontaminação avançada', 'Contaminações severas, respingos de tinta, resíduos industriais e outros contaminantes de difícil remoção serão avaliados individualmente. Caso você contrate também um polimento, poderá ser oferecida uma condição especial no orçamento, conforme o trabalho necessário.'],
+      ],
+    },
+  },
+
+  {
+    id: 'motos', menu: 'Motos', titulo: 'Motocicletas', veiculo: 'moto',
+    intro: 'Lavagens, polimentos e cuidados específicos para motocicletas, sem desmontagem de componentes.',
+    notas: ['Nenhuma modalidade inclui desmontagem de carenagens, rodas, banco ou componentes mecânicos.', 'Não aplicamos produtos de condicionamento em discos de freio, superfícies de frenagem, pneus, pedaleiras ou outras áreas que possam comprometer a aderência e a segurança.', 'Motocicletas de grande porte ou com sujeira excessiva estão sujeitas à avaliação.', OBS_CONDICOES, OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'moto-manutencao', nome: 'TZ Moto Manutenção', nivel: 'Essencial',
+        p: [['', 39]],
+        destaques: ['Pincelamento leve do motor', 'Proteção de pintura de até 30 dias'],
+        inclui: ['Pré-lavagem', 'Lavagem externa com técnica segura', 'Limpeza superficial das rodas', 'Limpeza superficial das caixas de rodas e áreas de acúmulo de sujeira', 'Pincelamento leve do motor', 'Pincelamento das áreas acessíveis do tanque', 'Remoção de sujeiras leves', 'Secagem técnica', 'Proteção de pintura de até 30 dias'],
+        obs: ['Não inclui desengraxe pesado, detalhamento profundo do motor ou limpeza técnica da corrente.'],
+      },
+      {
+        id: 'moto-detail', nome: 'TZ Moto Detail', nivel: 'Completo',
+        p: [['', 79]],
+        destaques: ['Limpeza técnica e lubrificação da corrente, quando aplicável', 'Proteção de pintura de até 4 meses'],
+        inclui: ['Pré-lavagem', 'Lavagem externa detalhada', 'Limpeza detalhada do motor nas áreas acessíveis', 'Limpeza detalhada das rodas e caixas de rodas', 'Condicionamento dos plásticos', 'Limpeza técnica e lubrificação da corrente, quando aplicável', 'Proteção de pintura de até 4 meses', 'Secagem e acabamento'],
+        jaInclui: ['corrente'],
+      },
+      {
+        id: 'moto-premium', nome: 'TZ Moto Premium', nivel: 'Premium',
+        p: [['', 129]],
+        destaques: ['Detalhamento do motor', 'Proteção de pintura de até 12 meses'],
+        inclui: ['Lavagem externa técnica e detalhada', 'Detalhamento do motor', 'Condicionamento das superfícies compatíveis do motor', 'Limpeza detalhada das rodas e caixas de rodas', 'Condicionamento das áreas compatíveis', 'Condicionamento dos plásticos', 'Limpeza técnica e lubrificação da corrente, quando aplicável', 'Proteção de pintura de até 12 meses', 'Acabamento premium'],
+        jaInclui: ['corrente'],
+      },
+      {
+        id: 'moto-polimento-comercial', nome: 'Polimento Comercial de moto', kicker: 'Polimento de moto', titulo: 'Polimento Comercial', nivel: 'Essencial',
+        p: [['', { min: 179 }]],
+        inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Melhoria do brilho', 'Redução de pequenas imperfeições superficiais', 'Proteção de até 4 meses'],
+        obs: OBS_MOTO_POLIMENTO,
+      },
+      {
+        id: 'moto-polimento-tecnico', nome: 'Polimento Técnico de moto', kicker: 'Polimento de moto', titulo: 'Polimento Técnico', nivel: 'Premium',
+        p: [['', { min: 299 }]],
+        inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Correção avançada de defeitos corrigíveis', 'Polimento em múltiplas etapas, conforme necessidade', 'Proteção de até 12 meses'],
+        obs: OBS_MOTO_POLIMENTO,
+      },
+      {
+        id: 'corrente', nome: 'Limpeza e lubrificação de corrente de motocicleta', titulo: 'Limpeza e lubrificação de corrente', novo: true, avulso: true,
+        p: [['Adicional de lavagem', 30]],
+        desc: 'Limpeza técnica e aplicação de lubrificante compatível com a corrente.',
+      },
+    ],
+    comparativo: {
+      titulo: 'Compare as lavagens de moto',
+      colunas: ['moto-manutencao', 'moto-detail', 'moto-premium'],
+      linhas: [
+        ['Lavagem externa', 'Com técnica segura', 'Detalhada', 'Técnica e detalhada'],
+        ['Motor', 'Pincelamento leve', 'Limpeza detalhada nas áreas acessíveis', 'Detalhamento e condicionamento das superfícies compatíveis'],
+        ['Rodas e caixas de rodas', 'Limpeza superficial', 'Limpeza detalhada', 'Limpeza detalhada'],
+        ['Condicionamento dos plásticos', '', 'Sim', 'Sim'],
+        ['Limpeza técnica e lubrificação da corrente', '', 'Quando aplicável', 'Quando aplicável'],
+        ['Proteção de pintura', 'Até 30 dias', 'Até 4 meses', 'Até 12 meses'],
+        ['Secagem e acabamento', 'Secagem técnica', 'Secagem e acabamento', 'Acabamento premium'],
+      ],
+    },
+  },
+];
+
+// Adicionais oferecidos no formulário de orçamento, por tipo de veículo (ids acima).
+const ADICIONAIS = {
+  carro: ['fusso', 'enceramento', 'sanitizacao', 'descont-leve', 'descont-avancada', 'descont-vidros', 'cond-plasticos', 'cond-couro', 'rodas-tecnica', 'motor', 'cond-caixas'],
+  moto: ['corrente'],
+};
+
+const PASSOS = [
+  ['Monte o pedido', 'Escolha o serviço aqui no site e envie pelo WhatsApp.'],
+  ['Avaliação prévia', 'Avaliamos as condições do veículo e confirmamos o necessário para executar o serviço no local.'],
+  ['Agendamos o local', 'No seu endereço (com água e energia) ou no nosso espaço. A gente combina o dia e o horário.'],
+  ['Você aprova', 'Qualquer serviço adicional só é realizado com a sua autorização.'],
+];
+
+// Perguntas marcadas com 'natal' só aparecem enquanto a campanha estiver no ar.
+const PERGUNTAS = [
+  ['Onde o serviço é realizado?', 'Você escolhe: no endereço que indicar, desde que o local tenha ponto de água e energia elétrica, ou no nosso espaço, na Rua Hill Moraes, 362, somente com agendamento. Serviços que exigem ambiente protegido são realizados somente em condições adequadas.'],
+  ['Por que o preço é mais acessível?', 'Porque a TZ atende somente com agendamento, sem a estrutura de uma loja aberta o dia todo. A qualidade é a mesma de uma estética: técnica, produtos profissionais e acabamento.'],
+  ['O valor pode mudar?', OBS_CONDICOES + ' Serviços avulsos podem sofrer ajustes conforme o deslocamento.'],
+  ['O polimento remove todos os riscos?', 'Não. O Polimento Comercial recupera o brilho e pode reduzir pequenas imperfeições superficiais. O Polimento Técnico pode alcançar até 95% de correção dos defeitos corrigíveis, dependendo das condições da pintura, mas a porcentagem não é garantida. Riscos profundos, danos que ultrapassam o verniz e defeitos que exigem repintura não estão inclusos.'],
+  ['Quanto tempo dura a proteção?', 'Depende do serviço: até 30 dias na TZ Manutenção e na TZ Detail, até 4 meses na TZ Detail Premium e no Polimento Comercial, até 12 meses com o Fusso Coat e até 3 anos na vitrificação TZ Protection. Nas motos, até 30 dias, 4 meses ou 12 meses, conforme o pacote. ' + OBS_DURABILIDADE],
+  ['As promoções de Natal acumulam com outros descontos?', 'Não. As promoções valem somente para os serviços indicados e não são cumulativas.', 'natal'],
+  ['Preciso autorizar serviços adicionais?', 'Sim. Serviços adicionais são realizados somente mediante a sua autorização.'],
+];
+
+const REGRAS = [
+  'Atendimento a domicílio ou no espaço TZ (Rua Hill Moraes, 362), sempre com agendamento.',
+  'No seu endereço, o local precisa ter ponto de água e energia elétrica.',
+  'Avaliação prévia das condições do veículo.',
+  'Confirmação das condições necessárias para execução do serviço no local.',
+  'Serviços adicionais somente mediante autorização do cliente.',
+  'Valores de adicionais consideram a contratação junto com outro serviço.',
+  'Serviços avulsos podem sofrer ajustes conforme o deslocamento.',
+  'Serviços que exigem ambiente protegido são realizados somente em condições adequadas.',
+  'Respeitamos os limites técnicos de cada procedimento.',
+  'Não prometemos remoção total de riscos, manchas ou defeitos.',
+  OBS_DURABILIDADE,
+  'Promoções não cumulativas, válidas somente para os serviços indicados.',
+];
+
+// Polimento técnico em 8 etapas (seção "Processo" do site). [título, descrição]
+const ETAPAS_POLIMENTO = [
+  ['Pré-lavagem', 'Amolece e retira a sujeira mais pesada antes de qualquer contato com a pintura.'],
+  ['Lavagem', 'Lavagem técnica para deixar a superfície limpa e segura para o polimento.'],
+  ['Descontaminação', 'Remove contaminantes presos à pintura que a lavagem não tira.'],
+  ['Medição de espessura', 'Medimos a pintura em superfícies compatíveis para saber até onde é seguro trabalhar.'],
+  ['Fita', 'Isolamos borrachas, frisos e plásticos para protegê-los durante o processo.'],
+  ['Corte', 'Trabalha os defeitos corrigíveis, conforme a necessidade de cada pintura.'],
+  ['Refino', 'Tira as marcas deixadas pelo corte e prepara o acabamento.'],
+  ['Lustro', 'Devolve profundidade e brilho antes da proteção final.'],
+];
+
+// Seção "Nem todo risco sai no polimento". [botão, título, explicação, profundidade do risco no desenho em px, alerta]
+const RISCOS = [
+  ['Risco superficial', 'O polimento pode resolver', 'Marcas leves e hologramas ficam na superfície do verniz. O Polimento Comercial pode reduzir pequenas imperfeições, e o Polimento Técnico trabalha os defeitos corrigíveis.', 22, false],
+  ['Risco no verniz', 'A avaliação define o limite', 'O Polimento Técnico pode corrigir, conforme a espessura do verniz medida antes. A prioridade é preservar a pintura original, por isso a correção não é garantida.', 58, false],
+  ['Passou do verniz', 'O polimento não resolve', 'Quando o risco chega à base, ao primer ou à chapa, o defeito exige repintura e não está incluso nos polimentos.', 150, true],
+];

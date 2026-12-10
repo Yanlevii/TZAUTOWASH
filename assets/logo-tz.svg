@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100">
+  <title>TZ Auto Wash</title>
+  <defs>
+    <linearGradient id="tz-prata" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#d6d6d6"/>
+      <stop offset=".5" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#c4c4c4"/>
+      <stop offset="1" stop-color="#9c9c9c"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H120V16L74 84H120V100H52V84L98 16H36V100H20V16H0Z" fill="url(#tz-prata)"/>
+</svg>
