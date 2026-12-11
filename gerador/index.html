@@ -225,6 +225,8 @@ html.bloq #bloq{display:grid}
 @media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{opacity:.6}}
 
 /* ===== Painel: abas, clientes, nuvem ===== */
+.bqn{margin:22px auto 0;max-width:320px;color:var(--muted);font-size:.85rem;text-align:left}.bqn summary{cursor:pointer;text-align:center;color:var(--gold2)}.bqn textarea{margin-top:10px;min-height:90px}.bqn button{width:100%;margin-top:8px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:11px;font:inherit}
+
 .nv{display:inline-block;margin-top:8px;font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
 .nv.on{color:var(--gold2);border-color:var(--gold)}
 .tab{display:none}.tab.on{display:block}
@@ -267,8 +269,15 @@ html.lgn #lgn{display:grid}
 </script>
 </head>
 <body>
-<div id="bloq"><div><h1>Acesso restrito</h1><p>Esta área é só da equipe da TZ Auto Wash, e só funciona em aparelhos liberados.</p><a href="../">Ir para o site</a></div></div>
+<div id="bloq"><div><h1>Acesso restrito</h1><p>Esta área é só da equipe da TZ Auto Wash, e só funciona em aparelhos liberados.</p><a href="../">Ir para o site</a><details class="bqn"><summary>Já tenho a nuvem configurada</summary><textarea id="bqc" placeholder="Cole aqui o bloco firebaseConfig"></textarea><button id="bqg">Entrar</button><p id="bqm"></p></details></div></div>
 
+<script>
+(function(){var g=document.getElementById('bqg');if(!g)return;g.onclick=function(){
+ var o={};String(document.getElementById('bqc').value||'').replace(/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"'\s]+)["']/g,function(_,k,v){o[k]=v});
+ if(!(o.apiKey&&o.projectId&&o.appId)){document.getElementById('bqm').textContent='Não achei apiKey, projectId e appId nesse texto.';return}
+ try{localStorage.setItem('tz-fb',JSON.stringify(o))}catch(e){}location.reload();
+}})();
+</script>
 <div class="wrap">
 <header><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="sub">PAINEL GERENCIAL</div><div id="nv" class="nv">Salvo só neste aparelho</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
 
