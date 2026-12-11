@@ -316,6 +316,11 @@ h2{background:linear-gradient(90deg,#d6b05e,#ecd08c);-webkit-background-clip:tex
 .v2ed{margin-top:10px;padding-top:10px;border-top:1px solid var(--ln);animation:v2bin .3s var(--ease) both}
 .v2ed label{margin-top:8px}.v2ed .ha{margin-top:10px}.v2ed .v2edok{border-color:var(--gold);color:var(--gold2)}
 .v2edm{display:block;color:var(--muted);font-size:.8rem;margin-top:6px}
+header{position:relative}
+.v2site{position:absolute;left:0;top:6px;display:inline-flex;align-items:center;gap:2px;padding:7px 12px 7px 8px;border-radius:999px;border:1px solid rgba(214,176,94,.35);background:rgba(214,176,94,.08);color:var(--g2);font-size:.8rem;font-weight:600;text-decoration:none;transition:transform .2s var(--spring),background .2s;z-index:2}
+.v2site svg{width:16px;height:16px}
+.v2site:active{transform:scale(.92)}
+@media(hover:hover){.v2site:hover{background:rgba(214,176,94,.16)}}
 /* Gráfico do histórico */
 .v2bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
 .v2bh b{font-weight:600}.v2bh span{font-size:.75rem;color:var(--muted)}
@@ -417,7 +422,7 @@ h2{background:linear-gradient(90deg,#d6b05e,#ecd08c);-webkit-background-clip:tex
 }})();
 </script>
 <div class="wrap">
-<header><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="hola" id="hola"></div><div class="sub">PAINEL GERENCIAL</div><div id="nv" class="nv">Salvo só neste aparelho</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
+<header><a class="v2site" href="../" aria-label="Voltar para o site da TZ Auto Wash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Site</a><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="hola" id="hola"></div><div class="sub">PAINEL GERENCIAL</div><div id="nv" class="nv">Salvo só neste aparelho</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
 
 <section class="tab" data-t="ag">
 <div class="v2hero" id="v2hero"></div>
