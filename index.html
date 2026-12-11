@@ -413,7 +413,9 @@ function cardHTML(s) {
   const brinde = natal && s.natal
     ? `<div class="brinde"><strong>${esc(s.natal.titulo)}</strong>${esc(s.natal.brinde)}${(s.natal.obs || []).map(o => `<p class="obs">${esc(o)}</p>`).join('')}</div>`
     : '';
-  return `<article class="card${s.nivel === 'Premium' ? ' premium' : ''}" id="svc-${s.id}">
+  const fotos = s.fotos && s.fotos.length ? `<div class="card-fotos"><div class="cf-faixa">${s.fotos.map(([a, l]) => `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`).join('')}</div>${s.fotos.length > 1 ? `<button class="cf-seta" type="button" data-dir="-1" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="cf-seta" type="button" data-dir="1" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cf-pontos" aria-hidden="true">${s.fotos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</div>` : '';
+  return `<article class="card${s.nivel === 'Premium' ? ' premium' : ''}${fotos ? ' com-fotos' : ''}" id="svc-${s.id}"${s.tipo ? ` data-tipo="${esc(s.tipo)}"` : ''}>
+    ${fotos}
     ${selos ? `<div class="selos">${selos}</div>` : ''}
     ${s.kicker ? `<p class="kicker">${esc(s.kicker)}</p>` : ''}
     <h3>${esc(s.titulo || s.nome)}</h3>
@@ -463,6 +465,20 @@ function midiaHTML(id) {
     ? `<video class="vid-auto" muted loop playsinline preload="none" poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(l)}"></video>`
     : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`}${selo(t, tag)}<figcaption>${esc(l)}</figcaption></figure>`).join('')}</div></div>`;
 }
+/* Fotos dentro de um card: setas trocam a foto; os pontos acompanham o arraste. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.cf-seta');
+  if (!b) return;
+  const f = b.parentElement.querySelector('.cf-faixa'), n = f.children.length;
+  const i = Math.round(f.scrollLeft / f.clientWidth), prox = (i + Number(b.dataset.dir) + n) % n;
+  f.scrollTo({ left: prox * f.clientWidth, behavior: ANIMA ? 'smooth' : 'auto' });
+});
+document.addEventListener('scroll', e => {
+  const f = e.target;
+  if (!f.classList || !f.classList.contains('cf-faixa')) return;
+  const i = Math.round(f.scrollLeft / f.clientWidth);
+  f.parentElement.querySelectorAll('.cf-pontos i').forEach((p, k) => p.classList.toggle('on', k === i));
+}, true);
 /* Setas das faixas de exemplos (computador): andam quase uma tela por clique. */
 document.addEventListener('click', e => {
   const b = e.target.closest('.midia-seta');
@@ -512,7 +528,12 @@ function catalogoHTML() {
   }).join('');
   const chips = VEICULOS.map(([v]) => {
     const cats = doVeiculo(v);
-    if (cats.length < 2) return '';
+    if (cats.length < 2) {
+      /* Veículo com uma categoria só (moto): os botões filtram pelo tipo de cada serviço. */
+      const tipos = [...new Set(cats.flatMap(c => c.servicos.map(s => s.tipo)).filter(Boolean))];
+      if (tipos.length < 2) return '';
+      return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${tipos.map(t => `<button class="chip" type="button" data-cat="tipo:${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>`;
+    }
     return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${cats.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}${esc(c.menu)}</button>`).join('')}</div>`;
   }).join('');
   return `<div class="catalogo wrap">
@@ -534,15 +555,16 @@ function aplicarFiltro() {
   let achados = 0;
   for (const sec of document.querySelectorAll('#servicos .secao[data-cat]')) {
     const c = CATEGORIAS.find(k => k.id === sec.id);
-    let mostra = c.veiculo === filtro.veiculo && (filtro.cat === 'todos' || filtro.cat === c.id);
+    const porTipo = filtro.cat.startsWith('tipo:') ? filtro.cat.slice(5) : '';
+    let mostra = c.veiculo === filtro.veiculo && (filtro.cat === 'todos' || filtro.cat === c.id || !!porTipo);
     sec.classList.toggle('buscando', termos.length > 0);
     let n = 0;
     for (const card of sec.querySelectorAll('.card')) {
-      const ok = !termos.length || termos.every(t => (card._txt || (card._txt = raiz(card.textContent))).includes(t));
+      const ok = (!porTipo || card.dataset.tipo === porTipo) && (!termos.length || termos.every(t => (card._txt || (card._txt = raiz(card.textContent))).includes(t)));
       card.hidden = !ok;
       if (ok) n++;
     }
-    if (termos.length && !n) mostra = false;
+    if ((termos.length || porTipo) && !n) mostra = false;
     sec.hidden = !mostra;
     if (mostra) achados += n;
   }
