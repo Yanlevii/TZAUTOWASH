@@ -634,3 +634,10 @@ html:not(.anima) .hero-barras, html:not(.anima) .pausar { display: none; }
 .cf-pontos { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .cf-pontos i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); transition: background .3s, width .3s; }
 .cf-pontos i.on { width: 18px; border-radius: 4px; background: var(--ouro); }
+
+/* Adicional opcional dentro do card: discreto, só onde faz sentido (ex.: corrente na lavagem de moto). */
+.opcional { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--mut); cursor: pointer; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line2); transition: border-color .25s, color .25s; }
+.opcional:hover { border-color: rgba(216,176,98,.45); color: var(--txt); }
+.opcional input { width: 18px; height: 18px; flex: none; accent-color: var(--ouro); }
+.opcional b { color: var(--ouro2); font-weight: 600; white-space: nowrap; }
+.opcional:has(input:checked) { border-style: solid; border-color: rgba(216,176,98,.5); color: var(--txt); }

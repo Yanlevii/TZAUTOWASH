@@ -7,6 +7,8 @@
          { min: 300 } → a partir de R$ 300
       'Sob orçamento' → texto
   Linha de preço: [rótulo, preço, preçoNatal, condiçãoNatal]
+  oculto: true  → não vira card nem serviço principal; só aparece como adicional (ex.: corrente da moto).
+  opcional: 'id' → caixinha discreta no card para incluir esse adicional no pedido pelo WhatsApp.
   Brindes de Natal (natal.inclui) entram no desconto: o "De" mostra o preço do serviço + o valor dos brindes.
   Ex.: Polimento Técnico R$ 499 + Fusso Coat R$ 100 = de R$ 599 por R$ 380. Preço "a partir de" conta pelo mínimo.
   Rótulo vazio ('') mostra só o valor.
@@ -60,7 +62,7 @@ const CATEGORIAS = [
         p: [['Valor de referência', 169]],
         desc: 'Indicada para clientes que desejam uma limpeza mais completa, com renovação do acabamento interno e externo.',
         destaques: ['Condicionamento dos plásticos internos e externos', 'Sanitização interna'],
-        inclui: ['Pré-lavagem', 'Lavagem externa detalhada', 'Limpeza de rodas e caixas de rodas', 'Aspiração interna', 'Limpeza de painel, portas e console', 'Condicionamento dos plásticos internos e externos', 'Condicionamento dos bancos de couro, quando aplicável', 'Sanitização interna', 'Proteção de pintura de até 30 dias', 'Acabamento dos pneus'],
+        inclui: ['Pré-lavagem', 'Lavagem externa detalhada', 'Limpeza de rodas e caixas de rodas', 'Aspiração interna', 'Limpeza de painel, portas e console', 'Condicionamento dos plásticos internos e externos', 'Condicionamento dos bancos de couro, quando aplicável', 'Sanitização interna', 'Proteção de pintura de até 30 dias', 'Aplicação de pretinho nos pneus'],
         tempo: '3 a 4 horas',
         jaInclui: ['sanitizacao', 'cond-plasticos', 'cond-couro'],
       },
@@ -316,6 +318,7 @@ const CATEGORIAS = [
         destaques: ['Pincelamento leve do motor', 'Proteção de pintura de até 30 dias'],
         inclui: ['Pré-lavagem', 'Lavagem externa com técnica segura', 'Limpeza superficial das rodas', 'Limpeza superficial das caixas de rodas e áreas de acúmulo de sujeira', 'Pincelamento leve do motor', 'Pincelamento das áreas acessíveis do tanque', 'Remoção de sujeiras leves', 'Secagem técnica', 'Proteção de pintura de até 30 dias'],
         obs: ['Não inclui desengraxe pesado, detalhamento profundo do motor ou limpeza técnica da corrente.'],
+        opcional: 'corrente',
       },
       {
         id: 'moto-detail', tipo: 'Lavagens', nome: 'TZ Moto Detail', nivel: 'Completo',
@@ -344,7 +347,7 @@ const CATEGORIAS = [
         obs: OBS_MOTO_POLIMENTO,
       },
       {
-        id: 'corrente', tipo: 'Corrente', nome: 'Limpeza e lubrificação de corrente de motocicleta', titulo: 'Limpeza e lubrificação de corrente', novo: true, avulso: true,
+        id: 'corrente', oculto: true, nome: 'Limpeza e lubrificação da corrente', avulso: true,
         p: [['Adicional de lavagem', 30]],
         desc: 'Limpeza técnica e aplicação de lubrificante compatível com a corrente.',
       },

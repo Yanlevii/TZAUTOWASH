@@ -425,9 +425,26 @@ function cardHTML(s) {
     ${brinde}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
     ${partes.length ? `<details class="mais"><summary>${resumo}</summary>${partes.join('')}</details>` : ''}
-    <a class="btn btn-p" href="${zap(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" target="_blank" rel="noopener">${ICONE.chat}Pedir orçamento</a>
+    ${opcionalHTML(s)}
+    <a class="btn btn-p" data-msg="${esc(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" href="${zap(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" target="_blank" rel="noopener">${ICONE.chat}Pedir orçamento</a>
   </article>`;
 }
+/* Adicional opcional no card (ex.: corrente na lavagem de moto): marcado, entra na mensagem do WhatsApp. */
+function opcionalHTML(s) {
+  if (!s.opcional) return '';
+  let ad = null;
+  for (const c of CATEGORIAS) for (const x of c.servicos) if (x.id === s.opcional) ad = x;
+  if (!ad || !ad.p) return '';
+  const preco = ad.p[0][1];
+  const txt = typeof preco === 'number' ? '+ ' + real(preco) : precoTexto(preco);
+  return `<label class="opcional"><input type="checkbox" data-opcional="${esc(ad.nome)} (${esc(txt)})"><span>Incluir ${esc(ad.nome.charAt(0).toLowerCase() + ad.nome.slice(1))} <b>${esc(txt)}</b></span></label>`;
+}
+document.addEventListener('change', e => {
+  const cx = e.target.closest('[data-opcional]');
+  if (!cx) return;
+  const a = cx.closest('.card').querySelector('a[data-msg]');
+  a.href = zap(a.dataset.msg + (cx.checked ? ` Com ${cx.dataset.opcional.charAt(0).toLowerCase() + cx.dataset.opcional.slice(1)}.` : ''));
+});
 function celula(v) {
   if (v === 'Sim') return `<td class="sim">${ICONE.check}<span class="sr">Incluso</span></td>`;
   if (v === '') return '<td class="nao"><span aria-hidden="true">—</span><span class="sr">Não incluso</span></td>';
@@ -491,7 +508,7 @@ function categoriaHTML(c) {
     <div class="wrap">
       <header class="secao-cab"><h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}</header>
       ${midiaHTML(c.id)}
-      <div class="grade">${c.servicos.map(cardHTML).join('')}</div>
+      <div class="grade">${c.servicos.filter(s => !s.oculto).map(cardHTML).join('')}</div>
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
       ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
@@ -519,20 +536,22 @@ const filtro = { veiculo: 'carro', cat: 'todos', q: '' };
 const normal = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /* Busca tolerante a acento e plural: "farol" acha "faróis", "pneus" acha "pneu". */
 const raiz = t => normal(t).replace(/\b(\w{2,}?)(ois|oes|aes|ais|eis|ns|es|s)\b/g, (m, b, f) => b + ({ ois: 'ol', oes: 'ao', aes: 'ao', ais: 'al', eis: 'el', ns: 'm', es: '', s: '' })[f]);
+/* Tipos de serviço da moto usam os mesmos ícones das categorias do carro. */
+const TIPO_ICONE = { Lavagens: 'lavagens', Polimentos: 'polimentos', 'Vitrificação': 'vitrificacao', Higienização: 'higienizacao', PPF: 'ppf' };
 const ICO = d => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function catalogoHTML() {
   const doVeiculo = v => CATEGORIAS.filter(c => c.veiculo === v);
   const botoes = VEICULOS.filter(([v]) => doVeiculo(v).length).map(([v, nome]) => {
-    const n = doVeiculo(v).reduce((t, c) => t + c.servicos.length, 0);
+    const n = doVeiculo(v).reduce((t, c) => t + c.servicos.filter(s => !s.oculto).length, 0);
     return `<button class="veiculo" type="button" data-veiculo="${v}" aria-pressed="false">${DESENHO[v] || ''}<span><b>${nome}</b><small>${n} serviços</small></span></button>`;
   }).join('');
   const chips = VEICULOS.map(([v]) => {
     const cats = doVeiculo(v);
     if (cats.length < 2) {
       /* Veículo com uma categoria só (moto): os botões filtram pelo tipo de cada serviço. */
-      const tipos = [...new Set(cats.flatMap(c => c.servicos.map(s => s.tipo)).filter(Boolean))];
+      const tipos = [...new Set(cats.flatMap(c => c.servicos.filter(s => !s.oculto).map(s => s.tipo)).filter(Boolean))];
       if (tipos.length < 2) return '';
-      return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${tipos.map(t => `<button class="chip" type="button" data-cat="tipo:${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>`;
+      return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${tipos.map(t => `<button class="chip" type="button" data-cat="tipo:${esc(t)}" aria-pressed="false">${TIPO_ICONE[t] ? ICO(CAT_ICONE[TIPO_ICONE[t]]) : ''}${esc(t)}</button>`).join('')}</div>`;
     }
     return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${cats.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}${esc(c.menu)}</button>`).join('')}</div>`;
   }).join('');
@@ -711,7 +730,7 @@ function montarSelect() {
   }
   const veiculo = tipo === 'moto' ? 'moto' : 'carro';
   const grupos = CATEGORIAS.filter(c => c.veiculo === veiculo).map(c => {
-    const itens = c.servicos.flatMap(s => s.lista ? s.lista.map(i => ITENS[i.id]) : s.p ? [ITENS[s.id]] : []);
+    const itens = c.servicos.filter(s => !s.oculto).flatMap(s => s.lista ? s.lista.map(i => ITENS[i.id]) : s.p ? [ITENS[s.id]] : []);
     const opcoes = itens.filter(i => valorItem(i, tipo)).map(i => {
       const v = valorItem(i, tipo);
       const extra = v.emPromo ? ' (Natal)' : v.rot && !ehVeiculo(v.rot) ? ` (${v.rot.toLowerCase()})` : '';
@@ -993,7 +1012,7 @@ function montarFitas() {
 
 /* Números do topo: contam a partir de zero quando aparecem (sem animação, mostram direto o valor). */
 function ligarNumeros() {
-  const total = CATEGORIAS.reduce((t, c) => t + c.servicos.length, 0);
+  const total = CATEGORIAS.reduce((t, c) => t + c.servicos.filter(s => !s.oculto).length, 0);
   const alvos = [...document.querySelectorAll('[data-conta]')];
   for (const el of alvos) el.textContent = el.dataset.conta === 'servicos' ? total : el.dataset.conta;
   if (!ANIMA) return;
