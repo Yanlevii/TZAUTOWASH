@@ -16,7 +16,6 @@
 <meta property="og:site_name" content="TZ Auto Wash">
 <meta property="og:title" content="TZ Auto Wash | Estética automotiva premium a domicílio">
 <meta property="og:description" content="Alto padrão em cada detalhe, onde o seu veículo estiver. Polimento, vitrificação, higienização, PPF e lavagens detalhadas em Fortaleza.">
-<meta property="og:image" content="assets/og-tz.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -188,6 +187,30 @@
     </div>
   </section>
 
+  <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
+    <div class="wrap">
+      <header class="secao-cab">
+        <p class="eyebrow">Feedback de clientes</p>
+        <h2 id="t-clientes">Quem fez, <span class="ouro">aprovou</span></h2>
+        <p class="intro">Mensagens reais que os clientes mandaram depois do serviço. Toque na imagem para ver maior.</p>
+      </header>
+      <ul class="feedbacks">
+        <li class="fb">
+          <a class="fb-img" href="assets/fotos/fb/fb1.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Vitrificação de pintura + plásticos)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb1.webp"><img src="assets/fotos/fb/fb1.jpg" alt="Story da TZ com fotos do Corolla branco e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
+          <blockquote><p>Irmão, serviço premium, Corolla ficou zero!</p><footer>Vitrificação de pintura + plásticos</footer></blockquote>
+        </li>
+        <li class="fb">
+          <a class="fb-img" href="assets/fotos/fb/fb2.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Vitrificação full + kit básico de PPF)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb2.webp"><img src="assets/fotos/fb/fb2.jpg" alt="Story da TZ com fotos do Jeep azul e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
+          <blockquote><p>Fala, Yan. Serviço ficou ótimo, bem satisfeito.</p><footer>Vitrificação full + kit básico de PPF</footer></blockquote>
+        </li>
+        <li class="fb">
+          <a class="fb-img" href="assets/fotos/fb/fb3.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Lavagem detalhada)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb3.webp"><img src="assets/fotos/fb/fb3.jpg" alt="Story da TZ com fotos do Honda cinza e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
+          <blockquote><p>O serviço ficou muito bom, gostei muito.</p><footer>Lavagem detalhada</footer></blockquote>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <section id="como-funciona" class="secao" aria-labelledby="t-como" style="padding-top:0">
     <div class="wrap">
       <header class="secao-cab">
@@ -288,7 +311,7 @@
       <h4>Site</h4>
       <ul>
         <li><a href="#teste">Polimento técnico</a></li>
-        <li><a href="#trabalhos">Trabalhos</a></li>
+        <li><a href="#trabalhos">Trabalhos</a></li><li><a href="#clientes">Clientes</a></li>
         <li><a href="#como-funciona">Como funciona</a></li>
         <li><a href="#orcamento">Orçamento</a></li>
         <li><a href="#duvidas">Dúvidas</a></li>
@@ -468,7 +491,7 @@ const MIDIA_CAT = {
   lavagens: [['v','t/v06','Enxágue com alta pressão'], ['v','t/v08','Pré-lavagem com espuma'], ['f','t/f025','Pronto para entregar'], ['f','t/f103','Pintura limpa e brilhando'], ['f','t/f043','Lavagem detalhada'], ['f','t/f046','Brilho depois da lavagem'], ['f','t/f040','Acabamento caprichado'], ['f','t/f088','Pronto no estúdio']],
   polimentos: [['v','t/v16','Corte com máquina, painel por painel'], ['v','t/v14','A fita mostra o antes e o depois','ad'], ['f','t/f077','Resultado do polimento'], ['v','t/v10','A diferença no para-choque','ad'], ['f','t/f086','Metade polida, metade não','ad'], ['v','t/v04','Brilho voltando ao para-choque'], ['f','t/f107','Fosco que voltou a brilhar','ad'], ['f','t/f034','Área isolada por fita'], ['f','t/f101','Brilho de volta ao capô']],
   vitrificacao: [['v','t/v01','Vitrificação de aros'], ['f','t/f117','Brilho vitrificado'], ['f','t/f121','Proteção que dura'], ['f','t/f014','Pronto no estúdio'], ['f','t/f118','Pintura protegida'], ['f','t/f120','Detalhe do acabamento'], ['f','t/f122','Entrega no estúdio']],
-  higienizacao: [['v','t/v07','Escovação do estofado'], ['f','t/f050','Entrega depois do serviço']],
+  higienizacao: [['v','t/v07','Escovação do estofado'], ['f','t/h01','Volante: metade limpa, metade não','ad'], ['f','t/h02','Couro claro: a sujeira saindo','ad'], ['f','t/h03','Banco de couro recuperado','ad'], ['f','t/h04','Encostos de cabeça lado a lado','ad'], ['f','t/h05','Bancos de tecido lado a lado','ad'], ['f','t/h06','Banco traseiro antes'], ['f','t/h07','Banco traseiro depois'], ['f','t/f050','Entrega depois do serviço']],
   ppf: [['f','t/f010','Película posicionada antes do corte'], ['v','t/v09','Aplicação na porta'], ['f','t/f011','PPF sobre o capô'], ['v','t/v02','Acabamento do PPF'], ['f','t/f053','Pronto no estúdio']],
   adicionais: [['v','t/v19','Farol: antes e depois','ad'], ['v','t/v20','Farol restaurado','ad'], ['f','t/f058','Farol isolado por fita'], ['f','t/f057','Farol antes'], ['f','t/f013','Farol transparente de novo'], ['f','t/f015','Detalhe do farol'], ['f','t/f056','Faróis prontos']],
   motos: [['v','t/v13','Brilho na moto'], ['v','t/v12','Cuidado em cada detalhe'], ['v','t/v03','Moto pronta'], ['v','t/v17','Moto no estúdio'], ['v','t/v15','Limpeza do motor e aros'], ['f','t/f004','Esportiva no estúdio'], ['f','t/f002','Big trail pronta'], ['f','t/f005','Clássica no estúdio'], ['f','t/f008','Pronta para rodar'], ['f','t/f083','Moto finalizada']],
@@ -864,7 +887,15 @@ function ligarContatos() {
   for (const e of document.querySelectorAll('[data-cidade]')) e.textContent = EMPRESA.cidade;
   $('ano').textContent = new Date().getFullYear();
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entradas => $('flutua').classList.toggle('oculto', entradas[entradas.length - 1].isIntersecting), { threshold: 0.05 }).observe($('orcamento'));
+    /* O botão flutuante some enquanto os botões do topo ou o formulário de orçamento estão na tela, para não cobrir nada. */
+    const vendo = new Set();
+    const obs = new IntersectionObserver(entradas => {
+      for (const e of entradas) e.isIntersecting ? vendo.add(e.target) : vendo.delete(e.target);
+      $('flutua').classList.toggle('oculto', vendo.size > 0);
+    }, { threshold: 0.05 });
+    obs.observe($('orcamento'));
+    const acoesTopo = document.querySelector('.hero .acoes');
+    if (acoesTopo) obs.observe(acoesTopo);
   }
 }
 function dadosEstruturados() {
@@ -885,7 +916,7 @@ function dadosEstruturados() {
 }
 /* Animações. Com html.anima desligado (menos movimento pedido no sistema), nada aqui se move e a página fica estática. */
 const ANIMA = document.documentElement.classList.contains('anima');
-const REVELAR = '.obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
+const REVELAR = '.fb, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
 let revelador = null;
 /* Blocos aparecem ao entrar na tela; os que entram juntos vêm em sequência. */
 function prepararEntradas() {

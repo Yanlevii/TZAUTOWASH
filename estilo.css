@@ -179,7 +179,7 @@ html:not(.anima) .hero-barras, html:not(.anima) .pausar { display: none; }
 
 /* Faixa de garantias logo abaixo do topo */
 .confianca { border-block: 1px solid var(--line); background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%); }
-.confianca ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.confianca ul { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
 .confianca li { display: flex; gap: 14px; align-items: flex-start; padding: 26px 22px; border-left: 1px solid var(--line); }
 .confianca li:first-child { border-left: 0; padding-left: 0; }
 .confianca svg { flex: none; width: 26px; height: 26px; color: var(--ouro); margin-top: 2px; }
@@ -641,3 +641,22 @@ html:not(.anima) .hero-barras, html:not(.anima) .pausar { display: none; }
 .opcional input { width: 18px; height: 18px; flex: none; accent-color: var(--ouro); }
 .opcional b { color: var(--ouro2); font-weight: 600; white-space: nowrap; }
 .opcional:has(input:checked) { border-style: solid; border-color: rgba(216,176,98,.5); color: var(--txt); }
+
+/* Feedbacks de clientes: as artes de story (azuis) entram numa moldura escura com fio dourado, e a fala do cliente vem embaixo no estilo do site. No celular, a faixa desliza com o dedo (nada passa sozinho). */
+.feedbacks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.fb { display: flex; flex-direction: column; gap: 16px; padding: 12px 12px 20px; border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); border: 1px solid var(--line); transition: border-color .3s, transform .3s var(--ease); }
+.fb:hover { border-color: rgba(216,176,98,.45); transform: translateY(-3px); }
+.fb-img { display: block; position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(216,176,98,.35), 0 22px 40px -24px rgba(0,0,0,.9); }
+.fb-img img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+.fb-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 70%, rgba(7,7,8,.35)); pointer-events: none; }
+.fb blockquote { margin: 0; padding: 0 6px; }
+.fb blockquote p { margin: 0; font: 600 18px/1.35 var(--f-txt); color: var(--txt); }
+.fb blockquote p::before { content: '\201C'; display: block; font: 800 44px/.6 var(--f-disp); color: var(--ouro); margin-bottom: 6px; }
+.fb footer { margin-top: 10px; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); }
+.fb-rodape { margin-top: 22px; color: var(--mut); font-size: 14px; }
+@media (max-width: 900px) {
+  .feedbacks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding-bottom: 6px; scrollbar-width: none; }
+  .feedbacks::-webkit-scrollbar { display: none; }
+  .fb { flex: 0 0 min(78%, 330px); scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .fb, .fb:hover { transition: none; transform: none; } }
