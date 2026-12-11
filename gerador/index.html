@@ -225,6 +225,7 @@ html.bloq #bloq{display:grid}
 @media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{opacity:.6}}
 
 /* ===== Painel: abas, clientes, nuvem ===== */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;background:#151208;border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:12px 14px;text-align:center;font-size:.9rem}
 .bqn{margin:22px auto 0;max-width:320px;color:var(--muted);font-size:.85rem;text-align:left}.bqn summary{cursor:pointer;text-align:center;color:var(--gold2)}.bqn textarea{margin-top:10px;min-height:90px}.bqn button{width:100%;margin-top:8px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:11px;font:inherit}
 
 .nv{display:inline-block;margin-top:8px;font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
@@ -1524,7 +1525,7 @@ async function iniciar(){
   var col=db.collection('painel').doc(u.uid).collection('dados');
   un=col.onSnapshot(function(s){
    if(prim){if(s.empty&&s.metadata.fromCache)return;prim=false;if(s.empty&&(lsGet().length||cliLs().length)){subirLocal(col,db).catch(function(e){$('bkm').textContent=errTxt(e)});return}}
-   aplicarSnap(s,col);
+   aplicarSnap(s,col);importarPendente();
    nv(true,'Salvo na nuvem, na conta '+(u.email||'Google')+'. Abre em qualquer aparelho em que você entrar.');
   },function(e){COL=null;nv(false,errTxt(e))});
  });
@@ -1532,18 +1533,8 @@ async function iniciar(){
 iniciar();
 
 /* ---- Backup ---- */
-$('bkx').onclick=function(){
- var d={tz:'painel-tz',v:1,exportado:Date.now(),docs:ORC.concat(CLI).concat([{tipo:'cat',id:'catalogo',x:CATX}])};
- var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
- a.download='painel-tz-backup-'+iso(Date.now())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
- $('bkm').textContent='Backup baixado.';
-};
-$('bki').onclick=function(){$('bkf').value='';$('bkf').click()};
-$('bkf').onchange=function(){
- var f=$('bkf').files[0];if(!f)return;var r=new FileReader();
- r.onload=async function(){
-  var d;try{d=JSON.parse(r.result)}catch(e){$('bkm').textContent='Esse arquivo não é um backup do painel.';return}
-  if(!d||d.tz!=='painel-tz'||!Array.isArray(d.docs)){$('bkm').textContent='Esse arquivo não é um backup do painel.';return}
+async function importar(d){
+  if(!d||d.tz!=='painel-tz'||!Array.isArray(d.docs)){$('bkm').textContent='Esse arquivo não é um backup do painel.';return false}
   var ok=d.docs.filter(function(o){return o&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(o.id)&&['orc','cli','cat'].indexOf(o.tipo)>-1});
   var no=ok.filter(function(o){return o.tipo==='orc'}).length,nc=ok.filter(function(o){return o.tipo==='cli'}).length;
   $('bkm').textContent='Importando...';
@@ -1556,8 +1547,32 @@ $('bkf').onchange=function(){
     ORC=a;CLI=c;renderHist();proxNum();
    }
    $('bkm').textContent='Importei '+no+(no===1?' orçamento':' orçamentos')+' e '+nc+(nc===1?' cliente.':' clientes.');
-  }catch(e){$('bkm').textContent='Não foi possível importar: '+((e&&(e.message||e.code))||e)}
- };
+   return true;
+  }catch(e){$('bkm').textContent='Não foi possível importar: '+((e&&(e.message||e.code))||e);return false}
+}
+/* Link de importação: os dados vêm no # do link (não vão para o servidor do site) */
+var PEND=null;
+try{if(location.hash.indexOf('#importar=')===0){PEND=location.hash.slice(10);sessionStorage.setItem('tz-imp',PEND);history.replaceState(null,'',location.pathname+location.search)}else PEND=sessionStorage.getItem('tz-imp')}catch(e){}
+async function decodificar(t){
+ var b=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+function importarPendente(){
+ if(!PEND||!COL)return;var t=PEND;PEND=null;try{sessionStorage.removeItem('tz-imp')}catch(e){}
+ decodificar(t).then(importar).then(function(ok){if(ok){aba('ag');var e=document.createElement('div');e.className='toast';e.textContent=$('bkm').textContent+' Já estão na sua agenda.';document.body.appendChild(e);setTimeout(function(){e.remove()},7000)}})
+  .catch(function(){$('bkm').textContent='Não consegui abrir os dados desse link.'});
+}
+
+$('bkx').onclick=function(){
+ var d={tz:'painel-tz',v:1,exportado:Date.now(),docs:ORC.concat(CLI).concat([{tipo:'cat',id:'catalogo',x:CATX}])};
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+ a.download='painel-tz-backup-'+iso(Date.now())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+ $('bkm').textContent='Backup baixado.';
+};
+$('bki').onclick=function(){$('bkf').value='';$('bkf').click()};
+$('bkf').onchange=function(){
+ var f=$('bkf').files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var d;try{d=JSON.parse(r.result)}catch(e){$('bkm').textContent='Esse arquivo não é um backup do painel.';return}importar(d)};
  r.readAsText(f);
 };
 })();
