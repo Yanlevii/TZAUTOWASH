@@ -1560,6 +1560,7 @@ async function importar(d){
 /* Link de importação: os dados vêm no # do link (não vão para o servidor do site) */
 var PEND=null;
 try{if(location.hash.indexOf('#importar=')===0){PEND=location.hash.slice(10);sessionStorage.setItem('tz-imp',PEND);history.replaceState(null,'',location.pathname+location.search)}else PEND=sessionStorage.getItem('tz-imp')}catch(e){}
+window.addEventListener('hashchange',function(){try{if(location.hash.indexOf('#importar=')===0){PEND=location.hash.slice(10);sessionStorage.setItem('tz-imp',PEND);history.replaceState(null,'',location.pathname+location.search);importarPendente()}}catch(e){}});
 async function decodificar(t){
  var b=atob(t.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
