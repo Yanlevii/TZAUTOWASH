@@ -529,6 +529,8 @@ const CAT_ICONE = {
   higienizacao: '<path d="M8.5 3h4.5a2 2 0 0 1 2 2v8H9L7.5 5.4A2 2 0 0 1 8.5 3zM6 13h11a2 2 0 0 1 2 2v2H6zM8 17v4M17 17v4"/>',
   ppf: '<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
   adicionais: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  pelicula: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  estofados: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 18v2M19 18v2"/>',
 };
 const VEICULOS = [['carro', 'Carro'], ['moto', 'Moto']];
 /* Catálogo: veículo, busca e filtro por tipo de serviço. Com "Todos", aparecem todas as categorias do veículo, uma após a outra. */
@@ -640,7 +642,7 @@ function ligarCatalogo() {
   srv.addEventListener('input', e => {
     if (e.target.id !== 'buscaServico') return;
     clearTimeout(t);
-    t = setTimeout(() => { filtro.q = e.target.value.trim(); aplicarFiltro(); }, 120);
+    t = setTimeout(() => { filtro.q = e.target.value.trim(); if (filtro.q) filtro.cat = 'todos'; aplicarFiltro(); }, 120);
   });
   srv.addEventListener('keydown', e => { if (e.target.id === 'buscaServico' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   addEventListener('hashchange', () => { const id = categoriaDoAlvo(location.hash); if (id && $(id).hidden) mostrarCategoria(id); });

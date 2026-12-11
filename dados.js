@@ -140,6 +140,15 @@ const CATEGORIAS = [
         desc: 'Inclui lixamento técnico, polimento e aplicação de proteção UV apropriada, conforme o estado dos faróis.',
         obs: ['Danos internos, trincas e infiltrações não estão inclusos.'],
       },
+      {
+        id: 'lixamento', nome: 'Lixamento e polimento de peça', zap: 'lixamento',
+        desc: 'Para defeitos que o polimento sozinho não remove: riscos mais profundos, casca de laranja, escorrimentos e sujeira na pintura. Sempre com medição da espessura da pintura antes, para trabalhar com segurança.',
+        lista: [
+          { id: 'lixamento-polimento-peca', curto: 'Lixamento + polimento, por peça', nome: 'Lixamento e polimento de peça (unidade)', preco: 'Sob consulta' },
+          { id: 'lixamento-peca', curto: 'Lixamento, por peça', nome: 'Lixamento de peça (unidade)', preco: 'Sob consulta' },
+          { id: 'lixamento-carro', curto: 'Lixamento do carro todo', nome: 'Lixamento do carro todo', preco: 'Sob consulta' },
+        ],
+      },
     ],
   },
 
@@ -182,6 +191,7 @@ const CATEGORIAS = [
           { id: 'vit-rodas', curto: 'Quatro rodas', nome: 'Vitrificação das quatro rodas', preco: 200 },
           { id: 'vit-black-piano', curto: 'Black piano interno', nome: 'Vitrificação de black piano interno', preco: { min: 150 } },
           { id: 'vit-farois', curto: 'Par de faróis', nome: 'Vitrificação do par de faróis', preco: 100 },
+          { id: 'vit-aro', curto: 'Aro avulso, unidade', nome: 'Vitrificação de aro avulso (unidade)', preco: 'Sob consulta' },
         ],
         obs: ['A vitrificação das rodas não inclui desmontagem.', 'A vitrificação de plásticos externos pode sofrer alteração de valor conforme a quantidade e o estado de conservação das peças.', 'A vitrificação dos faróis não inclui restauração.', 'A durabilidade segue as especificações do produto utilizado.'],
       },
@@ -211,6 +221,12 @@ const CATEGORIAS = [
         p: [['', { min: 250 }]],
         inclui: ['Aspiração completa', 'Limpeza técnica dos bancos de couro', 'Limpeza dos carpetes e tapetes', 'Limpeza do painel, portas e console', 'Condicionamento dos plásticos', 'Condicionamento do couro', 'Sanitização interna', 'Acabamento final'],
         jaInclui: ['sanitizacao', 'cond-plasticos', 'cond-couro'],
+      },
+      {
+        id: 'hig-banco', nome: 'Higienização de banco avulso', novo: true,
+        p: [['Por banco', 'Sob consulta']],
+        desc: 'Para quem precisa limpar só um banco do veículo.',
+        inclui: ['Aplicação de produto para soltar a sujeira', 'Escovação', 'Extração com aspirador', 'Aplicação de sanitizante'],
       },
       {
         id: 'hig-teto', nome: 'Higienização de teto', novo: true,
@@ -269,7 +285,58 @@ const CATEGORIAS = [
           { id: 'ppf-farol-un', curto: 'Farol transparente, unidade', nome: 'PPF farol transparente, unidade', preco: 280 },
           { id: 'ppf-farol-par', curto: 'Faróis transparentes, par', nome: 'PPF faróis transparentes, par', preco: 500 },
           { id: 'ppf-black-piano', curto: 'Black piano interno', nome: 'PPF black piano interno', preco: { min: 200 } },
+          { id: 'ppf-farol-fume', curto: 'Farol fumê, unidade', nome: 'PPF farol fumê, unidade', preco: 300 },
+          { id: 'ppf-capo', curto: 'Capô', nome: 'PPF no capô', preco: 'Sob consulta' },
+          { id: 'ppf-teto', curto: 'Teto', nome: 'PPF no teto', preco: 'Sob consulta' },
+          { id: 'ppf-parachoque-d', curto: 'Para-choque dianteiro', nome: 'PPF no para-choque dianteiro', preco: 'Sob consulta' },
+          { id: 'ppf-parachoque-t', curto: 'Para-choque traseiro', nome: 'PPF no para-choque traseiro', preco: 'Sob consulta' },
+          { id: 'ppf-porta', curto: 'Porta, unidade', nome: 'PPF em porta, unidade', preco: 'Sob consulta' },
+          { id: 'ppf-paralama', curto: 'Para-lama, unidade', nome: 'PPF em para-lama, unidade', preco: 'Sob consulta' },
+          { id: 'ppf-retrovisor', curto: 'Retrovisor, unidade', nome: 'PPF em retrovisor, unidade', preco: 'Sob consulta' },
           { id: 'ppf-outras', curto: 'Outras peças', nome: 'PPF em outras peças', preco: 'Sob orçamento' },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'pelicula', menu: 'Película térmica', titulo: 'Película térmica', veiculo: 'carro',
+    intro: 'Menos calor dentro do carro, proteção contra raios UV e mais privacidade, respeitando os limites de transparência da legislação.',
+    notas: ['O valor depende do modelo do veículo e da película escolhida.'],
+    servicos: [
+      {
+        id: 'pelicula-termica', nome: 'Película térmica', zap: 'película térmica', novo: true,
+        desc: 'Instalação com limpeza dos vidros e acabamento sem bolhas.',
+        lista: [
+          { id: 'pelicula-completo', curto: 'Carro completo', nome: 'Película térmica no carro completo', preco: 'Sob consulta' },
+          { id: 'pelicula-parabrisa', curto: 'Para-brisa', nome: 'Película térmica no para-brisa', preco: 'Sob consulta' },
+          { id: 'pelicula-vidro', curto: 'Vidro avulso, unidade', nome: 'Película térmica em vidro avulso (unidade)', preco: 'Sob consulta' },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'estofados', menu: 'Sofá e estofados', titulo: 'Sofá e estofados', veiculo: 'carro', avulso: true,
+    intro: 'Higienização no seu endereço: sofás, poltronas, cadeiras e colchões sem manchas, ácaros e odores.',
+    notas: ['O atendimento é feito no local. O valor final é confirmado após a avaliação do tecido e da sujeira.'],
+    servicos: [
+      {
+        id: 'sofa', nome: 'Higienização de sofá', novo: true,
+        p: [['Por lugar', 'Sob consulta']],
+        desc: 'Limpeza profunda do sofá no seu endereço, cobrada por lugar.',
+        destaques: ['Remove manchas, ácaros e odores', 'Impermeabilização opcional'],
+        inclui: ['Inspeção do tecido', 'Aplicação de produto para soltar a sujeira', 'Escovação mecânica', 'Extração com aspirador', 'Aplicação de sanitizante'],
+      },
+      {
+        id: 'estofados-lista', nome: 'Outros estofados', zap: 'higienização de estofados',
+        desc: 'Mesmo processo do sofá: inspeção, produto para soltar a sujeira, escovação, extração e sanitizante.',
+        lista: [
+          { id: 'poltrona', curto: 'Poltrona, unidade', nome: 'Higienização de poltrona (unidade)', preco: 'Sob consulta' },
+          { id: 'cadeira', curto: 'Cadeira estofada, unidade', nome: 'Higienização de cadeira estofada (unidade)', preco: 'Sob consulta' },
+          { id: 'colchao-solteiro', curto: 'Colchão de solteiro', nome: 'Higienização de colchão de solteiro', preco: 'Sob consulta' },
+          { id: 'colchao-casal', curto: 'Colchão de casal', nome: 'Higienização de colchão de casal', preco: 'Sob consulta' },
+          { id: 'impermeabilizacao-estofado', curto: 'Impermeabilização, por lugar', nome: 'Impermeabilização de estofado (por lugar)', preco: 'Sob consulta' },
         ],
       },
     ],
@@ -309,7 +376,7 @@ const CATEGORIAS = [
 
   {
     id: 'motos', menu: 'Motos', titulo: 'Motocicletas', veiculo: 'moto',
-    intro: 'Lavagens, polimentos e cuidados específicos para motocicletas, sem desmontagem de componentes.',
+    intro: 'Lavagens, polimentos, vitrificação e PPF para motocicletas, sem desmontagem de componentes.',
     notas: ['Nenhuma modalidade inclui desmontagem de carenagens, rodas, banco ou componentes mecânicos.', 'Não aplicamos produtos de condicionamento em discos de freio, superfícies de frenagem, pneus, pedaleiras ou outras áreas que possam comprometer a aderência e a segurança.', 'Motocicletas de grande porte ou com sujeira excessiva estão sujeitas à avaliação.', OBS_CONDICOES, OBS_DURABILIDADE],
     servicos: [
       {
@@ -345,6 +412,21 @@ const CATEGORIAS = [
         p: [['', { min: 299 }]],
         inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Correção avançada de defeitos corrigíveis', 'Polimento em múltiplas etapas, conforme necessidade', 'Proteção de até 12 meses'],
         obs: OBS_MOTO_POLIMENTO,
+      },
+      {
+        id: 'moto-vitrificacao', tipo: 'Vitrificação', nome: 'Vitrificação de moto', zap: 'vitrificação de moto', novo: true,
+        desc: 'Proteção cerâmica com brilho intenso, repelência à água e limpeza mais fácil.',
+        lista: [
+          { id: 'moto-vit-pintura', curto: 'Pintura', nome: 'Vitrificação de pintura de moto', preco: 150 },
+          { id: 'moto-vit-plasticos', curto: 'Plásticos', nome: 'Vitrificação de plásticos de moto', preco: 100 },
+          { id: 'moto-vit-motor', curto: 'Proteção cerâmica do motor', nome: 'Proteção cerâmica do motor de moto', preco: 100 },
+        ],
+      },
+      {
+        id: 'moto-ppf-tanque', tipo: 'PPF', nome: 'PPF no tanque da moto', novo: true,
+        p: [['', 'Sob consulta']],
+        desc: 'Película transparente no tanque, contra riscos de zíper, roupas e joelhos e o desgaste do uso diário.',
+        inclui: ['Limpeza e preparação do tanque', 'Aplicação da película transparente', 'Acabamento nas bordas'],
       },
       {
         id: 'corrente', oculto: true, nome: 'Limpeza e lubrificação da corrente', avulso: true,
