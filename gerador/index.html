@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gerador de Orçamento</title>
+<title>Painel TZ Auto Wash</title>
+<meta name="robots" content="noindex">
 <script src="../assets/js/jspdf.umd.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#080808;--card:#121212;--line:#2a2a2a;--gold:#c9a24b;--gold2:#e8cb85;--fg:#f2efe8;--muted:#8d8a83;
@@ -222,11 +223,36 @@ html.bloq #bloq{display:grid}
 .exf.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#17130a;display:grid;place-items:center;font-weight:700;font-size:.8rem}
 @media(min-width:620px){.exth{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{opacity:.6}}
+
+/* ===== Painel: abas, clientes, nuvem ===== */
+.nv{display:inline-block;margin-top:8px;font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+.nv.on{color:var(--gold2);border-color:var(--gold)}
+.tab{display:none}.tab.on{display:block}
+.wrap{padding-bottom:110px!important}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,8,8,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{background:none;border:0;color:var(--muted);font:inherit;font-size:.74rem;letter-spacing:.04em;padding:10px 2px;border-radius:10px;cursor:pointer;transition:color .2s,background .2s}
+.tabs button.on{color:var(--gold2);background:#151208}
+html.bloq .tabs,html.lgn .tabs,html.lgn .wrap{display:none!important}
+#lgn{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;place-items:center;text-align:center;padding:24px}
+html.lgn #lgn{display:grid}
+#lgn h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-size:1.15rem;margin:0 0 10px}
+#lgn p{color:var(--muted);max-width:320px;margin:0 auto 8px;line-height:1.5}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.kc .hh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.kc .hh b{font-size:1rem}.kc .hh span{color:var(--gold2);font-size:.85rem;white-space:nowrap}
+.kc small{display:block;color:var(--muted);margin-top:4px;line-height:1.45}
+.kc .ka{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kc .ka a,.kc .ka button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 11px;font:inherit;font-size:.8rem;text-decoration:none;cursor:pointer}
+.kc .ka a{border-color:var(--gold);color:var(--gold2)}
+.kf{margin-top:12px}.kf .del,#nvdel{margin-top:10px;color:#e08a7a;border-color:#4a2620}
+#nuv .sec{width:100%;margin-top:8px}
+.nvr{margin-top:12px;color:var(--muted);font-size:.85rem}.nvr summary{cursor:pointer;color:var(--gold2)}
+.nvr pre{white-space:pre-wrap;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.75rem;color:var(--fg);overflow:auto}
 </style>
 <script>
 /* Aparelho liberado? O link com ?chave= libera este aparelho; o hash abaixo confere a chave sem guardá-la no código. */
 (function(){
- var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=false;try{ok=localStorage.getItem('tz-aparelho')==='liberado'}catch(e){}
+ var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=false;try{ok=localStorage.getItem('tz-aparelho')==='liberado'||!!localStorage.getItem('tz-fb')||location.hash.indexOf('#nuvem=')===0}catch(e){}
  if(ok)return;
  document.documentElement.classList.add('bloq');
  var k=new URLSearchParams(location.search).get('chave');
@@ -244,10 +270,10 @@ html.bloq #bloq{display:grid}
 <div id="bloq"><div><h1>Acesso restrito</h1><p>Esta área é só da equipe da TZ Auto Wash, e só funciona em aparelhos liberados.</p><a href="../">Ir para o site</a></div></div>
 
 <div class="wrap">
-<header><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="sub">GERADOR DE PROPOSTAS EM PDF</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
+<header><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="sub">PAINEL GERENCIAL</div><div id="nv" class="nv">Salvo só neste aparelho</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
 
+<section class="tab" data-t="ag">
 <h2>Agenda da semana</h2>
-<a id="agwc" hidden href="https://claude.ai/artifact/VB48YJh289BaaMTRfYsY38" style="display:block;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:12px;color:var(--gold2);text-decoration:none;font-size:.9rem">Esta cópia salva só neste aparelho. Sua agenda e seus orçamentos salvos na conta ficam no gerador do Claude. Abrir ›</a>
 <div class="card" id="agw">
 <div class="agw-top"><button class="btn sm" id="agwp" aria-label="Semana anterior">‹</button><b id="agwt"></b><button class="btn sm" id="agwn" aria-label="Próxima semana">›</button></div>
 <div class="agw-alerta" id="agwa" hidden></div>
@@ -257,6 +283,9 @@ html.bloq #bloq{display:grid}
 </div>
 
 
+</section>
+
+<section class="tab" data-t="orc">
 <button class="cvgo" id="cvgo"><span>Criar orçamento conversando<small>Eu pergunto, você responde: cliente, serviço, valor e pronto</small></span><b>›</b></button>
 
 <h2>Preencher com IA</h2>
@@ -338,7 +367,26 @@ html.bloq #bloq{display:grid}
 <div class="row2"><a class="sec" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="sec" id="cp">Copiar resumo</button></div>
 <button class="sec" id="sv">Salvar sem gerar PDF</button>
 <div class="msg" id="msg"></div>
+</section>
 
+<section class="tab" data-t="cli">
+<h2>Clientes</h2>
+<div class="card">
+<input id="kq" placeholder="Buscar nome, telefone ou carro" autocomplete="off">
+<div class="bar" style="margin-top:12px"><span id="kn"></span><button class="btn sm" id="knew">+ Novo cliente</button></div>
+</div>
+<div class="card kf" id="kf" hidden>
+<div class="g2"><div class="f"><label>Nome</label><input id="kfn"></div><div class="f"><label>Telefone</label><input id="kft" inputmode="tel"></div></div>
+<div class="f"><label>Veículos (um por linha)</label><textarea id="kfv" placeholder="Ex.: Corolla prata"></textarea></div>
+<div class="f"><label>Observações</label><textarea id="kfo" placeholder="Preferências, endereço, indicação..."></textarea></div>
+<div class="row2"><button class="sec" id="kfx">Cancelar</button><button class="cta" id="kfs" style="margin:10px 0 0">Salvar cliente</button></div>
+<button class="sec del" id="kfd" hidden>Excluir cliente</button>
+<div class="msg" id="kfm"></div>
+</div>
+<div id="kl"></div>
+</section>
+
+<section class="tab" data-t="svc">
 <h2>Catálogo de serviços</h2>
 <div class="card">
 <input id="cq" placeholder="Buscar no catálogo" autocomplete="off">
@@ -347,6 +395,27 @@ html.bloq #bloq{display:grid}
 <div class="bar" style="margin-top:12px"><span id="cn"></span><button class="btn sm" id="cnew">+ Novo serviço</button></div>
 </div>
 
+<h2>Nuvem e backup</h2>
+<div class="card" id="nuv">
+<p class="note" id="nvt" style="margin:0 0 12px"></p>
+<div id="nvoff">
+<label for="nvc">Configuração do Firebase</label>
+<textarea id="nvc" placeholder="Cole aqui o bloco firebaseConfig que o Firebase mostra"></textarea>
+<button class="cta" id="nvgo" style="margin-top:10px">Conectar à nuvem</button>
+<details class="nvr"><summary>Regras do banco (copiar e colar no Firestore)</summary><pre id="nvrt"></pre><button class="btn sm" id="nvrc">Copiar regras</button></details>
+</div>
+<div id="nvon" hidden>
+<button class="sec" id="nvlink">Copiar link para abrir em outro aparelho</button>
+<button class="sec" id="nvout">Sair da conta neste aparelho</button>
+<button class="sec del" id="nvdel">Desconectar a nuvem neste aparelho</button>
+</div>
+<div class="row2" style="margin-top:12px"><button class="sec" id="bkx">Exportar backup</button><button class="sec" id="bki">Importar dados</button></div>
+<input type="file" id="bkf" accept=".json,application/json" hidden>
+<div class="msg" id="bkm"></div>
+</div>
+</section>
+
+<section class="tab" data-t="hist">
 <h2>Orçamentos salvos</h2>
 <div class="card">
 <div class="hf"><input id="hq" placeholder="Buscar cliente, placa ou nº"><select id="hfs"><option value="">Todos</option><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Executado</option><option>Recusado</option></select></div>
@@ -355,7 +424,10 @@ html.bloq #bloq{display:grid}
 <div id="hl"></div>
 <div class="note" id="hn">Carregando...</div>
 </div>
+</section>
 </div>
+<nav class="tabs" id="tabs"><button data-t="ag">Agenda</button><button data-t="orc">Orçamento</button><button data-t="cli">Clientes</button><button data-t="hist">Histórico</button><button data-t="svc">Serviços</button></nav>
+<div id="lgn" hidden><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div></div></div>
 
 <div id="cv" role="dialog" aria-label="Criar orçamento conversando">
 <div class="cvh"><span id="cvst">Passo 1</span><div style="display:flex;gap:8px"><button class="cvx" id="cvvoz" hidden>Voz: ligada</button><button class="cvx" id="cvx" aria-label="Fechar">Fechar</button></div></div>
@@ -997,25 +1069,18 @@ $('spdone').onclick=function(){spFechar();$('addsvc').scrollIntoView({block:'cen
 $('spq').oninput=spRender;
 updWa();
 
-(async function(){
- if(typeof claude==='undefined'){var _c=$('agwc');if(_c)_c.hidden=false}
+function aplicarSnap(s,col){
+ COL=col;
+ ORC=s.docs.map(function(d){return d.data()}).filter(function(o){return o&&o.tipo==='orc'});
+ if(window.CLI)CLI=s.docs.map(function(d){return d.data()}).filter(function(o){return o&&o.tipo==='cli'});
+ var cd=s.docs.filter(function(d){return d.id==='catalogo'})[0],cx=cd&&cd.data()&&cd.data().x;
+ if(cx&&cx.rem&&cx.ed){if(JSON.stringify(cx)!==JSON.stringify(CATX)){CATX={rem:cx.rem,ed:cx.ed,novo:cx.novo||[]};try{localStorage.setItem('orc_cat',JSON.stringify(CATX))}catch(e){}PRE=mkPre();buildPre();if(CED===null)renderCat()}}
+ else if(!cd&&(CATX.rem.length||CATX.novo.length||Object.keys(CATX.ed).length))col.doc('catalogo').set({tipo:'cat',id:'catalogo',x:CATX,atualizado:Date.now()}).catch(function(){});
+ renderHist();proxNum();if(window.renderCli)renderCli();
+}
+(function(){
  ORC=lsGet();renderHist();proxNum();renderCat();
- $('hn').textContent='Salvos só neste navegador. As fotos não entram no histórico.';
- try{
-  var u=await claude.use('user'),db=await claude.use('db');
-  if(!u||!db)return;
-  var id=await u.id();if(!id)return;
-  var col=db.collection('data/users/'+id);
-  col.onSnapshot(function(s){
-   COL=col;
-   ORC=s.docs.map(function(d){return d.data()}).filter(function(o){return o&&o.tipo==='orc'});
-   var cd=s.docs.filter(function(d){return d.id==='catalogo'})[0],cx=cd&&cd.data()&&cd.data().x;
-   if(cx&&cx.rem&&cx.ed){if(JSON.stringify(cx)!==JSON.stringify(CATX)){CATX={rem:cx.rem,ed:cx.ed,novo:cx.novo||[]};try{localStorage.setItem('orc_cat',JSON.stringify(CATX))}catch(e){}PRE=mkPre();buildPre();if(CED===null)renderCat()}}
-   else if(!cd&&(CATX.rem.length||CATX.novo.length||Object.keys(CATX.ed).length))col.doc('catalogo').set({tipo:'cat',x:CATX,atualizado:Date.now()}).catch(function(){});
-   renderHist();proxNum();
-   $('hn').textContent='Salvos na sua conta do Claude, em qualquer aparelho. As fotos não entram no histórico.';
-  },function(e){COL=null;$('hn').textContent='Não consegui acessar o histórico da conta ('+((e&&e.code)||'erro')+'). Salvando só neste navegador.'});
- }catch(e){}
+ $('hn').textContent='As fotos não entram no histórico.';
 })();
 
 $('pdf').onclick=function(){$('msg').textContent='Gerando PDF...';gerar().catch(function(e){$('msg').textContent='Erro ao gerar o PDF: '+((e&&(e.message||e.code))||e)})};
@@ -1269,6 +1334,220 @@ async function gerar(){
  exRender();
  /* "Preencher com IA" só funciona dentro do Claude; fora dele, o card fica escondido (o modo conversa continua). */
  if(typeof claude==='undefined'||!claude||!claude.use){var c=$('aic');if(c){c.hidden=true;var h=c.previousElementSibling;if(h&&h.tagName==='H2')h.hidden=true}}
+})();
+</script>
+<script>
+/* ===== Painel: abas, clientes, nuvem (Firebase) e backup ===== */
+(function(){
+var ABAS=['ag','orc','cli','hist','svc'];
+function aba(t){
+ if(ABAS.indexOf(t)<0)t='ag';
+ [].forEach.call(document.querySelectorAll('.tab'),function(e){e.classList.toggle('on',e.dataset.t===t)});
+ [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
+ try{localStorage.setItem('tz-aba',t)}catch(e){}
+ window.scrollTo(0,0);
+}
+window.aba=aba;
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(b)aba(b.dataset.t)});
+var _ab=abrir;abrir=function(){aba('orc');return _ab.apply(this,arguments)};
+$('novo').addEventListener('click',function(){aba('orc')});
+var t0='ag';try{t0=localStorage.getItem('tz-aba')||'ag'}catch(e){}aba(t0);
+
+/* ---- Clientes (cadastro pelo telefone) ---- */
+window.CLI=[];
+function dig(t){var d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);return d}
+function cliLs(){try{var a=JSON.parse(localStorage.getItem('orc_cli')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function cliLsSet(a){try{localStorage.setItem('orc_cli',JSON.stringify(a));return true}catch(e){return false}}
+CLI=cliLs();
+function cliPorTel(t){var d=dig(t);if(d.length<8)return null;return CLI.filter(function(c){return dig(c.tel)===d})[0]||null}
+async function cliPut(c){
+ c.tipo='cli';c.atualizado=Date.now();if(!c.criado)c.criado=c.atualizado;
+ if(COL)await COL.doc(c.id).set(c);
+ else{var a=cliLs().filter(function(x){return x.id!==c.id});a.push(c);if(!cliLsSet(a))throw new Error('Sem espaço no navegador')}
+ CLI=CLI.filter(function(x){return x.id!==c.id});CLI.push(c);renderCli();
+}
+async function cliDel(id){
+ if(COL)await COL.doc(id).delete();else cliLsSet(cliLs().filter(function(x){return x.id!==id}));
+ CLI=CLI.filter(function(x){return x.id!==id});renderCli();
+}
+function cliDoOrc(){
+ var d=dig($('tel').value);if(d.length<10)return;
+ var ex=cliPorTel(d),c=ex?JSON.parse(JSON.stringify(ex)):{id:'c'+d,tel:$('tel').value.trim(),nome:'',veis:[],obs:''},mud=!ex;
+ var n=$('cli').value.trim();if(n&&!c.nome){c.nome=n;mud=true}
+ var v=$('vei').value.trim();c.veis=c.veis||[];if(v&&c.veis.map(norm).indexOf(norm(v))<0){c.veis.push(v);mud=true}
+ if(mud)cliPut(c).catch(function(){});
+}
+var _sv=salvar;salvar=async function(){var r=await _sv.apply(this,arguments);if(r)cliDoOrc();return r};
+$('tel').addEventListener('change',function(){
+ var c=cliPorTel($('tel').value);if(!c)return;
+ if(!$('cli').value.trim()&&c.nome)$('cli').value=c.nome;
+ if(!$('vei').value.trim()&&c.veis&&c.veis.length)$('vei').value=c.veis[c.veis.length-1];
+ $('msg').textContent='Cliente cadastrado: '+(c.nome||c.tel)+'.';
+});
+$('cli').addEventListener('change',function(){
+ var n=norm($('cli').value.trim());if(!n||$('tel').value.trim())return;
+ var c=CLI.filter(function(x){return norm(x.nome)===n})[0];if(c){$('tel').value=c.tel||'';if(!$('vei').value.trim()&&c.veis&&c.veis.length)$('vei').value=c.veis[c.veis.length-1]}
+});
+var FECH=['Agendado','Confirmado','Executado'];
+function listaCli(){
+ var M={};
+ CLI.forEach(function(c){var k=dig(c.tel)||c.id;M[k]={k:k,c:c,nome:c.nome||'',tel:c.tel||'',veis:(c.veis||[]).slice(),orcs:[]}});
+ ORC.forEach(function(o){
+  var d=dig(o.tel);if(d.length<10)return;
+  var m=M[d];if(!m)m=M[d]={k:d,c:null,nome:o.cli||'',tel:o.tel,veis:[],orcs:[]};
+  m.orcs.push(o);if(!m.nome&&o.cli)m.nome=o.cli;
+  if(o.vei&&m.veis.map(norm).indexOf(norm(o.vei))<0)m.veis.push(o.vei);
+ });
+ return Object.keys(M).map(function(k){var m=M[k];
+  m.fech=m.orcs.filter(function(o){return FECH.indexOf(o.status)>-1}).reduce(function(t,o){return t+(+o.total||0)},0);
+  m.ult=m.orcs.map(function(o){return o.agd||o.dt||''}).sort().pop()||'';return m});
+}
+function waLink(t){var d=dig(t);return 'https://wa.me/55'+d}
+window.renderCli=function(){
+ var q=norm($('kq').value),L=listaCli().filter(function(m){return !q||norm([m.nome,m.tel,dig(m.tel),m.veis.join(' ')].join(' ')).indexOf(q)>-1})
+  .sort(function(a,b){return (b.ult||'').localeCompare(a.ult||'')||norm(a.nome).localeCompare(norm(b.nome))});
+ $('kn').textContent=L.length+(L.length===1?' cliente':' clientes');
+ $('kl').innerHTML=L.length?L.map(function(m){
+  return '<div class="kc"><div class="hh"><b>'+esc(m.nome||'Sem nome')+'</b><span>'+m.orcs.length+(m.orcs.length===1?' orçamento':' orçamentos')+'</span></div>'+
+  '<small>'+esc([m.tel,m.veis.join(', ')].filter(Boolean).join(' · '))+'</small>'+
+  (m.orcs.length?'<small>Fechado: '+brl(m.fech)+(m.ult?' · último: '+esc(fd(m.ult)):'')+'</small>':'')+
+  (m.c&&m.c.obs?'<small>'+esc(m.c.obs)+'</small>':'')+
+  '<div class="ka"><a href="'+waLink(m.tel)+'" target="_blank" rel="noopener">WhatsApp</a><button data-kn="'+esc(m.k)+'">Novo orçamento</button>'+(m.orcs.length?'<button data-kh="'+esc(m.k)+'">Ver orçamentos</button>':'')+'<button data-ke="'+esc(m.k)+'">Editar</button></div></div>'}).join('')
+  :'<div class="empty">'+(q?'Nenhum cliente encontrado.':'Nenhum cliente ainda. Ao salvar um orçamento com telefone, o cliente entra aqui.')+'</div>';
+};
+function achar(k){return listaCli().filter(function(m){return m.k===k})[0]}
+$('kq').oninput=renderCli;
+var KED=null;
+function kForm(m){
+ KED=m||null;$('kf').hidden=false;$('kfm').textContent='';
+ $('kfn').value=m?m.nome:'';$('kft').value=m?m.tel:'';$('kfv').value=m?m.veis.join('\n'):'';$('kfo').value=m&&m.c?m.c.obs||'':'';
+ $('kfd').hidden=!(m&&m.c);$('kf').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('knew').onclick=function(){kForm(null)};
+$('kfx').onclick=function(){$('kf').hidden=true;KED=null};
+$('kfs').onclick=function(){
+ var d=dig($('kft').value);if(d.length<10){$('kfm').textContent='Coloque o telefone com DDD.';return}
+ var old=KED&&KED.c,c={id:'c'+d,nome:$('kfn').value.trim(),tel:$('kft').value.trim(),veis:$('kfv').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),obs:$('kfo').value.trim(),criado:old&&old.criado||Date.now()};
+ $('kfm').textContent='Salvando...';
+ cliPut(c).then(function(){if(old&&old.id!==c.id)return cliDel(old.id)}).then(function(){$('kf').hidden=true;KED=null}).catch(function(e){$('kfm').textContent='Não foi possível salvar: '+((e&&(e.message||e.code))||e)});
+};
+$('kfd').onclick=function(){
+ var b=$('kfd');if(!(KED&&KED.c))return;
+ if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Toque de novo para excluir';setTimeout(function(){b.classList.remove('ok');b.textContent='Excluir cliente'},3000);return}
+ cliDel(KED.c.id).then(function(){$('kf').hidden=true;KED=null}).catch(function(){$('kfm').textContent='Não foi possível excluir.'});
+};
+$('kl').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;var m=achar(b.dataset.kn||b.dataset.kh||b.dataset.ke);if(!m)return;
+ if(b.dataset.kn){limpar();aba('orc');$('cli').value=m.nome;$('tel').value=m.tel;$('vei').value=m.veis[m.veis.length-1]||'';updWa()}
+ else if(b.dataset.kh){aba('hist');$('hq').value=m.nome||m.tel;$('hfs').value='';renderHist()}
+ else kForm(m);
+});
+var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{renderCli()}catch(e){}return r};
+renderCli();
+
+/* ---- Nuvem (Firebase: Firestore + login Google) ---- */
+var FBV='10.12.5',REGRAS="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n  }\n}";
+$('nvrt').textContent=REGRAS;
+function b64e(t){return btoa(unescape(encodeURIComponent(t)))}
+function b64d(t){return decodeURIComponent(escape(atob(t)))}
+function fbParse(t){var o={};String(t||'').replace(/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"'\s]+)["']/g,function(_,k,v){o[k]=v});return o.apiKey&&o.projectId&&o.appId?o:null}
+function cfgLer(){
+ try{if(location.hash.indexOf('#nuvem=')===0){var j=fbParse(b64d(location.hash.slice(7)));if(j)localStorage.setItem('tz-fb',JSON.stringify(j));history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+ try{return fbParse(localStorage.getItem('tz-fb'))}catch(e){return null}
+}
+function copiar(t,el,ok){
+ function fim(){var o=el.textContent;el.textContent=ok;setTimeout(function(){el.textContent=o},2200)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(fim,function(){window.prompt('Copie:',t)});else window.prompt('Copie:',t);
+}
+$('nvrc').onclick=function(){copiar(REGRAS,$('nvrc'),'Copiado')};
+function errTxt(e){
+ var c=(e&&e.code)||'';
+ if(c==='auth/unauthorized-domain')return 'Falta liberar o site no Firebase: Authentication, Configurações, Domínios autorizados, adicionar yanlevii.github.io.';
+ if(c==='auth/operation-not-allowed')return 'Falta ativar o login com Google no Firebase: Authentication, Método de login, Google.';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'Login cancelado.';
+ if(c==='permission-denied')return 'O banco recusou o acesso. Cole as regras do banco no Firestore (estão no fim da aba Serviços).';
+ if(c==='auth/network-request-failed'||c==='unavailable')return 'Sem internet agora. Tente de novo.';
+ return 'Erro: '+(c||(e&&e.message)||e);
+}
+function nv(on,txt){$('nv').textContent=on?'Salvo na nuvem':'Salvo só neste aparelho';$('nv').classList.toggle('on',!!on);if(txt)$('nvt').textContent=txt}
+var CFG=cfgLer();
+$('nvoff').hidden=!!CFG;$('nvon').hidden=true;
+nv(false,CFG?'Nuvem configurada. Conectando...':'Hoje seus dados ficam só neste aparelho. Conecte a nuvem para ver tudo em qualquer celular ou computador.');
+$('nvgo').onclick=function(){
+ var c=fbParse($('nvc').value);if(!c){$('bkm').textContent='Não achei apiKey, projectId e appId nesse texto. Cole o bloco firebaseConfig inteiro.';return}
+ try{localStorage.setItem('tz-fb',JSON.stringify(c))}catch(e){}location.reload();
+};
+$('nvlink').onclick=function(){copiar(location.origin+location.pathname+'#nuvem='+b64e(JSON.stringify(CFG)),$('nvlink'),'Link copiado. Abra no outro aparelho.')};
+$('nvdel').onclick=function(){
+ var b=$('nvdel');if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Toque de novo para desconectar';setTimeout(function(){b.classList.remove('ok');b.textContent='Desconectar a nuvem neste aparelho'},3000);return}
+ try{localStorage.removeItem('tz-fb')}catch(e){}location.reload();
+};
+function js(u){return new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){no(new Error('falha'))};document.head.appendChild(e)})}
+async function subirLocal(col,db){
+ var docs=lsGet().concat(cliLs());if(!docs.length)return;
+ var b=db.batch();docs.forEach(function(o){if(o&&o.id)b.set(col.doc(o.id),o)});
+ try{var cx=JSON.parse(localStorage.getItem('orc_cat')||'null');if(cx&&cx.rem)b.set(col.doc('catalogo'),{tipo:'cat',id:'catalogo',x:cx,atualizado:Date.now()})}catch(e){}
+ await b.commit();
+}
+async function iniciar(){
+ if(!CFG)return;
+ var base='https://www.gstatic.com/firebasejs/'+FBV+'/';
+ try{await js(base+'firebase-app-compat.js');await js(base+'firebase-auth-compat.js');await js(base+'firebase-firestore-compat.js')}
+ catch(e){nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');return}
+ if(!firebase.apps.length)firebase.initializeApp(CFG);
+ var db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
+ var auth=firebase.auth(),un=null,prim=true;
+ try{await auth.getRedirectResult()}catch(e){$('lgm').textContent=errTxt(e)}
+ $('lgb').onclick=function(){
+  var pr=new firebase.auth.GoogleAuthProvider();$('lgm').textContent='Abrindo o Google...';
+  auth.signInWithPopup(pr).then(function(){$('lgm').textContent=''}).catch(function(e){
+   if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return auth.signInWithRedirect(pr);
+   $('lgm').textContent=errTxt(e)});
+ };
+ $('nvout').onclick=function(){auth.signOut()};
+ auth.onAuthStateChanged(function(u){
+  if(un){un();un=null}
+  if(!u){COL=null;document.documentElement.classList.add('lgn');$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
+  document.documentElement.classList.remove('lgn');$('nvon').hidden=false;
+  var col=db.collection('painel').doc(u.uid).collection('dados');
+  un=col.onSnapshot(function(s){
+   if(prim){if(s.empty&&s.metadata.fromCache)return;prim=false;if(s.empty&&(lsGet().length||cliLs().length)){subirLocal(col,db).catch(function(e){$('bkm').textContent=errTxt(e)});return}}
+   aplicarSnap(s,col);
+   nv(true,'Salvo na nuvem, na conta '+(u.email||'Google')+'. Abre em qualquer aparelho em que você entrar.');
+  },function(e){COL=null;nv(false,errTxt(e))});
+ });
+}
+iniciar();
+
+/* ---- Backup ---- */
+$('bkx').onclick=function(){
+ var d={tz:'painel-tz',v:1,exportado:Date.now(),docs:ORC.concat(CLI).concat([{tipo:'cat',id:'catalogo',x:CATX}])};
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+ a.download='painel-tz-backup-'+iso(Date.now())+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+ $('bkm').textContent='Backup baixado.';
+};
+$('bki').onclick=function(){$('bkf').value='';$('bkf').click()};
+$('bkf').onchange=function(){
+ var f=$('bkf').files[0];if(!f)return;var r=new FileReader();
+ r.onload=async function(){
+  var d;try{d=JSON.parse(r.result)}catch(e){$('bkm').textContent='Esse arquivo não é um backup do painel.';return}
+  if(!d||d.tz!=='painel-tz'||!Array.isArray(d.docs)){$('bkm').textContent='Esse arquivo não é um backup do painel.';return}
+  var ok=d.docs.filter(function(o){return o&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(o.id)&&['orc','cli','cat'].indexOf(o.tipo)>-1});
+  var no=ok.filter(function(o){return o.tipo==='orc'}).length,nc=ok.filter(function(o){return o.tipo==='cli'}).length;
+  $('bkm').textContent='Importando...';
+  try{
+   if(COL){var db=firebase.firestore(),b=db.batch();ok.forEach(function(o){b.set(COL.doc(o.id),o)});await b.commit()}
+   else{
+    var a=lsGet(),c=cliLs();
+    ok.forEach(function(o){if(o.tipo==='orc'){a=a.filter(function(x){return x.id!==o.id});a.push(o)}else if(o.tipo==='cli'){c=c.filter(function(x){return x.id!==o.id});c.push(o)}else if(o.x&&o.x.rem){try{localStorage.setItem('orc_cat',JSON.stringify(o.x))}catch(e){}}});
+    if(!lsSet(a)||!cliLsSet(c))throw new Error('Sem espaço no navegador');
+    ORC=a;CLI=c;renderHist();proxNum();
+   }
+   $('bkm').textContent='Importei '+no+(no===1?' orçamento':' orçamentos')+' e '+nc+(nc===1?' cliente.':' clientes.');
+  }catch(e){$('bkm').textContent='Não foi possível importar: '+((e&&(e.message||e.code))||e)}
+ };
+ r.readAsText(f);
+};
 })();
 </script>
 </body>
