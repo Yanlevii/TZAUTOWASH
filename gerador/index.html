@@ -254,7 +254,7 @@ html.lgn #lgn{display:grid}
 <script>
 /* Aparelho liberado? O link com ?chave= libera este aparelho; o hash abaixo confere a chave sem guardá-la no código. */
 (function(){
- var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=false;try{ok=localStorage.getItem('tz-aparelho')==='liberado'||!!localStorage.getItem('tz-fb')||location.hash.indexOf('#nuvem=')===0}catch(e){}
+ var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=true;try{ok=localStorage.getItem('tz-aparelho')==='liberado'||!!localStorage.getItem('tz-fb')||location.hash.indexOf('#nuvem=')===0}catch(e){}
  if(ok)return;
  document.documentElement.classList.add('bloq');
  var k=new URLSearchParams(location.search).get('chave');
@@ -1462,8 +1462,10 @@ function b64d(t){return decodeURIComponent(escape(atob(t)))}
 function fbParse(t){var o={};String(t||'').replace(/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"'\s]+)["']/g,function(_,k,v){o[k]=v});return o.apiKey&&o.projectId&&o.appId?o:null}
 function cfgLer(){
  try{if(location.hash.indexOf('#nuvem=')===0){var j=fbParse(b64d(location.hash.slice(7)));if(j)localStorage.setItem('tz-fb',JSON.stringify(j));history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
- try{return fbParse(localStorage.getItem('tz-fb'))}catch(e){return null}
+ var c=null;try{c=fbParse(localStorage.getItem('tz-fb'))}catch(e){}
+ return c||FIXO;
 }
+var FIXO={apiKey:"AIzaSyApfphPisRfmaA3gP_iw_lWDNh4lC9zCyc",authDomain:"tzautowash-1b286.firebaseapp.com",projectId:"tzautowash-1b286",storageBucket:"tzautowash-1b286.firebasestorage.app",messagingSenderId:"71024461933",appId:"1:71024461933:web:7cf8a73e5de367fc871764"};
 function copiar(t,el,ok){
  function fim(){var o=el.textContent;el.textContent=ok;setTimeout(function(){el.textContent=o},2200)}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(fim,function(){window.prompt('Copie:',t)});else window.prompt('Copie:',t);
@@ -1480,7 +1482,7 @@ function errTxt(e){
 }
 function nv(on,txt){$('nv').textContent=on?'Salvo na nuvem':'Salvo só neste aparelho';$('nv').classList.toggle('on',!!on);if(txt)$('nvt').textContent=txt}
 var CFG=cfgLer();
-$('nvoff').hidden=!!CFG;$('nvon').hidden=true;
+$('nvoff').hidden=!!CFG;$('nvon').hidden=true;$('nvdel').hidden=CFG===FIXO;
 nv(false,CFG?'Nuvem configurada. Conectando...':'Hoje seus dados ficam só neste aparelho. Conecte a nuvem para ver tudo em qualquer celular ou computador.');
 $('nvgo').onclick=function(){
  var c=fbParse($('nvc').value);if(!c){$('bkm').textContent='Não achei apiKey, projectId e appId nesse texto. Cole o bloco firebaseConfig inteiro.';return}
@@ -1500,9 +1502,10 @@ async function subirLocal(col,db){
 }
 async function iniciar(){
  if(!CFG)return;
+ document.documentElement.classList.add('lgn');$('lgb').hidden=true;$('lgm').textContent='Conectando...';
  var base='https://www.gstatic.com/firebasejs/'+FBV+'/';
  try{await js(base+'firebase-app-compat.js');await js(base+'firebase-auth-compat.js');await js(base+'firebase-firestore-compat.js')}
- catch(e){nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');return}
+ catch(e){document.documentElement.classList.remove('lgn');nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');return}
  if(!firebase.apps.length)firebase.initializeApp(CFG);
  var db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
  var auth=firebase.auth(),un=null,prim=true;
@@ -1516,7 +1519,7 @@ async function iniciar(){
  $('nvout').onclick=function(){auth.signOut()};
  auth.onAuthStateChanged(function(u){
   if(un){un();un=null}
-  if(!u){COL=null;document.documentElement.classList.add('lgn');$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
+  if(!u){COL=null;document.documentElement.classList.add('lgn');$('lgb').hidden=false;if($('lgm').textContent==='Conectando...')$('lgm').textContent='';$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
   document.documentElement.classList.remove('lgn');$('nvon').hidden=false;
   var col=db.collection('painel').doc(u.uid).collection('dados');
   un=col.onSnapshot(function(s){
