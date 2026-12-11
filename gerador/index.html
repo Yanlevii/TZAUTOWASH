@@ -166,8 +166,6 @@ input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:2
 
 </style>
 <meta name="robots" content="noindex, nofollow">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Orçamentos TZ">
 <meta name="theme-color" content="#080808">
 <link rel="apple-touch-icon" href="../assets/tz-icone.png">
@@ -216,7 +214,6 @@ html.bloq #bloq{display:grid}
   var h=[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
   if(h!==H)return;
   try{localStorage.setItem('tz-aparelho','liberado')}catch(e){}
-  history.replaceState(null,'',location.pathname);
   document.documentElement.classList.remove('bloq');
  });
 })();
