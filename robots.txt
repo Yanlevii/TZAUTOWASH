@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /gerenciar.html
+Disallow: /gerador/
 Sitemap: https://yanlevii.github.io/TZAUTOWASH/sitemap.xml
