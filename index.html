@@ -479,12 +479,12 @@ function categoriaHTML(c) {
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
       ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
-      <p class="cat-volta"><a class="btn btn-p" href="#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver outras categorias</a></p>
+      <p class="cat-volta"><a class="btn btn-p" href="#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar aos filtros</a></p>
     </div>
   </section>`;
 }
 
-/* Catálogo: escolha do veículo e cards das categorias. Os desenhos ficam aqui; as fotos dos destaques, em CAT_FOTO. */
+/* Catálogo: desenhos dos veículos e ícones dos tipos de serviço. */
 const DESENHO = {
   carro: '<svg aria-hidden="true" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 24H5a2 2 0 0 1-2-2v-4.5c0-1.5 1-2.7 2.5-3L15 12.5l7.5-6.5h17.5l9.5 6.5 8.3 1.4c1.8.3 3.2 1.8 3.2 3.6V22a2 2 0 0 1-2 2h-4M23 24h18M15 12.5h35"/><circle cx="16" cy="24" r="5"/><circle cx="48" cy="24" r="5"/></svg>',
   moto: '<svg aria-hidden="true" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="23" r="7"/><circle cx="53" cy="23" r="7"/><path d="M53 23 45 9M41 6.5h7M11 23l12-5M30 21l5 2"/><path d="M3 12.5 16 11l5-3.5h13.5L41 11l5 2.5-6 4.5-6.5 1.5H22l-5-3.5-8-1.5z"/><path d="M23 18h10v5H23z"/></svg>',
@@ -497,47 +497,74 @@ const CAT_ICONE = {
   ppf: '<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
   adicionais: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
 };
-const CAT_FOTO = { vitrificacao: 'fotos/porsche-vit', ppf: 'fotos/ppf-filme' };
 const VEICULOS = [['carro', 'Carro'], ['moto', 'Moto']];
+/* Catálogo: veículo, busca e filtro por tipo de serviço. Com "Todos", aparecem todas as categorias do veículo, uma após a outra. */
+const filtro = { veiculo: 'carro', cat: 'todos', q: '' };
+const normal = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* Busca tolerante a acento e plural: "farol" acha "faróis", "pneus" acha "pneu". */
+const raiz = t => normal(t).replace(/\b(\w{2,}?)(ois|oes|aes|ais|eis|ns|es|s)\b/g, (m, b, f) => b + ({ ois: 'ol', oes: 'ao', aes: 'ao', ais: 'al', eis: 'el', ns: 'm', es: '', s: '' })[f]);
+const ICO = d => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function catalogoHTML() {
   const doVeiculo = v => CATEGORIAS.filter(c => c.veiculo === v);
   const botoes = VEICULOS.filter(([v]) => doVeiculo(v).length).map(([v, nome]) => {
-    const cats = doVeiculo(v), n = cats.reduce((t, c) => t + c.servicos.length, 0);
-    return `<button class="veiculo" type="button" data-veiculo="${v}" aria-pressed="false">${DESENHO[v] || ''}<span><b>${nome}</b><small>${cats.length > 1 ? cats.length + ' categorias' : n + ' serviços'}</small></span></button>`;
+    const n = doVeiculo(v).reduce((t, c) => t + c.servicos.length, 0);
+    return `<button class="veiculo" type="button" data-veiculo="${v}" aria-pressed="false">${DESENHO[v] || ''}<span><b>${nome}</b><small>${n} serviços</small></span></button>`;
   }).join('');
-  /* Destaques primeiro; depois as outras categorias, na ordem de dados.js. */
-  const grades = VEICULOS.map(([v]) => {
+  const chips = VEICULOS.map(([v]) => {
     const cats = doVeiculo(v);
     if (cats.length < 2) return '';
-    const ordem = [...cats.filter(c => c.destaque), ...cats.filter(c => !c.destaque)];
-    return `<div class="cats" data-veiculo="${v}" hidden>${ordem.map(c => {
-      const ico = CAT_ICONE[c.id] ? `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${CAT_ICONE[c.id]}</svg>` : '';
-      return c.destaque
-        ? `<a class="cat destaque" href="#${c.id}" aria-current="false"><span class="cat-txt"><span class="cat-tag">Destaque</span><b>${esc(c.menu)}</b>${c.intro ? `<p>${esc(c.intro)}</p>` : ''}<span class="cat-ver">Ver serviços <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>${CAT_FOTO[c.id] ? `<span class="cat-foto"><img src="assets/${CAT_FOTO[c.id]}.jpg" alt="" width="480" height="640" loading="lazy" decoding="async"></span>` : ''}</a>`
-        : `<a class="cat" href="#${c.id}" aria-current="false">${ico}<b>${esc(c.menu)}</b></a>`;
-    }).join('')}</div>`;
+    return `<div class="chips" data-veiculo="${v}" role="group" aria-label="Tipo de serviço" hidden><button class="chip" type="button" data-cat="todos" aria-pressed="true">Todos</button>${cats.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}${esc(c.menu)}</button>`).join('')}</div>`;
   }).join('');
   return `<div class="catalogo wrap">
-    <header class="secao-cab"><p class="eyebrow">Catálogo</p><h2 id="t-servicos">Serviços <span class="ouro">e preços</span></h2><p class="intro">Escolha o veículo e o tipo de serviço para ver os pacotes, o que está incluso e os valores.</p></header>
-    <div class="veiculos" aria-label="Tipo de veículo">${botoes}</div>
-    ${grades}
+    <header class="secao-cab"><p class="eyebrow">Catálogo</p><h2 id="t-servicos">Serviços <span class="ouro">e preços</span></h2><p class="intro">Veja todos os serviços com o que está incluso e os valores, ou filtre pelo que você procura.</p></header>
+    <div class="cat-topo">
+      <div class="veiculos" aria-label="Tipo de veículo">${botoes}</div>
+      <label class="busca"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr">Buscar serviço</span><input id="buscaServico" type="search" placeholder="Buscar: farol, couro, PPF, cera..." autocomplete="off" enterkeyhint="search"><button class="busca-limpa" type="button" aria-label="Limpar busca" hidden>&times;</button></label>
+    </div>
+  </div>
+  <div class="filtros"><div class="wrap">${chips}</div></div>
+  <div class="wrap">
+    <p class="busca-info" id="buscaInfo" aria-live="polite"></p>
+    <div class="busca-vazia" id="buscaVazia" hidden><p>Nenhum serviço encontrado para essa busca.</p><a class="btn btn-zap" href="${zap(`${SAUDACAO} Não encontrei no site o serviço que procuro. Vocês fazem?`)}" target="_blank" rel="noopener">${ICONE.chat}Perguntar no WhatsApp</a></div>
   </div>`;
 }
-const CAT_INICIAL = () => (CATEGORIAS.find(c => c.destaque) || CATEGORIAS[0]).id;
-let catAtual = '';
-/* Mostra só a categoria escolhida e marca o veículo e o card dela. */
+/* Mostra o que combina com o veículo, o tipo e a busca. */
+function aplicarFiltro() {
+  const termos = raiz(filtro.q).split(/\s+/).filter(Boolean);
+  let achados = 0;
+  for (const sec of document.querySelectorAll('#servicos .secao[data-cat]')) {
+    const c = CATEGORIAS.find(k => k.id === sec.id);
+    let mostra = c.veiculo === filtro.veiculo && (filtro.cat === 'todos' || filtro.cat === c.id);
+    sec.classList.toggle('buscando', termos.length > 0);
+    let n = 0;
+    for (const card of sec.querySelectorAll('.card')) {
+      const ok = !termos.length || termos.every(t => (card._txt || (card._txt = raiz(card.textContent))).includes(t));
+      card.hidden = !ok;
+      if (ok) n++;
+    }
+    if (termos.length && !n) mostra = false;
+    sec.hidden = !mostra;
+    if (mostra) achados += n;
+  }
+  let primeira = true;
+  for (const sec of document.querySelectorAll('#servicos .secao[data-cat]')) { sec.classList.toggle('primeira', !sec.hidden && primeira); if (!sec.hidden) primeira = false; }
+  for (const g of document.querySelectorAll('#servicos .chips')) g.hidden = g.dataset.veiculo !== filtro.veiculo;
+  for (const b of document.querySelectorAll('#servicos .veiculo')) b.setAttribute('aria-pressed', String(b.dataset.veiculo === filtro.veiculo));
+  for (const b of document.querySelectorAll('#servicos .chip')) b.setAttribute('aria-pressed', String(b.dataset.cat === filtro.cat));
+  const info = $('buscaInfo'), vazia = $('buscaVazia');
+  if (info) info.textContent = termos.length && achados ? `${achados} ${achados === 1 ? 'serviço encontrado' : 'serviços encontrados'}` : '';
+  if (vazia) vazia.hidden = !(termos.length && !achados);
+  const limpa = document.querySelector('#servicos .busca-limpa');
+  if (limpa) limpa.hidden = !filtro.q;
+}
+/* Mantido para os links do menu, do Natal e do rodapé: abre o catálogo do veículo certo, sem filtro, para o destino aparecer. */
 function mostrarCategoria(id) {
   const c = CATEGORIAS.find(k => k.id === id);
   if (!c) return;
-  const mudou = catAtual && catAtual !== id;
-  catAtual = id;
-  for (const s of document.querySelectorAll('#servicos .secao[data-cat]')) {
-    s.hidden = s.id !== id;
-    if (!s.hidden && mudou && ANIMA) { s.classList.remove('entrando'); void s.offsetWidth; s.classList.add('entrando'); }
-  }
-  for (const g of document.querySelectorAll('#servicos .cats')) g.hidden = g.dataset.veiculo !== c.veiculo;
-  for (const b of document.querySelectorAll('#servicos .veiculo')) b.setAttribute('aria-pressed', String(b.dataset.veiculo === c.veiculo));
-  for (const a of document.querySelectorAll('#servicos .cat')) a.setAttribute('aria-current', String(a.hash === '#' + id));
+  const busca = $('buscaServico');
+  if (busca) busca.value = '';
+  Object.assign(filtro, { veiculo: c.veiculo, cat: 'todos', q: '' });
+  aplicarFiltro();
 }
 /* Categoria de um endereço (#ppf, #svc-ppf-kit-basico...), se ele estiver dentro do catálogo. */
 function categoriaDoAlvo(hash) {
@@ -546,26 +573,36 @@ function categoriaDoAlvo(hash) {
   const sec = alvo && alvo.closest('#servicos .secao[data-cat]');
   return sec ? sec.id : '';
 }
+const rolar = el => el.scrollIntoView({ behavior: ANIMA && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'auto', block: 'start' });
 function ligarCatalogo() {
-  /* Qualquer link para uma categoria ou para um serviço (menu, Natal, rodapé) mostra a categoria antes de rolar até ela. */
+  /* Links para uma categoria ou serviço: tira filtro e busca para o destino estar visível antes da rolagem. */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     const id = a && categoriaDoAlvo(a.hash);
-    if (id && id !== catAtual) mostrarCategoria(id);
+    if (!id) return;
+    const sec = $(id);
+    if (sec.hidden || filtro.q || filtro.cat !== 'todos') mostrarCategoria(id);
   });
-  $('servicos').addEventListener('click', e => {
-    const b = e.target.closest('.veiculo');
-    if (!b) return;
-    const atual = CATEGORIAS.find(c => c.id === catAtual);
-    if (atual && atual.veiculo === b.dataset.veiculo) return;
-    const cats = CATEGORIAS.filter(c => c.veiculo === b.dataset.veiculo);
-    const id = (cats.find(c => c.destaque) || cats[0]).id;
-    mostrarCategoria(id);
-    /* Leva a pessoa direto ao que mudou: as categorias do veículo ou, com uma categoria só (moto), os serviços. */
-    const alvo = cats.length > 1 ? b.closest('.catalogo').querySelector('.veiculos') : $(id);
-    alvo.scrollIntoView({ behavior: ANIMA && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'auto', block: 'start' });
+  const srv = $('servicos');
+  srv.addEventListener('click', e => {
+    const v = e.target.closest('.veiculo'), chip = e.target.closest('.chip'), limpa = e.target.closest('.busca-limpa');
+    if (v && v.dataset.veiculo !== filtro.veiculo) { filtro.veiculo = v.dataset.veiculo; filtro.cat = 'todos'; aplicarFiltro(); }
+    if (chip) {
+      filtro.cat = chip.dataset.cat;
+      aplicarFiltro();
+      const primeira = [...srv.querySelectorAll('.secao[data-cat]')].find(x => !x.hidden);
+      if (primeira && primeira.getBoundingClientRect().top < 0) rolar(srv.querySelector('.filtros'));
+    }
+    if (limpa) { $('buscaServico').value = ''; filtro.q = ''; aplicarFiltro(); $('buscaServico').focus(); }
   });
-  addEventListener('hashchange', () => { const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); });
+  let t = 0;
+  srv.addEventListener('input', e => {
+    if (e.target.id !== 'buscaServico') return;
+    clearTimeout(t);
+    t = setTimeout(() => { filtro.q = e.target.value.trim(); aplicarFiltro(); }, 120);
+  });
+  srv.addEventListener('keydown', e => { if (e.target.id === 'buscaServico' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+  addEventListener('hashchange', () => { const id = categoriaDoAlvo(location.hash); if (id && $(id).hidden) mostrarCategoria(id); });
   /* Endereço com #categoria ou #svc-...: o conteúdo é montado pelo script, então a rolagem até ele é feita aqui. */
   let alvo = null;
   try { alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { /* endereço inválido */ }
@@ -631,7 +668,7 @@ function montarPagina() {
   $('natal').hidden = !natal;
   $('natal').innerHTML = natal ? natalHTML() : '';
   $('servicos').innerHTML = catalogoHTML() + CATEGORIAS.map(categoriaHTML).join('');
-  mostrarCategoria(categoriaDoAlvo(location.hash) || (CATEGORIAS.some(c => c.id === catAtual) ? catAtual : CAT_INICIAL()));
+  { const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); else { const b = $('buscaServico'); if (b) b.value = filtro.q; aplicarFiltro(); } }
   $('faq').innerHTML = PERGUNTAS.filter(q => q[2] !== 'natal' || natal)
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
   montarSelect();

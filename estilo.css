@@ -252,24 +252,46 @@ html:not(.anima) .hero-barras, html:not(.anima) .pausar { display: none; }
 .veiculo small { display: block; font-size: 12px; margin-top: 3px; }
 .veiculo[aria-pressed="true"] { background: var(--ouro-bg); color: var(--ouro2); border-color: rgba(216,176,98,.35); }
 .veiculo:hover { color: var(--txt); }
-.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.cat { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 104px; padding: 18px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); text-decoration: none; overflow: hidden; isolation: isolate; transition: transform .3s var(--ease), border-color .3s, background .3s; }
-.cat:hover { transform: translateY(-3px); border-color: rgba(216,176,98,.4); }
-.cat .ico { width: 26px; height: 26px; color: var(--ouro); margin-bottom: auto; }
-.cat b { font: 700 22px/1 var(--f-disp); text-transform: uppercase; letter-spacing: .03em; }
-.cat[aria-current="true"] { border-color: var(--ouro); background: linear-gradient(180deg, rgba(216,176,98,.12), rgba(216,176,98,.03)); }
-.cat[aria-current="true"]::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; background: var(--grad-ouro); }
-.cat.destaque { grid-column: span 2; flex-direction: row; align-items: stretch; gap: 18px; min-height: 0; padding: 14px; background: radial-gradient(420px 220px at 100% 50%, rgba(216,176,98,.1), transparent 70%), var(--card); }
-.cat-txt { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 0 10px 10px; min-width: 0; }
-.cat-foto { flex: none; width: 38%; max-width: 210px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); box-shadow: 0 16px 30px -14px rgba(0,0,0,.9); }
-.cat-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-.cat.destaque:hover .cat-foto img { transform: scale(1.05); }
-.cat.destaque b { font-size: 36px; }
-.cat.destaque p { font-size: 14px; color: var(--mut); }
-.cat-ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--ouro2); }
-.cat-tag { align-self: flex-start; font: 700 11px/1 var(--f-txt); letter-spacing: .14em; text-transform: uppercase; background: var(--grad-ouro); color: #17130a; padding: 7px 10px; border-radius: 999px; }
-@media (max-width: 860px) { .cats { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .cat.destaque { grid-column: 1 / -1; gap: 12px; padding: 12px; } .cat-txt { padding: 4px 0 4px 6px; } .cat.destaque b { font-size: 28px; } .cat.destaque p { font-size: 13px; } .cat-foto { width: 36%; } .veiculos { display: flex; } .veiculo { flex: 1; min-width: 0; padding: 10px 12px; gap: 8px; } .veiculo svg { width: 40px; flex: none; } }
+/* Catálogo: veículo + busca na mesma linha; tipos de serviço em botões (fixos no topo ao rolar). */
+.cat-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 14px; }
+.cat-topo .veiculos { margin-bottom: 0; }
+.busca { flex: 1 1 300px; max-width: 460px; position: relative; display: flex; align-items: center; height: 56px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); transition: border-color .25s, box-shadow .25s; }
+.busca:focus-within { border-color: rgba(216,176,98,.55); box-shadow: 0 0 0 4px rgba(216,176,98,.1); }
+.busca > svg { position: absolute; left: 16px; width: 20px; height: 20px; color: var(--ouro); pointer-events: none; }
+.busca input { width: 100%; height: 100%; padding: 0 44px 0 46px; border: 0; background: transparent; color: var(--txt); font: 500 15.5px/1 var(--f-txt); outline: none; -webkit-appearance: none; appearance: none; }
+.busca input::placeholder { color: var(--mut); opacity: .8; }
+.busca input::-webkit-search-cancel-button { display: none; }
+.busca-limpa { position: absolute; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--txt); font-size: 20px; line-height: 1; cursor: pointer; }
+.busca-limpa:hover { background: rgba(216,176,98,.2); color: var(--ouro2); }
+.filtros { position: sticky; top: var(--topo-h); z-index: 20; padding: 10px 0 14px; background: linear-gradient(180deg, rgba(7,7,8,.96) 70%, rgba(7,7,8,0)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.filtros:not(:has(.chips:not([hidden]))) { display: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); color: var(--mut); font: 600 14px/1 var(--f-txt); cursor: pointer; white-space: nowrap; transition: background .25s, color .25s, border-color .25s, transform .2s var(--ease); }
+.chip .ico { width: 17px; height: 17px; color: var(--ouro); }
+.chip:hover { color: var(--txt); border-color: rgba(216,176,98,.4); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--grad-ouro); color: #17130a; border-color: transparent; }
+.chip[aria-pressed="true"] .ico { color: #17130a; }
+.busca-info { min-height: 0; margin: 6px 0 0; color: var(--ouro2); font-size: 14px; font-weight: 600; }
+.busca-info:empty { display: none; }
+.busca-vazia { margin-top: 18px; padding: 28px; border-radius: var(--r); border: 1px dashed var(--line2); text-align: center; color: var(--mut); }
+.busca-vazia p { margin-bottom: 14px; }
+/* Categorias empilhadas: espaço menor entre elas; durante a busca, só os cards. */
+#servicos > .secao[data-cat] { padding: clamp(40px, 6vw, 68px) 0; }
+#servicos > .secao[data-cat].primeira { padding-top: 24px; }
+#servicos > .secao.buscando .midia-bloco, #servicos > .secao.buscando .comparativo, #servicos > .secao.buscando .info, #servicos > .secao.buscando .notas, #servicos > .secao.buscando .cat-volta, #servicos > .secao.buscando .secao-cab .intro { display: none; }
+#servicos > .secao.buscando { padding: 20px 0; }
+#servicos > .secao.buscando .secao-cab { margin-bottom: 16px; }
+#servicos > .secao.buscando .secao-cab h2 { font-size: clamp(26px, 4vw, 34px); }
+@media (max-width: 600px) {
+  .cat-topo { gap: 10px; }
+  .cat-topo .veiculos { display: flex; width: 100%; }
+  .veiculo { flex: 1; min-width: 0; padding: 10px 12px; gap: 8px; }
+  .veiculo svg { width: 40px; flex: none; }
+  .busca { flex-basis: 100%; max-width: none; height: 52px; }
+  .chip { height: 40px; padding: 0 14px; font-size: 13.5px; }
+}
 
 #servicos > .secao { padding-top: clamp(32px, 6vw, 72px); }
 .anima #servicos > .secao.entrando .grade, .anima #servicos > .secao.entrando .secao-cab { animation: surgir .5s var(--ease) both; }
