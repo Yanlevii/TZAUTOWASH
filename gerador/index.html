@@ -468,6 +468,13 @@ header{position:relative}
 .gsovh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .gsovh b{font-family:Georgia,serif;font-weight:400;color:var(--g2);font-size:1.1rem}
 .gsovt{display:block;margin:16px 0 8px;color:var(--gold)}
+.gsfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.gsfo figure{margin:0;position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid var(--line,#333)}
+.gsfo img{width:100%;height:100%;object-fit:cover;display:block}
+.gsfo button{position:absolute;top:4px;right:4px;min-width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:0 7px;cursor:pointer}
+.gsfo button.ok{background:#b33}
+.gsup{display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:8px}
+.gsbig{text-align:center;text-decoration:none}
 .gsck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--fg);padding:8px 0;border-bottom:1px solid var(--ln);margin:0}
 .gsck input:checked{accent-color:var(--gold)}
 .v2os{background:none;border:1px solid var(--gold);color:var(--g2);border-radius:8px;padding:7px 11px;font:inherit;font-size:.82rem;cursor:pointer}
@@ -1712,7 +1719,7 @@ $('knew').onclick=function(){kForm(null)};
 $('kfx').onclick=function(){$('kf').hidden=true;KED=null};
 $('kfs').onclick=function(){
  var d=dig($('kft').value);if(d.length<10){$('kfm').textContent='Coloque o telefone com DDD.';return}
- var old=KED&&KED.c,c={id:'c'+d,nome:$('kfn').value.trim(),tel:$('kft').value.trim(),veis:$('kfv').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),obs:$('kfo').value.trim(),criado:old&&old.criado||Date.now()};
+ var old=KED&&KED.c,c={id:'c'+d,nome:$('kfn').value.trim(),tel:$('kft').value.trim(),veis:$('kfv').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),obs:$('kfo').value.trim(),criado:old&&old.criado||Date.now()};if(old)['origem','indic','lem'].forEach(function(k){if(old[k]!=null)c[k]=old[k]});
  $('kfm').textContent='Salvando...';
  cliPut(c).then(function(){if(old&&old.id!==c.id)return cliDel(old.id)}).then(function(){$('kf').hidden=true;KED=null}).catch(function(e){$('kfm').textContent='Não foi possível salvar: '+((e&&(e.message||e.code))||e)});
 };
@@ -1814,7 +1821,7 @@ iniciar();
 /* ---- Backup ---- */
 async function importar(d){
   if(!d||d.tz!=='painel-tz'||!Array.isArray(d.docs)){$('bkm').textContent='Esse arquivo não é um backup do painel.';return false}
-  var ok=d.docs.filter(function(o){return o&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(o.id)&&['orc','cli','cat','fin','est','trf','cfg','svcc'].indexOf(o.tipo)>-1});
+  var ok=d.docs.filter(function(o){return o&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(o.id)&&['orc','cli','cat','fin','est','trf','cfg','svcc','foto'].indexOf(o.tipo)>-1});
   var no=ok.filter(function(o){return o.tipo==='orc'}).length,nc=ok.filter(function(o){return o.tipo==='cli'}).length;
   $('bkm').textContent='Importando...';
   try{
@@ -1995,10 +2002,10 @@ v2();anima(document.querySelector('section.tab.on'));
 <script>
 /* ===== Gestão: painel, financeiro, estoque, relatórios ===== */
 (function(){
-var PDE='',PATE='',ABRE=false,G={fin:[],est:[],trf:[],svcc:[],cfg:{id:'config',tipo:'cfg'}},GV='dash',GM=0,FP='mes',FT='fluxo',FORM=null;
+var PDE='',PATE='',ABRE=false,G={fin:[],est:[],trf:[],svcc:[],foto:[],cfg:{id:'config',tipo:'cfg'}},GV='dash',GM=0,FP='mes',FT='fluxo',FORM=null;
 try{var _l=JSON.parse(localStorage.getItem('tz-ges')||'null');if(_l)G=Object.assign(G,_l)}catch(e){}
 try{GV=localStorage.getItem('tz-gv')||'dash'}catch(e){}
-var TIPOS=['fin','est','trf','svcc'];if(!G.svcc)G.svcc=[];
+var TIPOS=['fin','est','trf','svcc','foto'];if(!G.svcc)G.svcc=[];if(!G.foto)G.foto=[];
 function lsG(){try{localStorage.setItem('tz-ges',JSON.stringify(G))}catch(e){}}
 function n2(v){return Math.round((+v||0)*100)/100}
 function nv(v){var s=String(v==null?'':v).replace(/[^0-9,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');var n=parseFloat(s);return isFinite(n)?n:0}
@@ -2027,7 +2034,7 @@ aplicarSnap=function(s,col){
  lsG();_as(s,col);render();
 };
 var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{render()}catch(e){}return r};
-window.gesDocs=function(){return G.fin.concat(G.est,G.trf,G.svcc,[G.cfg])};
+window.gesDocs=function(){return G.fin.concat(G.est,G.trf,G.svcc,G.foto||[],[G.cfg])};
 
 /* ---- cálculos ---- */
 function dOrc(o){return o.agd||o.dt||''}
@@ -2393,10 +2400,13 @@ function osRender(){
  h+=(os.mats.length?os.mats.map(function(m,i){var p=prod(m.p);return '<div class="g2" style="grid-template-columns:2fr 1fr;align-items:center;margin-bottom:6px"><span>'+esc(p?p.nome:'Produto apagado')+(p?' <small style="color:var(--muted)">('+esc(p.un)+')</small>':'')+'</span><input data-m="'+i+'" inputmode="decimal" value="'+String(m.q).replace('.',',')+'"'+(bx?' disabled':'')+'></div>'}).join(''):'<div class="note" style="text-align:left">Nenhum material ligado a esses serviços. Ligue em Gestão, Lucro por serviço, ou adicione abaixo.</div>');
  if(!bx&&(G.est||[]).length)h+='<div class="g2" style="grid-template-columns:2fr 1fr"><select id="gomp">'+U.opt((G.est||[]).map(function(x){return [x.id,x.nome]}),'')+'</select><button class="btn sm" data-o="madd">+ Material</button></div>';
  h+=bx?'<div class="note" style="text-align:left">Baixado do estoque em '+new Date(os.baixa).toLocaleDateString('pt-BR')+'.</div><button class="sec" data-o="desf">Desfazer a baixa</button>':(os.mats.length?'<button class="sec" data-o="baixa">Confirmar consumo e baixar do estoque</button>':'');
+ var fd0=String(o.tel||'').replace(/\D/g,'');if(fd0.length>11&&fd0.indexOf('55')===0)fd0=fd0.slice(2);
+ if(window.gesFotosHtml&&fd0.length>=10)h+='<label class="gsovt">Fotos de antes e depois</label>'+gesFotosHtml(fd0,o.id)+gesFotoInputs(fd0,o.id);
  h+='<label class="gsovt">Observações técnicas</label><textarea id="goobs" rows="3">'+esc(os.obs||'')+'</textarea>';
  h+='<button class="cta" data-o="s">Salvar ordem de serviço</button>'+(o.status!=='Executado'?'<button class="sec" data-o="conc">Salvar e marcar como feito</button>':'')+'<div class="msg" id="gom"></div></div>';
  ov.innerHTML=h;
 }
+window.gesOsRender=function(){if(!OS||!$('gsov'))return;osLer();osRender()};
 function osLer(){var os=OS.os;var mi=$('gomin');if(mi)os.min=parseInt(mi.value,10)||0;var ob=$('goobs');if(ob)os.obs=ob.value;[].forEach.call(document.querySelectorAll('#gsov [data-m]'),function(e){os.mats[+e.dataset.m].q=U.n2(U.nv(e.value))})}
 function osSalvar(extra){
  var o=osOrc();if(!o)return Promise.resolve();osLer();var os=JSON.parse(JSON.stringify(OS.os)),up={os:os,atualizado:Date.now()};Object.assign(up,extra||{});
@@ -2559,6 +2569,169 @@ var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{bot
 /* aviso de conflito ao salvar o orçamento */
 var _sv=salvar;salvar=function(){return _sv.apply(this,arguments).then(function(r){try{var o=CUR&&find(CUR.id);if(o&&ATV.indexOf(o.status)>-1){var c=conflitosDe(o);if(c.length)U.toast('Atenção: no mesmo horário de '+c.map(function(x){return x.cli||'?'}).join(', ')+'.')}}catch(e){}return r})};
 botoes();render();
+})();
+</script>
+
+<script>
+/* ===== Clientes: ficha com histórico, pagamentos, origem, indicação, fotos e lembretes ===== */
+(function(){
+if(!window.gesU||!window.renderCli)return;
+var U=gesU,G=GES,FX=null,ORIG=['Instagram','Indicação','Google','Anúncio pago','WhatsApp','Passou na frente','Cliente antigo','Outro'];
+var MAN=[{k:/vitrif/i,n:'Vitrificação',m:6},{k:/\bppf\b|pel[ií]cula de prote/i,n:'PPF',m:6}];
+function dg(t){var d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);return d}
+function cliDoc(d){return (window.CLI||[]).filter(function(c){return dg(c.tel)===d})[0]}
+function orcsDe(d){return ORC.filter(function(o){return dg(o.tel)===d}).sort(function(a,b){return ((b.agd||b.dt||'')+'').localeCompare((a.agd||a.dt||'')+'')})}
+function nomeDe(d){var c=cliDoc(d);if(c&&c.nome)return c.nome;var o=orcsDe(d)[0];return o?o.cli:''}
+function wa(d,txt){return 'https://wa.me/55'+d+(txt?'?text='+encodeURIComponent(txt):'')}
+function addMes(iso0,m){var x=new Date(iso0+'T12:00:00');x.setMonth(x.getMonth()+m);return iso(x)}
+/* lembretes de manutenção: serviços feitos de vitrificação e PPF */
+function lembretes(){
+ var l=[];ORC.forEach(function(o){if(o.status!=='Executado')return;var d=dg(o.tel);(o.itens||[]).forEach(function(x){MAN.forEach(function(m){if(!m.k.test(x.n||''))return;var feito=o.agf||o.agd||o.dt;if(!feito)return;
+  var c=cliDoc(d),k=o.id+':'+m.n,dn=(c&&c.lem&&c.lem[k])||'';l.push({o:o,d:d,nome:o.cli||nomeDe(d),serv:m.n,item:x.n,feito:feito,quando:addMes(feito,m.m),k:k,avisado:dn})})})});
+ return l.sort(function(a,b){return a.quando<b.quando?-1:1});
+}
+window.gesLembretes=lembretes;
+var _ax=window.gesAlertasExtra;
+window.gesAlertasExtra=function(){
+ var h=_ax?_ax():'',lim=iso(Date.now()+15*864e5);
+ lembretes().forEach(function(r){if(r.avisado||r.quando>lim)return;h+='<div class="gsi al"><div class="tx"><b>Manutenção: '+esc(r.nome||'cliente')+'</b><small>'+esc(r.serv)+' feita em '+fd(r.feito)+' · revisão '+(r.quando<iso(Date.now())?'desde ':'em ')+fd(r.quando)+'</small></div><div class="ac"><button data-fx="'+r.d+'">Ficha</button></div></div>'});
+ return h;
+};
+/* fotos (comprimidas no aparelho e salvas na sua conta) */
+function fotos(d,orc){return (G.foto||[]).filter(function(f){return f.cli==='c'+d&&(!orc||f.orc===orc)}).sort(function(a,b){return (a.criado||0)-(b.criado||0)})}
+function comprimir(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.62))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
+window.gesFotoUp=function(d,orc,fase,files){
+ var ps=[].map.call(files||[],function(f,i){return comprimir(f).then(function(u){return U.put({tipo:'foto',id:'ft'+Date.now()+i,cli:'c'+d,orc:orc||'',fase:fase,u:u,dt:iso(Date.now())})})});
+ return Promise.all(ps).then(function(){U.toast(ps.length+(ps.length===1?' foto salva.':' fotos salvas.'))}).catch(function(){U.toast('Não consegui salvar a foto.')});
+};
+window.gesFotosHtml=function(d,orc){
+ var l=fotos(d,orc);if(!l.length)return '<div class="note" style="text-align:left">Nenhuma foto ainda.</div>';
+ return ['antes','depois'].map(function(fz){var x=l.filter(function(f){return f.fase===fz});if(!x.length)return '';return '<div class="note" style="text-align:left;margin:8px 0 4px">'+(fz==='antes'?'Antes':'Depois')+'</div><div class="gsfo">'+x.map(function(f){return '<figure><img src="'+f.u+'" alt="Foto '+fz+'" loading="lazy"><button data-fdel="'+f.id+'" aria-label="Apagar foto">×</button></figure>'}).join('')+'</div>'}).join('');
+};
+function fotoInputs(d,orc){return '<div class="g2"><label class="sec gsup">+ Foto do antes<input type="file" accept="image/*" multiple hidden data-fup="antes" data-d="'+d+'" data-orc="'+(orc||'')+'"></label><label class="sec gsup">+ Foto do depois<input type="file" accept="image/*" multiple hidden data-fup="depois" data-d="'+d+'" data-orc="'+(orc||'')+'"></label></div>'}
+window.gesFotoInputs=fotoInputs;
+/* ficha */
+function ficha(d){FX=d;fRender()}
+window.gesFicha=ficha;
+function fRender(){
+ var ov=$('gsfx');if(!FX){if(ov)ov.remove();return}
+ if(!ov){ov=document.createElement('div');ov.id='gsfx';ov.className='gsov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ficha do cliente');document.body.appendChild(ov)}
+ var d=FX,c=cliDoc(d)||{},os=orcsDe(d),nome=nomeDe(d)||'Sem nome',feitos=os.filter(function(o){return o.status==='Executado'}),tot=0,pago=0,pend=0;
+ feitos.forEach(function(o){tot+=+o.total||0;var r=U.recOrc(o.id);pago+=r;pend+=Math.max(0,(+o.total||0)-r)});
+ var pg=(G.fin||[]).filter(function(f){return f.k==='r'&&f.orc&&os.some(function(o){return o.id===f.orc})}).sort(function(a,b){return a.dt<b.dt?1:-1});
+ var ind=(window.CLI||[]).filter(function(x){return x.indic&&dg(x.indic)===d||(x.indic&&nome&&String(x.indic).trim().toLowerCase()===String(nome).trim().toLowerCase())});
+ var h='<div class="gsovb"><div class="gsovh"><b>'+esc(nome)+'</b><button class="btn sm" data-fxa="x">Fechar</button></div>';
+ h+='<div class="note" style="text-align:left;margin:0 0 10px">'+esc(c.tel||(os[0]&&os[0].tel)||d)+((c.veis&&c.veis.length)?' · '+esc(c.veis.join(', ')):'')+'</div>';
+ h+='<div class="gsadd"><a class="sec v2wa gsbig" href="'+wa(d)+'" target="_blank" rel="noopener">WhatsApp</a><button class="sec" data-fxa="novo">Novo orçamento</button></div>';
+ h+='<div class="gsk">'+U.kpi('Serviços feitos',String(feitos.length),'',brl(U.n2(tot)))+U.kpi('Já pagou',brl(U.n2(pago)),'pos')+U.kpi('Falta pagar',brl(U.n2(pend)),pend>0?'neg':'')+'</div>';
+ h+='<label class="gsovt">Como chegou</label><div class="g2"><select id="fxo"><option value="">Não sei</option>'+U.opt(ORIG,c.origem||'')+'</select><input id="fxi" placeholder="Indicado por (nome ou telefone)" value="'+esc(c.indic||'')+'"></div>'+
+  (ind.length?'<div class="note" style="text-align:left">Indicou '+ind.length+(ind.length===1?' cliente: ':' clientes: ')+esc(ind.map(function(x){return x.nome||x.tel}).join(', '))+'</div>':'')+'<button class="btn sm" data-fxa="sorig" style="margin-top:8px">Salvar origem</button>';
+ h+='<label class="gsovt">Serviços e orçamentos</label><div class="gsl">'+(os.length?os.map(function(o){var r=U.recOrc(o.id);return '<div class="gsi wrap"><div class="tx"><b>Nº '+esc(o.num||'')+' · '+esc((o.itens||[]).map(function(x){return x.n}).join(', ')||'Sem serviço')+'</b><small>'+(o.agd?fd(o.agd):'sem data')+' · '+esc(o.status||'')+(o.status==='Executado'?(r>=(+o.total||0)-0.009?' · pago':' · falta '+brl(U.n2((+o.total||0)-r))):'')+'</small></div><span class="v">'+brl(+o.total||0)+'</span><div class="ac"><button data-fxa="ab" data-id="'+o.id+'">Abrir</button>'+(o.status!=='Recusado'?'<button data-os="'+o.id+'">OS</button>':'')+'</div></div>'}).join(''):'<div class="gsemp">Nenhum orçamento ainda.</div>')+'</div>';
+ if(pg.length)h+='<label class="gsovt">Pagamentos</label><div class="gsl">'+pg.map(function(f){return '<div class="gsi"><div class="tx"><b>'+esc(f.desc||'Pagamento')+'</b><small>'+fd(f.dt)+(f.forma?' · '+esc(f.forma):'')+'</small></div><span class="v r">'+brl(+f.valor||0)+'</span></div>'}).join('')+'</div>';
+ var lm=lembretes().filter(function(r){return r.d===d});
+ if(lm.length)h+='<label class="gsovt">Manutenção</label><div class="gsl">'+lm.map(function(r){var txt='Oi, '+(String(r.nome||'').split(' ')[0]||'tudo bem')+'! Aqui é da TZ Auto Wash. Sua '+r.serv.toLowerCase()+' foi feita em '+fd(r.feito)+' e já está na época da revisão. Quer agendar um horário?';
+  return '<div class="gsi wrap'+(r.quando<=iso(Date.now())&&!r.avisado?' al':'')+'"><div class="tx"><b>'+esc(r.serv)+' · revisão em '+fd(r.quando)+'</b><small>'+esc(r.item)+' feito em '+fd(r.feito)+(r.avisado?' · avisado em '+fd(r.avisado):'')+'</small></div><div class="ac"><a class="v2wa" href="'+wa(d,txt)+'" target="_blank" rel="noopener" data-lem="'+esc(r.k)+'">Lembrar no WhatsApp</a>'+(r.avisado?'':'<button data-fxa="av" data-k="'+esc(r.k)+'">Já avisei</button>')+'</div></div>'}).join('')+'</div>';
+ h+='<label class="gsovt">Fotos de antes e depois</label>'+window.gesFotosHtml(d)+fotoInputs(d,'');
+ h+='</div>';ov.innerHTML=h;
+}
+function salvarCli(extra){
+ var d=FX,c=cliDoc(d),o=orcsDe(d)[0]||{},n=c?JSON.parse(JSON.stringify(c)):{id:'c'+d,tel:o.tel||d,nome:o.cli||'',veis:o.vei?[o.vei]:[],obs:''};
+ Object.assign(n,extra);n.tipo='cli';n.atualizado=Date.now();if(!n.criado)n.criado=n.atualizado;
+ window.CLI=(window.CLI||[]).filter(function(x){return x.id!==n.id});window.CLI.push(n);
+ var p=COL?COL.doc(n.id).set(n):Promise.resolve((function(){try{var a=JSON.parse(localStorage.getItem('orc_cli')||'[]').filter(function(x){return x.id!==n.id});a.push(n);localStorage.setItem('orc_cli',JSON.stringify(a))}catch(e){}})());
+ return p.then(function(){fRender();try{renderCli()}catch(e){}}).catch(function(e){U.toast('Não salvou: '+((e&&(e.code||e.message))||e))});
+}
+document.addEventListener('click',function(e){
+ var f=e.target.closest('[data-fx]');if(f){e.preventDefault();ficha(f.dataset.fx);return}
+ var del=e.target.closest('[data-fdel]');if(del){var ft=(G.foto||[]).filter(function(x){return x.id===del.dataset.fdel})[0];if(!ft)return;if(!del.classList.contains('ok')){del.classList.add('ok');del.textContent='Apagar?';return}U.del(ft).then(function(){fRender();window.gesOsRender&&gesOsRender()});return}
+ var lm=e.target.closest('#gsfx [data-lem]');if(lm){var c=cliDoc(FX),l=Object.assign({},(c&&c.lem)||{});l[lm.dataset.lem]=iso(Date.now());salvarCli({lem:l});return}
+ var b=e.target.closest('#gsfx [data-fxa]');if(!b)return;var a=b.dataset.fxa;
+ if(a==='x'){FX=null;fRender()}
+ else if(a==='ab'){FX=null;fRender();abrir(b.dataset.id)}
+ else if(a==='novo'){var d=FX,c2=cliDoc(d)||{},o=orcsDe(d)[0]||{};FX=null;fRender();limpar();aba('orc');$('cli').value=c2.nome||o.cli||'';$('tel').value=c2.tel||o.tel||d;$('vei').value=(c2.veis&&c2.veis[c2.veis.length-1])||o.vei||'';try{updWa()}catch(x){}}
+ else if(a==='sorig'){salvarCli({origem:$('fxo').value,indic:$('fxi').value.trim()}).then(function(){U.toast('Origem salva.')})}
+ else if(a==='av'){var c3=cliDoc(FX),l2=Object.assign({},(c3&&c3.lem)||{});l2[b.dataset.k]=iso(Date.now());salvarCli({lem:l2})}
+});
+document.addEventListener('change',function(e){var i=e.target.closest&&e.target.closest('[data-fup]');if(!i||!i.files||!i.files.length)return;
+ window.gesFotoUp(i.dataset.d,i.dataset.orc,i.dataset.fup,i.files).then(function(){fRender();window.gesOsRender&&gesOsRender()});i.value=''});
+/* botão Ficha nos cartões de cliente */
+var _rc=renderCli;renderCli=window.renderCli=function(){var r=_rc.apply(this,arguments);
+ [].forEach.call(document.querySelectorAll('#kl .kc'),function(k){if(k.querySelector('[data-fx]'))return;var b=k.querySelector('[data-kn]');if(!b)return;var d=dg(b.dataset.kn);if(d.length<10)return;var x=document.createElement('button');x.dataset.fx=d;x.textContent='Ficha';b.parentNode.insertBefore(x,b)});
+ return r};
+/* quando a nuvem atualiza, redesenha a ficha aberta */
+var _gr=U.render;
+renderCli();
+window.gesFichaRender=fRender;
+})();
+</script>
+
+<script>
+/* ===== Relatórios: serviços, conversão, descontos, origem e tráfego pago ===== */
+(function(){
+if(!window.gesU||!window.gesV)return;
+var U=gesU,G=GES,RP='3m',TF=null;
+var FEC=['Agendado','Confirmado','Em execução','Executado'];
+function dg(t){var d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);return d}
+function nr(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function per(){var t=new Date(),de;if(RP==='mes')de=new Date(t.getFullYear(),t.getMonth(),1);else if(RP==='3m')de=new Date(t.getFullYear(),t.getMonth()-2,1);else if(RP==='12m')de=new Date(t.getFullYear(),t.getMonth()-11,1);else de=new Date(2000,0,1);return {de:iso(de),ate:iso(new Date(t.getFullYear(),t.getMonth()+1,0))}}
+function dentro(d,p){return d&&d>=p.de&&d<=p.ate}
+/* descontos de um orçamento salvo, como no gerador */
+function descOrc(o){var it=o.itens||[],s=0,di=0,bri=0;it.forEach(function(x){var b=itBr(x);s+=b;if(x.b)bri+=b;else di+=itDesc(x)});
+ var base=Math.max(0,s-di-bri),dv=num(o.dval),d=o.dtipo==='p'?base*Math.min(Math.max(dv,0),100)/100:Math.min(Math.max(dv,0),base);return {s:s,di:di,bri:bri,d:d,t:di+bri+d}}
+window.gesDescOrc=descOrc;
+function cliDe(tel){var d=dg(tel);return (window.CLI||[]).filter(function(c){return dg(c.tel)===d})[0]}
+function origem(o){var c=cliDe(o.tel);return (c&&c.origem)||''}
+function calcular(){
+ var p=per(),feitos=ORC.filter(function(o){return dentro(o.dt,p)}),fech=feitos.filter(function(o){return FEC.indexOf(o.status)>-1}),rec=feitos.filter(function(o){return o.status==='Recusado'});
+ var exe=ORC.filter(function(o){return o.status==='Executado'&&dentro(o.agd||o.dt,p)}),sv={},desc={di:0,bri:0,d:0,n:0},og={};
+ exe.forEach(function(o){(o.itens||[]).forEach(function(x){var k=nr(x.n);if(!k||x.b)return;var r=sv[k]||(sv[k]={n:x.n,q:0,fat:0,luc:0,semCusto:false});var q=+x.q||1,f=x.b?0:itFin(x);r.q+=q;r.fat+=f;
+  var c=window.gesSvc&&gesSvc(x.n);if(c&&window.gesCalc){var cc=gesCalc(c,q>0?f/q:0);r.luc+=cc.luc*q}else r.semCusto=true});
+  var ds=descOrc(o);if(ds.t>0.009){desc.n++;desc.di+=ds.di;desc.bri+=ds.bri;desc.d+=ds.d}
+  var or=origem(o)||'Não informado';var g=og[or]||(og[or]={n:0,fat:0});g.n++;g.fat+=+o.total||0});
+ var l=Object.keys(sv).map(function(k){return sv[k]});
+ /* tráfego pago */
+ var inv=(G.fin||[]).filter(function(f){return f.k==='d'&&f.cat==='Tráfego pago'&&dentro(f.dt,p)}).reduce(function(a,f){return a+(+f.valor||0)},0);
+ var leads=(G.trf||[]).filter(function(t){return t.mes&&t.mes+'-01'>=p.de.slice(0,8)+'01'&&t.mes+'-01'<=p.ate}).reduce(function(a,t){return a+(+t.leads||0)},0);
+ var ads=exe.filter(function(o){return origem(o)==='Anúncio pago'}),vads=ads.reduce(function(a,o){return a+(+o.total||0)},0);
+ return {p:p,feitos:feitos.length,fech:fech.length,rec:rec.length,conv:feitos.length?fech.length/feitos.length*100:0,exe:exe.length,fat:exe.reduce(function(a,o){return a+(+o.total||0)},0),
+  vend:l.slice().sort(function(a,b){return b.q-a.q||b.fat-a.fat}),luc:l.filter(function(r){return !r.semCusto}).sort(function(a,b){return b.luc-a.luc}),sem:l.filter(function(r){return r.semCusto}).length,
+  desc:desc,og:og,inv:inv,leads:leads,vads:vads,nads:ads.length};
+}
+window.gesRel=calcular;
+function pct(v){return (Math.round(v*10)/10).toString().replace('.',',')+'%'}
+gesV.rel=function(){
+ var r=calcular(),h='',ps=[['mes','Este mês'],['3m','3 meses'],['12m','12 meses'],['tudo','Tudo']];
+ h+='<div class="gstb" style="margin-bottom:12px">'+ps.map(function(x){return '<button data-a="rlp" data-id="'+x[0]+'"'+(RP===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+ h+='<div class="gsk">'+U.kpi('Orçamentos feitos',String(r.feitos))+U.kpi('Fechados',String(r.fech),'pos',r.rec?r.rec+' recusados':'')+U.kpi('Conversão',r.feitos?pct(r.conv):'sem dados','','fechados ÷ feitos')+U.kpi('Faturado',brl(U.n2(r.fat)),'',r.exe+(r.exe===1?' serviço feito':' serviços feitos'))+'</div>';
+ h+='<h2>Serviços mais vendidos</h2><div class="card"><div class="gsl">'+(r.vend.length?r.vend.slice(0,8).map(function(s,i){return '<div class="gsi"><div class="tx"><b>'+(i+1)+'. '+esc(s.n)+'</b><small>'+String(s.q).replace('.',',')+(s.q===1?' vez':' vezes')+'</small></div><span class="v">'+brl(U.n2(s.fat))+'</span></div>'}).join(''):'<div class="gsemp">Nenhum serviço feito nesse período.</div>')+'</div></div>';
+ h+='<h2>Serviços mais lucrativos</h2><div class="card"><div class="gsl">'+(r.luc.length?r.luc.slice(0,8).map(function(s,i){return '<div class="gsi"><div class="tx"><b>'+(i+1)+'. '+esc(s.n)+'</b><small>lucro de '+brl(U.n2(s.fat>0?s.luc:0))+' em '+brl(U.n2(s.fat))+(s.fat>0?' · margem '+pct(s.luc/s.fat*100):'')+'</small></div><span class="v'+(s.luc<0?' neg':'')+'">'+brl(U.n2(s.luc))+'</span></div>'}).join(''):'<div class="gsemp">Cadastre os custos em Lucro por serviço para ver o lucro de cada um.</div>')+
+  (r.sem?'<div class="note" style="text-align:left">'+r.sem+(r.sem===1?' serviço vendido ainda não tem':' serviços vendidos ainda não têm')+' custo cadastrado. <button class="btn sm" data-a="vren">Cadastrar</button></div>':'')+'</div></div>';
+ var dt=r.desc.di+r.desc.bri+r.desc.d;
+ h+='<h2>Descontos concedidos</h2><div class="card"><div class="gsk">'+U.kpi('Total',brl(U.n2(dt)),dt>0?'neg':'',r.desc.n+(r.desc.n===1?' serviço com desconto':' serviços com desconto'))+U.kpi('Nos itens',brl(U.n2(r.desc.di)))+U.kpi('Cortesias',brl(U.n2(r.desc.bri)))+U.kpi('No total do orçamento',brl(U.n2(r.desc.d)))+'</div>'+(r.fat+dt>0?'<div class="note" style="text-align:left">Descontos somam '+pct(dt/(r.fat+dt)*100)+' do valor cheio dos serviços feitos.</div>':'')+'</div>';
+ var ok=Object.keys(r.og).sort(function(a,b){return r.og[b].fat-r.og[a].fat});
+ h+='<h2>De onde vêm os clientes</h2><div class="card"><div class="gsl">'+(ok.length?ok.map(function(k){return '<div class="gsi"><div class="tx"><b>'+esc(k)+'</b><small>'+r.og[k].n+(r.og[k].n===1?' serviço feito':' serviços feitos')+'</small></div><span class="v">'+brl(U.n2(r.og[k].fat))+'</span></div>'}).join(''):'<div class="gsemp">Nenhum serviço feito nesse período.</div>')+'</div><div class="note" style="text-align:left">A origem vem da ficha de cada cliente, em Clientes.</div></div>';
+ var roi=r.inv>0?r.vads/r.inv:0;
+ h+='<h2>Tráfego pago</h2><div class="card"><div class="gsk">'+U.kpi('Investido',brl(U.n2(r.inv)),'','despesas na categoria Tráfego pago')+U.kpi('Contatos',String(r.leads),'',r.leads&&r.inv?brl(U.n2(r.inv/r.leads))+' por contato':'')+U.kpi('Vendas do anúncio',String(r.nads),'pos',brl(U.n2(r.vads)))+U.kpi('Retorno',r.inv>0?String(Math.round(roi*100)/100).replace('.',',')+'x':'sem investimento',roi>=1?'pos':(r.inv>0?'neg':''),r.inv>0?'cada R$ 1 voltou '+brl(U.n2(roi)):'')+'</div>';
+ h+='<div class="note" style="text-align:left">Vendas do anúncio são serviços feitos por clientes marcados com origem "Anúncio pago".</div>';
+ h+=TF?tfForm():'<div class="gsadd"><button class="sec" data-a="tfn">Anotar contatos do mês</button><button class="sec" data-a="tfd">+ Gasto com anúncio</button></div>';
+ var tl=(G.trf||[]).slice().sort(function(a,b){return a.mes<b.mes?1:-1}).slice(0,6);
+ if(tl.length)h+='<div class="gsl" style="margin-top:8px">'+tl.map(function(t){var mm=t.mes.split('-');return '<div class="gsi"><div class="tx"><b>'+U.MES[+mm[1]-1]+' '+mm[0]+'</b><small>'+(+t.leads||0)+' contatos'+(t.obs?' · '+esc(t.obs):'')+'</small></div><div class="ac"><button data-a="tfe" data-id="'+t.id+'">Editar</button></div></div>'}).join('')+'</div>';
+ h+='</div>';
+ return h;
+};
+function tfForm(){var mm=TF.mes||iso(Date.now()).slice(0,7);return '<div class="gsf" id="gstf"><div class="g2"><div><label>Mês</label><input id="gtm" type="month" value="'+mm+'"></div><div><label>Contatos que chegaram</label><input id="gtl" inputmode="numeric" value="'+(TF.leads||'')+'"></div></div><label>Observação</label><input id="gto" value="'+esc(TF.obs||'')+'" placeholder="Ex.: campanha de Natal"><div class="gsadd"><button class="cta" data-a="tfs">Salvar</button><button class="sec" data-a="tfx">Cancelar</button></div><div class="msg" id="gtmm"></div></div>'}
+var _gc=window.gesClique;
+window.gesClique=function(a,id,b){
+ if(a==='rlp'){RP=id;U.render()}
+ else if(a==='vren'){U.ir('ren')}
+ else if(a==='tfn'){TF={};U.render()}
+ else if(a==='tfx'){TF=null;U.render()}
+ else if(a==='tfe'){TF=Object.assign({},(G.trf||[]).filter(function(t){return t.id===id})[0]||{});U.render()}
+ else if(a==='tfd'){U.ir('fin');setTimeout(function(){var bb=document.querySelector('#gsv [data-a=nd]');if(bb){bb.click();var c=$('gfcat');if(c)c.value='Tráfego pago'}},0)}
+ else if(a==='tfs'){var m=$('gtm').value,l=parseInt($('gtl').value,10);if(!/^\d{4}-\d{2}$/.test(m)){$('gtmm').textContent='Escolha o mês.';return}if(!(l>=0)){$('gtmm').textContent='Coloque quantos contatos chegaram.';return}
+  var o={tipo:'trf',id:'trf'+m.replace('-',''),mes:m,leads:l,obs:$('gto').value.trim()};TF=null;U.put(o).then(function(){U.toast('Contatos salvos.')})}
+ else if(_gc)_gc(a,id,b);
+};
 })();
 </script>
 
