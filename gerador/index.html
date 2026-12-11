@@ -2064,7 +2064,7 @@ function semIni(d){d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.
 var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 /* ---- telas ---- */
-var VIS=[['dash','Painel'],['fin','Financeiro'],['est','Estoque'],['ren','Lucro por serviço'],['rel','Relatórios'],['svc','Catálogo']];
+var VIS=[['dash','Painel'],['fin','Financeiro'],['est','Estoque'],['ren','Lucro por serviço'],['rel','Relatórios'],['site','Site'],['svc','Catálogo']];
 function chips(){return VIS.map(function(v){return '<button data-gv="'+v[0]+'"'+(v[0]===GV?' class="on"':'')+'>'+v[1]+'</button>'}).join('')}
 function ir(v){
  if(v==='svc'){aba('svc');return}
@@ -2730,6 +2730,193 @@ window.gesClique=function(a,id,b){
  else if(a==='tfd'){U.ir('fin');setTimeout(function(){var bb=document.querySelector('#gsv [data-a=nd]');if(bb){bb.click();var c=$('gfcat');if(c)c.value='Tráfego pago'}},0)}
  else if(a==='tfs'){var m=$('gtm').value,l=parseInt($('gtl').value,10);if(!/^\d{4}-\d{2}$/.test(m)){$('gtmm').textContent='Escolha o mês.';return}if(!(l>=0)){$('gtmm').textContent='Coloque quantos contatos chegaram.';return}
   var o={tipo:'trf',id:'trf'+m.replace('-',''),mes:m,leads:l,obs:$('gto').value.trim()};TF=null;U.put(o).then(function(){U.toast('Contatos salvos.')})}
+ else if(_gc)_gc(a,id,b);
+};
+})();
+</script>
+
+<style>
+/* Tela Site: pacotes, fotos das ofertas e Meta Pixel */
+.gsi .ac button.perigo{border-color:#ff9c8a;color:#ff9c8a}
+.gsi.stp{align-items:flex-start;flex-wrap:wrap}.gsi.stp .tx small b{color:var(--g2);font-weight:600}
+.stcats{display:flex;flex-wrap:wrap;gap:8px}
+.stck{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer}
+.stck input{width:18px;height:18px;accent-color:var(--gold);flex:none;margin:0}
+.stsv{display:grid;gap:6px;max-height:320px;overflow:auto;padding:4px 2px}
+.stsv .stck{background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stsv .stck span{flex:1;min-width:0}.stsv .stck small{color:var(--g2);white-space:nowrap}
+.stsv .stck.off{opacity:.5}
+.stg{margin:8px 0 0;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stpr{display:grid;gap:8px}.stpr>div{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;align-items:center}
+.stpr span{font-size:.85rem}.stpr small{grid-column:1/-1;color:var(--muted);font-size:.76rem}
+.stft{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.stft button{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:none;cursor:pointer;aspect-ratio:3/4}
+.stft button.on{border-color:var(--gold)}
+.stft img{width:100%;height:100%;object-fit:cover;display:block}
+.stmini{width:44px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.stregra pre{white-space:pre-wrap;word-break:break-word;font-size:.72rem;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;max-height:260px;overflow:auto}
+.opc{color:var(--muted);font-weight:400}
+</style>
+<script>
+/* ===== Site do cliente: pacotes promocionais, fotos das ofertas de Natal e Meta Pixel =====
+   Fica no documento público site/publico do Firestore (campos json e em). O site lê esse documento sem login;
+   só a conta dona do painel grava. Os preços normais vêm do catálogo (dados.js), igual ao site. */
+(function(){
+if(!window.gesU||!window.gesV||typeof CATEGORIAS==='undefined')return;
+var U=gesU,S=null,ERR='',ED=null,CF=null,NF=null,MSG='',CARREGANDO=false;
+var TP=['hs','suv','cam','moto'],TN={hs:'Hatch ou sedan',suv:'SUV',cam:'Caminhonete',moto:'Moto'};
+var ROT={hs:['Hatch e sedan'],suv:['SUV e caminhonete','SUV'],cam:['SUV e caminhonete','Caminhonete'],moto:[]};
+var FOTOS=typeof FOTOS_PROMO!=='undefined'?FOTOS_PROMO:[];
+var IT={},ORD=[],NATAL=[];
+CATEGORIAS.forEach(function(c){c.servicos.forEach(function(s){
+ if(s.p){IT[s.id]={id:s.id,nome:s.nome,v:c.veiculo,l:s.p,ja:s.jaInclui||[],cat:c.menu};ORD.push(s.id)}
+ (s.lista||[]).forEach(function(i){IT[i.id]={id:i.id,nome:i.nome,v:c.veiculo,l:[['',i.preco]],ja:[],cat:c.menu};ORD.push(i.id)});
+ if(s.natal||(s.p||[]).some(function(l){return l[2]!=null}))NATAL.push(s);
+})});
+function vt(t){return t==='moto'?'moto':'carro'}
+function preco(id,t){var it=IT[id];if(!it||it.v!==vt(t))return null;var l=it.l.length===1?it.l[0]:it.l.filter(function(x){return ROT[t].indexOf(x[0])>-1})[0];return l&&typeof l[1]==='number'?l[1]:null}
+function soma(itens,t){var s=0;for(var i=0;i<itens.length;i++){var v=preco(itens[i],t);if(v==null)return null;s+=v}return s}
+function r$(v){return 'R$ '+(Math.round(v*100)/100).toFixed(Math.round(v)===v?0:2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function br(t){return t?t.split('-').reverse().join('/'):''}
+function numero(t){var v=parseFloat(String(t==null?'':t).replace(/\./g,'').replace(',','.'));return v>0?Math.round(v*100)/100:0}
+function fotoSrc(f){return '../assets/fotos/'+f+'.jpg'}
+function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[]}}
+function fb(){try{return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length?firebase:null}catch(e){return null}}
+function uid(){var f=fb();try{return f&&f.auth().currentUser?f.auth().currentUser.uid:''}catch(e){return ''}}
+function ref(){return fb().firestore().collection('site').doc('publico')}
+function erro(e){return (e&&e.code)==='permission-denied'?'regra':'rede'}
+function carregar(){
+ if(CARREGANDO)return;
+ if(!uid()){ERR='login';S=S||norm({});return}
+ CARREGANDO=true;
+ ref().get().then(function(d){var o={};try{o=d.exists?JSON.parse(d.data().json||'{}'):{}}catch(e){}S=norm(o);ERR='';CARREGANDO=false;U.render()})
+  .catch(function(e){S=S||norm({});ERR=erro(e);CARREGANDO=false;U.render()});
+}
+function salvar(ok){
+ if(!uid()){ERR='login';U.render();return Promise.resolve(false)}
+ var json=JSON.stringify(S);
+ if(json.length>=60000){U.toast('Ficou grande demais para o site. Apague pacotes antigos.');return Promise.resolve(false)}
+ return ref().set({json:json,em:fb().firestore.FieldValue.serverTimestamp()}).then(function(){ERR='';U.toast(ok||'Salvo. O site já mostra.');U.render();return true})
+  .catch(function(e){ERR=erro(e);U.render();return false});
+}
+function regras(){
+ return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n    match /site/publico {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == \""+uid()+"\"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 60000;\n    }\n  }\n}";
+}
+/* ---- pacotes ---- */
+function estado(p){var h=hoje();if(!p.ativo)return ['Pausado',''];if(p.fim&&p.fim<h)return ['Vencido','neg'];if(p.ini&&p.ini>h)return ['Começa '+br(p.ini),''];return ['No site','pos']}
+function valores(p){return TP.map(function(t){var s=p.preco&&p.preco[t]!=null&&(p.cats||[]).indexOf(t)>-1?soma(p.itens||[],t):null;if(s==null)return null;var v=+p.preco[t];return v>0&&v<s?{t:t,s:s,v:v,eco:s-v,pct:Math.round((s-v)/s*100)}:null}).filter(Boolean)}
+function pacoteItem(p){
+ var e=estado(p),vs=valores(p);
+ return '<div class="gsi stp"><div class="tx"><b>'+esc(p.nome)+'</b><small>'+(p.itens||[]).map(function(i){return IT[i]?esc(IT[i].nome):''}).filter(Boolean).join(' + ')+'</small>'+
+  '<small>'+(vs.length?vs.map(function(x){return TN[x.t]+': de '+r$(x.s)+' por <b>'+r$(x.v)+'</b> ('+x.pct+'% off)'}).join(' · '):'Sem preço válido: abra e confira os valores.')+'</small>'+
+  '<small>'+(p.ini||p.fim?'Vale '+(p.ini?'de '+br(p.ini)+' ':'')+(p.fim?'até '+br(p.fim):''):'Sem data de fim')+'</small></div>'+
+  '<span class="v '+(e[1]==='neg'?'d':e[1]==='pos'?'r':'')+'">'+e[0]+'</span>'+
+  '<div class="ac"><button data-a="spe" data-id="'+esc(p.id)+'">Editar</button><button data-a="spa" data-id="'+esc(p.id)+'">'+(p.ativo?'Pausar':'Ativar')+'</button>'+
+  '<button data-a="spx" data-id="'+esc(p.id)+'"'+(CF===p.id?' class="perigo"':'')+'>'+(CF===p.id?'Confirmar exclusão':'Excluir')+'</button></div></div>';
+}
+function ehIncluso(id,itens){return itens.some(function(o){return o!==id&&IT[o]&&IT[o].ja.indexOf(id)>-1})}
+function form(){
+ var e=ED,cats=e.v==='moto'?['moto']:['hs','suv','cam'],h='<div class="gsf" id="gssp">';
+ h+='<label>Nome do pacote</label><input data-sf="nome" maxlength="60" value="'+esc(e.nome)+'" placeholder="Ex.: Detail com cera">';
+ h+='<label>Descrição curta <span class="opc">(opcional)</span></label><input data-sf="desc" maxlength="180" value="'+esc(e.desc)+'" placeholder="Ex.: Lavagem detalhada e enceramento técnico">';
+ h+='<label>Veículo</label><div class="gstb"><button data-a="spv" data-id="carro"'+(e.v==='carro'?' class="on"':'')+'>Carro</button><button data-a="spv" data-id="moto"'+(e.v==='moto'?' class="on"':'')+'>Moto</button></div>';
+ if(e.v==='carro')h+='<label>Para quais carros</label><div class="stcats">'+cats.map(function(t){return '<label class="stck"><input type="checkbox" data-sc="'+t+'"'+(e.cats.indexOf(t)>-1?' checked':'')+'> '+TN[t]+'</label>'}).join('')+'</div>';
+ h+='<label>Serviços do pacote <span class="opc">(no mínimo 2)</span></label><div class="stsv">';
+ var grupo='';
+ ORD.forEach(function(id){var it=IT[id];if(it.v!==e.v)return;
+  var ps=e.cats.map(function(t){return preco(id,t)}),tem=e.cats.length&&ps.every(function(v){return v!=null}),marcado=e.itens.indexOf(id)>-1,inc=ehIncluso(id,e.itens);
+  if(!tem&&!marcado)return;
+  if(it.cat!==grupo){grupo=it.cat;h+='<p class="stg">'+esc(grupo)+'</p>'}
+  h+='<label class="stck'+(inc?' off':'')+'"><input type="checkbox" data-si="'+id+'"'+(marcado?' checked':'')+(inc&&!marcado?' disabled':'')+'> <span>'+esc(it.nome)+'</span><small>'+(inc?'já vem incluso':ps.filter(function(v){return v!=null}).map(r$).join(' / '))+'</small></label>';
+ });
+ if(!e.cats.length)h+='<p class="note" style="text-align:left">Escolha para quais carros o pacote vale.</p>';
+ h+='</div>';
+ h+='<label>Preço do pacote</label><div class="stpr">'+e.cats.map(function(t){return '<div><span>'+TN[t]+'</span><input data-sp="'+t+'" inputmode="decimal" value="'+(e.preco[t]!=null?String(e.preco[t]).replace('.',','):'')+'" placeholder="R$"><small id="sfe-'+t+'">'+eco(t)+'</small></div>'}).join('')+'</div>';
+ h+='<div class="g2"><div><label>Começa em <span class="opc">(opcional)</span></label><input type="date" data-sf="ini" value="'+esc(e.ini)+'"></div><div><label>Termina em <span class="opc">(opcional)</span></label><input type="date" data-sf="fim" value="'+esc(e.fim)+'"></div></div>';
+ h+='<label>Foto do pacote</label>'+fotos('spf',e.foto);
+ h+='<label class="stck"><input type="checkbox" data-sf="ativo"'+(e.ativo?' checked':'')+'> Mostrar no site</label>';
+ h+='<div class="gsadd"><button class="cta" data-a="sps">Salvar pacote</button><button class="sec" data-a="spc">Cancelar</button></div><div class="msg" id="gspm">'+esc(MSG)+'</div></div>';
+ return h;
+}
+function eco(t){
+ var s=soma(ED.itens,t),v=numero(ED.preco[t]);
+ if(ED.itens.length<2)return 'Escolha os serviços.';
+ if(s==null)return 'Algum serviço não tem preço fechado para '+(t==='suv'?'SUV':TN[t].toLowerCase())+'.';
+ if(!v)return 'Separado sai '+r$(s)+'.';
+ if(v>=s)return 'Precisa ser menor que '+r$(s)+'.';
+ return 'De '+r$(s)+' por '+r$(v)+': economia de '+r$(s-v)+' ('+Math.round((s-v)/s*100)+'%).';
+}
+function fotos(acao,atual){return '<div class="stft">'+FOTOS.map(function(f){return '<button type="button" data-a="'+acao+'" data-id="'+f+'"'+(f===atual?' class="on" aria-pressed="true"':' aria-pressed="false"')+' aria-label="Foto '+f.split('/').pop()+'"><img src="'+fotoSrc(f)+'" alt="" loading="lazy"></button>'}).join('')+'</div>'}
+function novo(){return {id:'',nome:'',desc:'',v:'carro',itens:[],cats:['hs','suv','cam'],preco:{},ini:hoje(),fim:'',ativo:true,foto:FOTOS[0]||''}}
+function salvarPacote(){
+ var e=ED;e.nome=e.nome.trim();e.desc=e.desc.trim();
+ if(!e.nome)return 'Dê um nome ao pacote.';
+ if(e.itens.length<2)return 'Escolha pelo menos 2 serviços.';
+ if(!e.cats.length)return 'Escolha para quais veículos o pacote vale.';
+ if(e.fim&&e.ini&&e.fim<e.ini)return 'A data de fim está antes do começo.';
+ var preco={};
+ for(var i=0;i<e.cats.length;i++){var t=e.cats[i],s=soma(e.itens,t),v=numero(e.preco[t]);
+  if(s==null)return 'Algum serviço não tem preço fechado para '+(t==='suv'?'SUV':TN[t].toLowerCase())+'.';
+  if(!v)return 'Coloque o preço para '+(t==='suv'?'SUV':TN[t].toLowerCase())+'.';
+  if(v>=s)return 'O preço para '+(t==='suv'?'SUV':TN[t].toLowerCase())+' precisa ser menor que '+r$(s)+'.';
+  preco[t]=v}
+ var id=e.id||(e.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+Date.now().toString(36).slice(-5)).replace(/^-/,'p-');
+ var p={id:id,nome:e.nome,desc:e.desc,itens:e.itens.slice(),cats:e.cats.slice(),preco:preco,ini:e.ini||'',fim:e.fim||'',ativo:!!e.ativo,foto:e.foto};
+ var k=S.pacotes.map(function(x){return x.id}).indexOf(id);
+ if(k>-1)S.pacotes[k]=p;else S.pacotes.unshift(p);
+ ED=null;MSG='';
+ salvar('Pacote salvo.');
+ return '';
+}
+/* ---- tela ---- */
+gesV.site=function(){
+ if(!S&&!ERR)carregar();
+ var h='<h2>Site do cliente</h2>';
+ if(ERR==='login')return h+'<div class="card"><div class="note" style="text-align:left">Entre com a sua conta Google na nuvem do painel para editar os pacotes, as fotos e o Pixel do site.</div></div>';
+ if(!S)return h+'<div class="card gsemp">Carregando…</div>';
+ if(ERR==='regra')h+='<div class="card stregra"><b>Falta liberar o site no Firebase</b><p class="note" style="text-align:left">No console do Firebase, abra Firestore Database, Regras, apague o que estiver lá, cole o texto abaixo e toque em Publicar. Ele mantém o painel como está e deixa só a sua conta gravar o que o site mostra.</p><pre>'+esc(regras())+'</pre><div class="gsadd"><button class="cta" data-a="strc">Copiar regras</button><button class="sec" data-a="strt">Já publiquei, tentar de novo</button></div></div>';
+ else if(ERR==='rede')h+='<div class="card"><div class="note" style="text-align:left">Não consegui falar com o Firebase agora. <button class="btn sm" data-a="strt">Tentar de novo</button></div></div>';
+ h+='<h2>Pacotes promocionais</h2><div class="card">';
+ if(ED)h+=form();
+ else h+='<div class="gsadd"><button class="cta" data-a="spn">+ Novo pacote</button></div>';
+ h+='<div class="gsl" style="margin-top:8px">'+(S.pacotes.length?S.pacotes.map(pacoteItem).join(''):'<div class="gsemp">Nenhum pacote ainda. Junte 2 ou mais serviços com um preço especial.</div>')+'</div>';
+ h+='<div class="note" style="text-align:left">O site mostra o preço normal riscado, o preço do pacote, a economia e a porcentagem. O cliente pode montar o orçamento com o pacote e mandar pelo WhatsApp. Promoções não se somam: com pacote, o brinde de Natal do mesmo serviço não vale.</div></div>';
+ h+='<h2>Fotos das ofertas de Natal</h2><div class="card"><div class="gsl">'+NATAL.map(function(s){var f=S.fotosNatal[s.id]||s.fotoOferta||'';
+  return '<div class="gsi"><img class="stmini" src="'+(f?fotoSrc(f):'')+'" alt="" loading="lazy"'+(f?'':' hidden')+'><div class="tx"><b>'+esc(s.natal?s.natal.titulo:s.titulo||s.nome)+'</b><small>'+(S.fotosNatal[s.id]?'Foto escolhida por você':'Foto padrão do site')+'</small></div><div class="ac"><button data-a="snf" data-id="'+s.id+'">Trocar foto</button></div></div>'+(NF===s.id?fotos('snp',f)+'<div class="gsadd"><button class="sec" data-a="snr" data-id="'+s.id+'">Voltar à foto padrão</button><button class="sec" data-a="snx">Fechar</button></div>':'')}).join('')+'</div></div>';
+ h+='<h2>Meta Pixel</h2><div class="card"><div class="gsf" style="margin:0"><label>ID do Pixel</label><input id="stpx" inputmode="numeric" maxlength="20" value="'+esc(S.pixel)+'" placeholder="Ex.: 1234567890123456"><div class="gsadd"><button class="cta" data-a="stps">Salvar Pixel</button>'+(S.pixel?'<button class="sec" data-a="stpd">Desligar Pixel</button>':'')+'</div><div class="msg" id="stpm"></div></div>';
+ h+='<div class="note" style="text-align:left">O ID fica no Gerenciador de Eventos da Meta. Pela LGPD, o Pixel só carrega depois que o visitante toca em Aceitar no aviso de cookies, e ele pode mudar de ideia no rodapé. O site mede: visitas, serviço aberto, adicionado ao orçamento, orçamento começado, toque no WhatsApp e orçamento enviado. A origem do visitante (link do anúncio, Instagram, Google) vai junto na mensagem do orçamento.</div></div>';
+ return h;
+};
+function achar(id){return S.pacotes.filter(function(p){return p.id===id})[0]}
+function lerCats(){ED.cats=[].map.call(document.querySelectorAll('#gssp [data-sc]:checked'),function(x){return x.dataset.sc})}
+document.addEventListener('input',function(e){var t=e.target;if(!ED||!t.closest||!t.closest('#gssp'))return;
+ if(t.dataset.sf&&t.type!=='checkbox')ED[t.dataset.sf]=t.value;
+ if(t.dataset.sp){ED.preco[t.dataset.sp]=t.value;var s=document.getElementById('sfe-'+t.dataset.sp);if(s)s.textContent=eco(t.dataset.sp)}
+});
+document.addEventListener('change',function(e){var t=e.target;if(!ED||!t.closest||!t.closest('#gssp'))return;
+ if(t.dataset.sf==='ativo'){ED.ativo=t.checked;return}
+ if(t.dataset.sc){lerCats();ED.itens=ED.itens.filter(function(id){return ED.cats.every(function(c){return preco(id,c)!=null})});U.render()}
+ else if(t.dataset.si){var id=t.dataset.si;ED.itens=t.checked?ED.itens.concat(id):ED.itens.filter(function(x){return x!==id});ED.itens=ED.itens.filter(function(x){return !ehIncluso(x,ED.itens)});U.render()}
+});
+var _gc=window.gesClique;
+window.gesClique=function(a,id,b){
+ if(a==='spn'){ED=novo();MSG='';CF=null;U.render()}
+ else if(a==='spc'){ED=null;MSG='';U.render()}
+ else if(a==='spe'){var p=achar(id);if(!p)return;ED={id:p.id,nome:p.nome||'',desc:p.desc||'',v:(p.cats||[]).indexOf('moto')>-1?'moto':'carro',itens:(p.itens||[]).filter(function(i){return IT[i]}),cats:(p.cats||[]).slice(),preco:Object.assign({},p.preco),ini:p.ini||'',fim:p.fim||'',ativo:!!p.ativo,foto:p.foto||FOTOS[0]||''};MSG='';CF=null;U.render();setTimeout(function(){var f=document.getElementById('gssp');if(f)f.scrollIntoView({block:'start'})},0)}
+ else if(a==='spv'){if(ED.v===id)return;ED.v=id;ED.itens=[];ED.preco={};ED.cats=id==='moto'?['moto']:['hs','suv','cam'];U.render()}
+ else if(a==='spf'){ED.foto=id;[].forEach.call(document.querySelectorAll('#gssp [data-a=spf]'),function(x){var on=x.dataset.id===id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')})}
+ else if(a==='sps'){MSG=salvarPacote();if(MSG)U.render()}
+ else if(a==='spa'){var q=achar(id);if(!q)return;q.ativo=!q.ativo;salvar(q.ativo?'Pacote ativado.':'Pacote pausado.')}
+ else if(a==='spx'){if(CF!==id){CF=id;U.render();return}CF=null;S.pacotes=S.pacotes.filter(function(p){return p.id!==id});if(ED&&ED.id===id)ED=null;salvar('Pacote apagado.')}
+ else if(a==='snf'){NF=NF===id?null:id;U.render()}
+ else if(a==='snx'){NF=null;U.render()}
+ else if(a==='snp'){if(!NF)return;S.fotosNatal[NF]=id;NF=null;salvar('Foto trocada.')}
+ else if(a==='snr'){delete S.fotosNatal[id];NF=null;salvar('Foto padrão de volta.')}
+ else if(a==='stps'){var v=(document.getElementById('stpx').value||'').replace(/\D/g,'');if(!/^\d{8,20}$/.test(v)){document.getElementById('stpm').textContent='O ID do Pixel tem só números, de 8 a 20 dígitos.';return}S.pixel=v;salvar('Pixel salvo.')}
+ else if(a==='stpd'){S.pixel='';salvar('Pixel desligado.')}
+ else if(a==='strc'){copiar(regras(),b,'Copiado')}
+ else if(a==='strt'){ERR='';S=null;U.render()}
  else if(_gc)_gc(a,id,b);
 };
 })();

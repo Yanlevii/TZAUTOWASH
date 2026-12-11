@@ -1126,7 +1126,7 @@ const noOrc = id => $('servico').value === id || MAIS.includes(id) || !!document
 /* Põe um item no orçamento com o veículo já escolhido. Devolve um aviso quando não deu. */
 function colocarNoOrc(id) {
   const tipo = tipoAtual(), it = ITENS[id];
-  if (!valorItem(it, tipo)) return `${it.nome} não tem preço para ${TIPOS[tipo].toLowerCase()}.`;
+  if (!valorItem(it, tipo)) return `${it.nome} não tem preço para ${tipo === 'suv' ? 'SUV' : TIPOS[tipo].toLowerCase()}.`;
   if (noOrc(id)) return `${it.nome} já está no seu orçamento.`;
   const principal = $('servico').value;
   if (!principal || principal === 'ajuda') {
