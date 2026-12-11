@@ -471,6 +471,9 @@ header{position:relative}
 .gsck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--fg);padding:8px 0;border-bottom:1px solid var(--ln);margin:0}
 .gsck input:checked{accent-color:var(--gold)}
 .v2os{background:none;border:1px solid var(--gold);color:var(--g2);border-radius:8px;padding:7px 11px;font:inherit;font-size:.82rem;cursor:pointer}
+.itd{align-items:end;margin-top:10px}
+.itdv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px}
+.itb{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0;padding-bottom:12px}
 </style>
 
 
@@ -592,9 +595,12 @@ header{position:relative}
 <h2>Resumo</h2>
 <div class="card">
 <div class="tot"><span>Subtotal</span><span id="t1">R$ 0,00</span></div>
+<div class="tot" id="t5r" style="display:none"><span>Descontos nos itens</span><span id="t5"></span></div>
+<div class="tot" id="t6r" style="display:none"><span>Cortesias</span><span id="t6"></span></div>
 <div class="tot"><span>Desconto</span><span id="t2">R$ 0,00</span></div>
 <div class="tot big"><span>Total</span><span id="t3">R$ 0,00</span></div>
 <div class="tot" id="t4r"><span>Parcelado</span><span id="t4"></span></div>
+<div class="tot" id="t7r" style="display:none;color:var(--g2)"><span>Economia do cliente</span><span id="t7"></span></div>
 </div>
 
 <button class="cta" id="pdf">Gerar PDF</button>
@@ -757,13 +763,20 @@ buildPre();$('pq').oninput=buildPre;
 var CAMPOS=['emp','empc','pag'];
 try{CAMPOS.forEach(function(c){var v=localStorage.getItem('orc_'+c);if(v&&!(c==='pag'&&/5\s*%/.test(v)))$(c).value=v})}catch(e){}
 CAMPOS.forEach(function(c){$(c).oninput=function(){try{localStorage.setItem('orc_'+c,$(c).value)}catch(e){}}});
+function itBr(it){return (+it.q||0)*(+it.p||0)}
+function itDesc(it){if(it.b)return itBr(it);var b=itBr(it),v=num(it.dv);return it.dt==='p'?b*Math.min(Math.max(v,0),100)/100:Math.min(Math.max(v,0),b)}
+function itFin(it){return Math.max(0,itBr(it)-itDesc(it))}
 function totais(){
- var s=IT.reduce(function(a,i){return a+i.q*i.p},0),dv=num($('dval').value);
- var d=$('dtipo').value==='p'?s*Math.min(dv,100)/100:Math.min(dv,s);
- var n=Math.max(1,Math.floor(num($('parc').value)||1));
- $('t1').textContent=brl(s);$('t2').textContent='- '+brl(d);$('t3').textContent=brl(s-d);
- $('t4r').style.display=(n>1&&s-d>0)?'':'none';$('t4').textContent=n+'x de '+brl((s-d)/n)+' sem juros';
- return {s:s,d:d,t:s-d,n:n};
+ var s=0,di=0,bri=0;IT.forEach(function(i){s+=itBr(i);if(i.b)bri+=itBr(i);else di+=itDesc(i)});
+ var base=s-di-bri,dv=num($('dval').value);
+ var d=$('dtipo').value==='p'?base*Math.min(dv,100)/100:Math.min(dv,base);
+ var n=Math.max(1,Math.floor(num($('parc').value)||1)),t=base-d,eco=s-t;
+ $('t1').textContent=brl(s);$('t2').textContent='- '+brl(d);$('t3').textContent=brl(t);
+ $('t5r').style.display=di>0?'':'none';$('t5').textContent='- '+brl(di);
+ $('t6r').style.display=bri>0?'':'none';$('t6').textContent='- '+brl(bri);
+ $('t7r').style.display=(di>0||bri>0)&&eco>0?'':'none';$('t7').textContent=brl(eco);
+ $('t4r').style.display=(n>1&&t>0)?'':'none';$('t4').textContent=n+'x de '+brl(t/n)+' sem juros';
+ return {s:s,d:d,t:t,n:n,di:di,bri:bri,base:base,eco:eco};
 }
 function draw(){
  $('itens').innerHTML=IT.map(function(it,i){
@@ -772,15 +785,19 @@ function draw(){
   '<div class="f"><label>Descrição (editável)</label><textarea data-i="'+i+'" data-k="d"></textarea></div>'+
   '<div class="g2"><div><label>Quantidade</label><input data-i="'+i+'" data-k="q" type="number" min="1" step="1" inputmode="numeric"></div>'+
   '<div><label>Preço unitário (R$)</label><input data-i="'+i+'" data-k="p" type="number" min="0" step="0.01" inputmode="decimal"></div></div>'+
+  '<div class="g2 itd"><div><label>Desconto no item</label><div class="itdv"><select data-i="'+i+'" data-k="dt" aria-label="Tipo de desconto"><option value="v">R$</option><option value="p">%</option></select><input data-i="'+i+'" data-k="dv" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div></div>'+
+  '<label class="itb"><input type="checkbox" data-i="'+i+'" data-k="b">Cortesia (brinde)</label></div>'+
   '<div class="sub2" id="s'+i+'"></div></div>'}).join('');
  [].forEach.call(document.querySelectorAll('[data-i]'),function(e){
-  var it=IT[+e.dataset.i],k=e.dataset.k;e.value=it[k];
-  e.oninput=function(){it[k]=(k==='q'||k==='p')?num(e.value):e.value;sub(+e.dataset.i);totais()}});
+  var it=IT[+e.dataset.i],k=e.dataset.k;
+  if(k==='b'){e.checked=!!it.b;e.onchange=function(){it.b=e.checked;sub(+e.dataset.i);totais()};return}
+  e.value=it[k]!=null?it[k]:(k==='dt'?'v':'');
+  e.oninput=e.onchange=function(){it[k]=(k==='q'||k==='p')?num(e.value):e.value;sub(+e.dataset.i);totais()}});
  [].forEach.call(document.querySelectorAll('[data-r]'),function(b){b.onclick=function(){IT.splice(+b.dataset.r,1);draw()}});
  if(!IT.length)$('itens').innerHTML='<div class="empty">Nenhum serviço ainda.</div>';
  IT.forEach(function(_,i){sub(i)});totais();
 }
-function sub(i){var e=$('s'+i);if(e)e.textContent='Subtotal: '+brl(IT[i].q*IT[i].p)}
+function sub(i){var e=$('s'+i),it=IT[i];if(!e)return;if(it.b){e.innerHTML='<s style="color:var(--muted)">'+brl(itBr(it))+'</s> Cortesia';return}var d=itDesc(it);e.innerHTML=d>0?'<s style="color:var(--muted)">'+brl(itBr(it))+'</s> '+brl(itFin(it)):'Subtotal: '+brl(itBr(it))}
 $('add').onclick=function(){if($('pre').value==='')return;var p=PRE[+$('pre').value];IT.push({n:p.n,d:p.d,p:p.p,q:1});draw();$('pq').value='';buildPre()};
 $('dval').oninput=totais;$('dtipo').onchange=totais;$('parc').oninput=totais;
 draw();
@@ -813,7 +830,7 @@ function coletar(){
  var T=totais();
  return {cli:$('cli').value.trim(),tel:$('tel').value.trim(),vei:$('vei').value.trim(),num:$('num').value.trim(),dt:$('dt').value,val:$('val').value,
   dtipo:$('dtipo').value,dval:$('dval').value,parc:$('parc').value,ass:$('ass').checked,agd:$('agd').value,agh:$('agh').value,agf:$('agf').value,status:$('ost').value||'Enviado',pag:$('pag').value,obs:$('obs').value,
-  itens:IT.map(function(x){return {n:String(x.n||''),d:String(x.d||''),q:+x.q||0,p:+x.p||0}}),total:Math.round(T.t*100)/100};
+  itens:IT.map(function(x){var r={n:String(x.n||''),d:String(x.d||''),q:+x.q||0,p:+x.p||0};if(x.b)r.b=true;if(num(x.dv)>0){r.dt=x.dt==='p'?'p':'v';r.dv=num(x.dv)}return r}),total:Math.round(T.t*100)/100};
 }
 async function salvar(){
  if(!IT.length&&!$('cli').value.trim())return false;
@@ -846,7 +863,7 @@ function abrir(id,dup){
  var o=find(id);if(!o)return;
  limpar();
  ['cli','tel','vei','dtipo','dval','parc','pag','obs'].forEach(function(k){if(o[k]!=null)$(k).value=o[k]});$('ass').checked=!!o.ass;
- IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p}});
+ IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''}});
  if(dup){$('msg').textContent='Cópia do Nº '+o.num+'. Ajuste e salve como novo orçamento.'}
  else{$('agd').value=o.agd||'';$('agh').value=o.agh||'';$('agf').value=o.agf||'';$('ost').value=STS.indexOf(o.status)>-1?o.status:'Enviado';CUR={id:o.id,criado:o.criado};$('num').value=o.num;$('dt').value=o.dt||$('dt').value;$('val').value=o.val||$('val').value}
  draw();setEd();window.scrollTo(0,0);
@@ -951,7 +968,7 @@ document.addEventListener('input',rascunho);document.addEventListener('change',r
   var r=JSON.parse(localStorage.getItem('orc_rasc')||'null');if(!r||!r.o)return;var o=r.o;
   if(o.obs==='Garantia de 30 dias sobre o serviço executado. Prazo sujeito à avaliação do veículo.')o.obs='';['cli','tel','vei','num','dt','val','dtipo','dval','parc','pag','obs','agd','agh'].forEach(function(k){if(o[k]!=null&&o[k]!=='')$(k).value=o[k]});if(STS.indexOf(o.status)>-1)$('ost').value=o.status;if(r.ait)$('ait').value=r.ait;
   $('ass').checked=!!o.ass;
-  IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p}});
+  IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''}});
   CUR=r.cur||null;numEd=!!r.numEd;draw();setEd();
  }catch(e){}
 })();
@@ -984,11 +1001,12 @@ function aiPrompt(t){
  var cat=PRE.map(function(p,i){return i+' | '+p.c+' | '+p.n+' | '+(p.p?p.p:'sem preço')}).join('\n');
  return 'Você preenche um orçamento da TZ Auto Wash (estética automotiva e higienização de estofados) a partir de um pedido falado. O texto é uma transcrição e pode ter erros de digitação ou de fala.\n'+
  'Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, neste formato:\n'+
- '{"cliente":string|null,"telefone":string|null,"veiculo":string|null,"itens":[{"idx":number|null,"nome":string,"qtd":number,"preco":number|null}],"desconto":{"tipo":"p"|"v","valor":number}|null,"parcelas":number|null,"observacao":string|null}\n'+
+ '{"cliente":string|null,"telefone":string|null,"veiculo":string|null,"itens":[{"idx":number|null,"nome":string,"qtd":number,"preco":number|null,"desconto":{"tipo":"p"|"v","valor":number}|null,"brinde":boolean}],"desconto":{"tipo":"p"|"v","valor":number}|null,"parcelas":number|null,"observacao":string|null}\n'+
  'Regras:\n- "veiculo": modelo, ano e placa do carro ou moto, ou o item (ex.: sofá 3 lugares).\n'+
  '- "idx": número do serviço do catálogo abaixo que corresponde ao pedido. Escolha o porte certo (Hatch, Sedan, SUV/Utilitário) pelo veículo citado; para moto, prefira os serviços de moto. Se nenhum serviço do catálogo corresponder, use idx null e escreva o nome do serviço.\n'+
- '- "preco": só se o pedido disser um valor para aquele serviço; senão null.\n'+
- '- "desconto": tipo "p" para porcentagem, "v" para valor em reais; null se não houver.\n'+
+ '- "preco": só se o pedido disser um valor para aquele serviço; senão null (o preço do catálogo é usado). Nunca invente preço.\n'+
+ '- "desconto" dentro do item: só quando o desconto for daquele serviço (ex.: 50 reais de desconto no polimento). "brinde": true quando o serviço for de cortesia, brinde ou grátis; senão false.\n'+
+ '- "desconto" (fora dos itens): desconto no total. Tipo "p" para porcentagem, "v" para valor em reais; null se não houver.\n'+
  '- "parcelas": número de parcelas só se for dito.\n- "observacao": prazos, condições ou detalhes ditos que não cabem nos outros campos; senão null.\n'+
  '- Não invente nada que não foi dito: use null.\n\n'+
  'Catálogo (idx | categoria | serviço | preço em R$):\n'+cat+'\n\nPedido:\n\"\"\"'+t+'\"\"\"';
@@ -1002,8 +1020,9 @@ function aiAplicar(j){
  (Array.isArray(j.itens)?j.itens:[]).forEach(function(x){
   if(!x)return;
   var q=Math.max(1,Math.round(+x.qtd||1)),pr=(x.preco!=null&&isFinite(+x.preco))?+x.preco:null,i=x.idx;
-  if(i!=null&&PRE[+i]&&PRE[+i].n!=='Serviço personalizado'){var b=PRE[+i];IT.push({n:b.n,d:b.d,q:q,p:pr!=null?pr:b.p});n++}
-  else if(x.nome){IT.push({n:String(x.nome),d:'',q:q,p:pr||0});n++;avulso.push(String(x.nome))}
+  var ex={b:x.brinde===true,dt:x.desconto&&x.desconto.tipo==='p'?'p':'v',dv:x.desconto&&+x.desconto.valor>0?+x.desconto.valor:''};
+  if(i!=null&&PRE[+i]&&PRE[+i].n!=='Serviço personalizado'){var b=PRE[+i];IT.push(Object.assign({n:b.n,d:b.d,q:q,p:pr!=null?pr:b.p},ex));n++}
+  else if(x.nome){IT.push(Object.assign({n:String(x.nome),d:'',q:q,p:pr||0},ex));n++;avulso.push(String(x.nome))}
  });
  if(n)feito.push(n+(n>1?' serviços':' serviço'));
  if(j.desconto&&+j.desconto.valor>0){$('dtipo').value=j.desconto.tipo==='v'?'v':'p';$('dval').value=+j.desconto.valor;feito.push('desconto')}
@@ -1392,7 +1411,7 @@ async function gerar(){
  doc.setFont('helvetica','bold');doc.setFontSize(7);C(GOLD);doc.text('INVESTIMENTO',rx+6,y+8,{charSpace:.55});
  doc.setFont('helvetica','bold');doc.setFontSize(17);C(GOLD2);doc.text(brl(T.t),rx+6,y+17.5);
  doc.setFont('helvetica','normal');doc.setFontSize(8);C([170,170,170]);
- doc.text(T.n>1&&T.t>0?'ou '+T.n+'x de '+brl(T.t/T.n)+' sem juros':(T.d>0?'com '+brl(T.d)+' de desconto':'à vista'),rx+6,y+24);
+ doc.text(T.n>1&&T.t>0?'ou '+T.n+'x de '+brl(T.t/T.n)+' sem juros':(T.eco>0.009?'você economiza '+brl(T.eco):'à vista'),rx+6,y+24);
  y+=ch+13;
  // tabela
  TAB=true;tHead();
@@ -1403,8 +1422,10 @@ async function gerar(){
   var h=nh+(dl.length?dl.length*3.9+2.6:0)+5;chk(h+6);
   doc.setFont('helvetica','bold');doc.setFontSize(9);C(GOLD);doc.text(('0'+(i+1)).slice(-2),M,y);
   doc.setFontSize(10.3);C(INK);doc.text(nl,cN,y);
+  var dsc=itDesc(it)>0;if(dsc)h=Math.max(h,9);
   doc.setFont('helvetica','normal');doc.setFontSize(9.5);C(MUT);doc.text(String(it.q),cQ,y,{align:'right'});doc.text(it.p?brl(it.p):'a combinar',cU,y,{align:'right'});
-  doc.setFont('helvetica','bold');doc.setFontSize(10);C(INK);doc.text(brl(it.q*it.p),cT,y,{align:'right'});
+  doc.setFont('helvetica','bold');doc.setFontSize(10);if(it.b){C(GOLD);doc.text('Cortesia',cT,y,{align:'right'})}else{C(INK);doc.text(brl(itFin(it)),cT,y,{align:'right'})}
+  if(dsc){doc.setFont('helvetica','normal');doc.setFontSize(7.8);C(MUT);var ot=brl(itBr(it)),ow=doc.getTextWidth(ot);doc.text(ot,cT,y+4.3,{align:'right'});D(MUT);doc.setLineWidth(.3);doc.line(cT-ow,y+3.2,cT,y+3.2)}
   if(dl.length){doc.setFont('helvetica','normal');doc.setFontSize(8.4);C(MUT);doc.text(dl,cN,y+5+nh,{lineHeightFactor:1.3})}
   y+=h;D(LINE);doc.setLineWidth(.25);doc.line(M,y,W-M,y);y+=6.5;
  });
@@ -1413,18 +1434,21 @@ async function gerar(){
  var tw=74,tx=W-M-tw,lw2=tx-M-10;
  doc.setFont('helvetica','normal');doc.setFontSize(9);
  var pl=v('pag')?doc.splitTextToSize(v('pag'),lw2):[],ol=v('obs')?doc.splitTextToSize(v('obs'),lw2):[];
- var leftH=(pl.length?6+pl.length*4.4+5:0)+(ol.length?6+ol.length*4.4:0),rightH=(T.d>0?20:13)+18;
+ var leftH=(pl.length?6+pl.length*4.4+5:0)+(ol.length?6+ol.length*4.4:0),rightH=13+(T.d>0?7:0)+(T.di>0?6.5:0)+(T.bri>0?6.5:0)+18+(T.eco>0?7:0);
  chk(Math.max(leftH,rightH)+4);
  var y0=y+2,yl=y0,yr=y0;
  if(pl.length){lab('FORMA DE PAGAMENTO',M,yl);yl+=5;doc.setFont('helvetica','normal');doc.setFontSize(9);C(INK);doc.text(pl,M,yl,{lineHeightFactor:1.35});yl+=pl.length*4.4+5}
  if(ol.length){lab('OBSERVAÇÕES',M,yl);yl+=5;doc.setFont('helvetica','normal');doc.setFontSize(9);C(MUT);doc.text(ol,M,yl,{lineHeightFactor:1.35});yl+=ol.length*4.4}
  function tr(a,b){doc.setFont('helvetica','normal');doc.setFontSize(9.3);C(MUT);doc.text(a,tx,yr);C(INK);doc.text(b,W-M,yr,{align:'right'});yr+=6.5}
  tr('Subtotal',brl(T.s));
+ if(T.di>0)tr('Descontos nos itens','- '+brl(T.di));
+ if(T.bri>0)tr('Cortesias','- '+brl(T.bri));
  if(T.d>0)tr($('dtipo').value==='p'?'Desconto ('+String(num($('dval').value)).replace('.',',')+'%)':'Desconto','- '+brl(T.d));
  yr-=2;F(BLK);doc.roundedRect(tx-3,yr,tw+3,14,2,2,'F');
  doc.setFont('helvetica','bold');doc.setFontSize(7.5);C(GOLD);doc.text('TOTAL',tx+2,yr+8.6,{charSpace:.55});
  doc.setFontSize(14);C(GOLD2);doc.text(brl(T.t),W-M-4,yr+9.2,{align:'right'});yr+=14;
  if(T.n>1&&T.t>0){doc.setFont('helvetica','normal');doc.setFontSize(8.3);C(MUT);doc.text('ou '+T.n+'x de '+brl(T.t/T.n)+' sem juros',W-M,yr+5,{align:'right'});yr+=6}
+ if(T.eco>0.009){doc.setFont('helvetica','bold');doc.setFontSize(8.8);C(GOLD);doc.text('Você economiza '+brl(T.eco),W-M,yr+5.5,{align:'right'});yr+=7}
  y=Math.max(yl,yr)+8;
  if($('ass').checked){
   chk(28);y+=14;var sw=(Wc-16)/2;
