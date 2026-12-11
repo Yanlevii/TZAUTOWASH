@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#080808;--card:#121212;--line:#2a2a2a;--gold:#c9a24b;--gold2:#e8cb85;--fg:#f2efe8;--muted:#8d8a83;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .wrap{max-width:640px;margin:0 auto;padding:22px 16px 60px}
@@ -190,23 +190,26 @@ html.bloq #bloq{display:grid}
 .agw-dia h5{margin:0;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
 .agw-dia.hoje h5{color:var(--gold2)}
 .agw-dia.vazio{opacity:.55}
-.agw-it{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:8px;padding:6px 7px;background:#1b1b1b;border:1px solid #333;font-size:.78rem;line-height:1.3;min-width:0}
-.agw-it b{display:block;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.agw-it span{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.agw-it.st-Agendado{border-style:dashed;border-color:#6b5a2c}
-.agw-it.st-Confirmado{border-color:var(--gold);background:rgba(201,162,75,.1)}
-.agw-it.st-Executado{opacity:.6}
-.agw-it.st-Executado b::before{content:'✓ ';color:#7cc58d}
-.agw-it.st-Aguardando{border-style:dotted;border-color:#555;opacity:.85}
-.agw-it i{display:block;font-style:normal;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);margin-bottom:2px}
-.agw-it.st-Aguardando i{color:var(--muted)}
-.agw-ac{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:5px}
-.agw-st{font:inherit;font-size:.74rem;background:#141414;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:100%}
+.agw-card{display:flex;align-items:center;gap:8px;min-width:0;width:100%;box-sizing:border-box;border-radius:10px;padding:8px 10px;background:#161616;border:1px solid #2e2e2e;border-left:3px solid #6b5a2c}
+.agw-card.st-Confirmado{border-left-color:#5fbf7a}
+.agw-card.st-Agendado{border-left-color:var(--gold)}
+.agw-card.st-Aguardando{border-left-color:#555}
+.agw-card.st-Executado{opacity:.55}
+.agw-it{all:unset;box-sizing:border-box;cursor:pointer;display:block;flex:1;min-width:0;font-size:.82rem;line-height:1.35}
+.agw-it b{display:block;color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agw-it span{display:block;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agw-it .agw-v{color:var(--gold2)}
+.agw-card.st-Executado .agw-it b::before{content:'✓ ';color:#7cc58d}
+.agw-ac{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.agw-st{-webkit-appearance:none;appearance:none;font:inherit;font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid #6b5a2c;background:rgba(201,162,75,.12);color:var(--gold2);max-width:118px;text-align:center}
+.agw-card.st-Confirmado .agw-st{border-color:#3f7f52;background:rgba(95,191,122,.12);color:#8fd6a3}
+.agw-card.st-Aguardando .agw-st,.agw-card.st-Executado .agw-st{border-color:#444;background:#1d1d1d;color:var(--muted)}
 .agw-livre{font-size:.75rem;color:var(--muted)}
-.agw-lem{all:unset;cursor:pointer;font-size:.72rem;color:var(--gold2);text-decoration:underline;text-underline-offset:2px}
+.agw-lem{all:unset;cursor:pointer;font-size:.7rem;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .agw-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.75rem;color:var(--muted)}
 .agw-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--gold)}
-.agw-leg i.a{border-style:dashed;border-color:#6b5a2c}
+.agw-leg i{width:4px;height:12px;border:0;border-radius:2px;background:var(--gold)}.agw-leg i.c{background:#5fbf7a}.agw-leg i.o{background:#555}
+@media(min-width:701px){.agw-card{flex-direction:column;align-items:stretch;padding:7px}.agw-ac{flex-direction:row;align-items:center;justify-content:space-between}}
 .exgr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
 .exgr summary{cursor:pointer;padding:11px 12px;font-weight:600;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .exgr summary::-webkit-details-marker{display:none}
@@ -222,7 +225,7 @@ html.bloq #bloq{display:grid}
 .exf.on img{opacity:1}
 .exf.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#17130a;display:grid;place-items:center;font-weight:700;font-size:.8rem}
 @media(min-width:620px){.exth{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{opacity:.6}}
+@media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;padding:8px}.agw-dia h5{width:100%}.agw-dia.vazio{opacity:.6}}
 
 /* ===== Painel: abas, clientes, nuvem ===== */
 .toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;background:#151208;border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:12px 14px;text-align:center;font-size:.9rem}
@@ -288,7 +291,7 @@ html.lgn #lgn{display:grid}
 <div class="agw-top"><button class="btn sm" id="agwp" aria-label="Semana anterior">‹</button><b id="agwt"></b><button class="btn sm" id="agwn" aria-label="Próxima semana">›</button></div>
 <div class="agw-alerta" id="agwa" hidden></div>
 <div class="agw-dias" id="agwd"></div>
-<div class="agw-leg"><span><i class="a"></i>Pré-confirmado</span><span><i></i>Confirmado</span><span>Pontilhado: só orçamento</span><span>✓ Feito</span></div>
+<div class="agw-leg"><span><i class="a"></i>Pré-confirmado</span><span><i class="c"></i>Confirmado</span><span><i class="o"></i>Só orçamento</span><span>✓ Feito</span></div>
 <button class="btn sm" id="agwh" style="margin-top:10px">Voltar para esta semana</button>
 </div>
 
@@ -438,7 +441,7 @@ html.lgn #lgn{display:grid}
 </section>
 </div>
 <nav class="tabs" id="tabs"><button data-t="ag">Agenda</button><button data-t="orc">Orçamento</button><button data-t="cli">Clientes</button><button data-t="hist">Histórico</button><button data-t="svc">Serviços</button></nav>
-<div id="lgn"><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div><button class="sec" id="lgl">Usar sem entrar</button><p style="font-size:.85rem;margin-top:10px">Sem entrar, fica salvo só neste celular. Se o Google não abrir, toque nos 3 pontinhos e escolha Abrir no navegador.</p></div></div>
+<div id="lgn"><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div><p style="font-size:.85rem;margin-top:14px">Se o Google não abrir, abra este endereço no Safari ou no Chrome.</p></div></div>
 
 <div id="cv" role="dialog" aria-label="Criar orçamento conversando">
 <div class="cvh"><span id="cvst">Passo 1</span><div style="display:flex;gap:8px"><button class="cvx" id="cvvoz" hidden>Voz: ligada</button><button class="cvx" id="cvx" aria-label="Fechar">Fechar</button></div></div>
@@ -1275,7 +1278,7 @@ async function gerar(){
    var d=new Date(ini);d.setDate(ini.getDate()+k);var di=isoD(d);
    var doDia=lista.filter(function(o){return o.agd<=di&&di<=(o.agf&&o.agf>o.agd?o.agf:o.agd)}).sort(function(a,b){return (a.agh||'').localeCompare(b.agh||'')});
    html+='<div class="agw-dia'+(di===hoje?' hoje':'')+(doDia.length?'':' vazio')+'"><h5><span>'+DIAS[d.getDay()]+' '+curta(d)+'</span>'+(di===hoje?'<span>hoje</span>':'')+'</h5>'+
-    doDia.map(function(o){return '<div style="min-width:0;flex:1 1 140px"><button class="agw-it st-'+esc(o.status)+'" data-ag="'+esc(o.id)+'" title="'+esc(ROT[o.status]||o.status)+'"><i>'+esc(ROT[o.status]||o.status)+'</i><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||'')+'</span><span>'+esc(svcs(o))+'</span><span>'+esc(brl(+o.total||0))+'</span></button><div class="agw-ac"><select class="agw-st" data-ast="'+esc(o.id)+'" aria-label="Situação: '+esc(o.cli||'serviço')+'">'+['Agendado','Confirmado','Aguardando autorização','Executado','Recusado'].map(function(k){return '<option value="'+esc(k)+'"'+(k===o.status?' selected':'')+'>'+esc(ROT[k])+'</option>'}).join('')+'</select>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar 1 dia antes</button>':'')+'</div></div>'}).join('')+(doDia.length?'':'<span class="agw-livre">Livre</span>')+'</div>';
+    doDia.map(function(o){return '<div class="agw-card st-'+esc(o.status.split(' ')[0])+'"><button class="agw-it" data-ag="'+esc(o.id)+'"><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||svcs(o))+'</span><span class="agw-v">'+esc(brl(+o.total||0))+'</span></button><div class="agw-ac"><select class="agw-st" data-ast="'+esc(o.id)+'" aria-label="Situação: '+esc(o.cli||'serviço')+'">'+['Agendado','Confirmado','Aguardando autorização','Executado','Recusado'].map(function(k){return '<option value="'+esc(k)+'"'+(k===o.status?' selected':'')+'>'+esc(ROT[k])+'</option>'}).join('')+'</select>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar</button>':'')+'</div></div>'}).join('')+(doDia.length?'':'<span class="agw-livre">Livre</span>')+'</div>';
   }
   $('agwd').innerHTML=html;
   /* Aviso de amanhã (e de hoje) ao abrir o gerador */
@@ -1502,16 +1505,14 @@ async function subirLocal(col,db){
  try{var cx=JSON.parse(localStorage.getItem('orc_cat')||'null');if(cx&&cx.rem)b.set(col.doc('catalogo'),{tipo:'cat',id:'catalogo',x:cx,atualizado:Date.now()})}catch(e){}
  await b.commit();
 }
-var LOCAL=false;try{LOCAL=localStorage.getItem('tz-local')==='1'}catch(e){}
-function modoLocal(){LOCAL=true;try{localStorage.setItem('tz-local','1')}catch(e){}document.documentElement.classList.remove('lgn');$('nvloc').hidden=false;nv(false,'Salvo só neste aparelho. Para ver em outro aparelho, entre com o Google.');importarPendente()}
-$('lgl').onclick=modoLocal;
+var LOCAL=false;try{localStorage.removeItem('tz-local')}catch(e){}
 $('nvent').onclick=function(){try{localStorage.removeItem('tz-local')}catch(e){}location.reload()};
 async function iniciar(){
  if(!CFG)return;
  if(!LOCAL)document.documentElement.classList.add('lgn');$('lgb').hidden=true;$('lgm').textContent='Conectando...';
  var base='https://www.gstatic.com/firebasejs/'+FBV+'/';
  try{await js(base+'firebase-app-compat.js');await js(base+'firebase-auth-compat.js');await js(base+'firebase-firestore-compat.js')}
- catch(e){document.documentElement.classList.remove('lgn');LOCAL=true;nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');importarPendente();return}
+ catch(e){$('lgm').textContent='Sem internet agora. Conecte e abra de novo.';return}
  if(!firebase.apps.length)firebase.initializeApp(CFG);
  var db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
  var auth=firebase.auth(),un=null,prim=true;
@@ -1525,7 +1526,7 @@ async function iniciar(){
  $('nvout').onclick=function(){auth.signOut()};
  auth.onAuthStateChanged(function(u){
   if(un){un();un=null}
-  if(!u){COL=null;$('nvon').hidden=true;if(LOCAL){modoLocal();return}document.documentElement.classList.add('lgn');$('lgb').hidden=false;if($('lgm').textContent==='Conectando...')$('lgm').textContent='';$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
+  if(!u){COL=null;$('nvon').hidden=true;document.documentElement.classList.add('lgn');$('lgb').hidden=false;if($('lgm').textContent==='Conectando...')$('lgm').textContent='';$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
   document.documentElement.classList.remove('lgn');$('nvon').hidden=false;$('nvloc').hidden=true;
   var eraLocal=LOCAL;LOCAL=false;try{localStorage.removeItem('tz-local')}catch(e){}
   var col=db.collection('painel').doc(u.uid).collection('dados');
