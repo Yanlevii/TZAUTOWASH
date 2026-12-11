@@ -103,6 +103,8 @@
 
   <section id="natal" class="wrap natal-sec" aria-labelledby="t-natal" hidden></section>
 
+  <section id="pacotes" class="wrap pac-sec" aria-labelledby="t-pacotes" hidden></section>
+
   <div id="servicos"></div>
 
   <section id="teste" class="secao teste" aria-labelledby="t-teste">
@@ -228,43 +230,11 @@
       <header class="secao-cab">
         <p class="eyebrow">Orçamento pelo WhatsApp</p>
         <h2 id="t-orcamento">Monte seu orçamento</h2>
-        <p class="intro">Escolha o veículo e o serviço. A mensagem chega pronta no WhatsApp da TZ, e o valor final é confirmado após a avaliação.</p>
+        <p class="intro">Monte com calma, veja os valores na hora e envie. A mensagem chega pronta no WhatsApp da TZ, e o valor final é confirmado após a avaliação.</p>
       </header>
-      <div class="orc-grid">
-        <form id="form" class="orc-form">
-          <fieldset>
-            <legend>Tipo de veículo</legend>
-            <div class="tipos-op">
-              <label class="chip"><input type="radio" name="tipo" value="hs" required><span>Hatch ou sedan</span></label>
-              <label class="chip"><input type="radio" name="tipo" value="suv"><span>SUV</span></label>
-              <label class="chip"><input type="radio" name="tipo" value="cam"><span>Caminhonete</span></label>
-              <label class="chip"><input type="radio" name="tipo" value="moto"><span>Moto</span></label>
-            </div>
-          </fieldset>
-          <div class="campos-2">
-            <label class="campo">Modelo e ano<input id="modelo" required maxlength="60" placeholder="Ex.: Onix 2022" autocomplete="off"></label>
-            <label class="campo">Seu nome<input id="nome" required maxlength="60" autocomplete="name"></label>
-          </div>
-          <label class="campo">Serviço principal<select id="servico" required disabled><option value="">Escolha antes o tipo de veículo</option></select></label>
-          <fieldset id="caixaAdicionais" hidden>
-            <legend>Adicionais <span class="opc">(opcional)</span></legend>
-            <div class="lista-ad" id="listaAdicionais"></div>
-            <p class="nota">Os valores de adicionais consideram a contratação junto com outro serviço.</p>
-          </fieldset>
-          <fieldset>
-            <legend>Onde prefere o atendimento?</legend>
-            <div class="tipos-op local-op">
-              <label class="chip"><input type="radio" name="local" value="casa" checked><span>No meu endereço</span></label>
-              <label class="chip"><input type="radio" name="local" value="espaco"><span>No espaço TZ</span></label>
-            </div>
-            <p class="nota" id="notaLocal">No seu endereço, o local precisa ter ponto de água e energia elétrica.</p>
-          </fieldset>
-          <label class="campo" id="campoBairro"><span>Bairro <span class="opc">(opcional)</span></span><input id="bairro" maxlength="60"></label>
-          <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta, melhor dia e horário"></textarea></label>
-          <button class="btn btn-zap" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg>Enviar pelo WhatsApp</button>
-          <p class="zap-alt" id="zapAlt" hidden>O WhatsApp não abriu? <a id="zapAltLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">Abrir a conversa com a mensagem pronta</a></p>
-        </form>
-        <aside class="resumo" id="resumo" aria-live="polite" aria-label="Resumo do orçamento"></aside>
+      <div class="orc-cta">
+        <p>Toque em <b>Adicionar ao orçamento</b> nos serviços do catálogo. Eles vão para o seu orçamento, no ícone TZ do canto da tela, e de lá você envia tudo pelo WhatsApp.</p>
+        <button class="btn btn-ouro" type="button" data-abrir-orc>Abrir meu orçamento</button>
       </div>
     </div>
   </section>
@@ -317,6 +287,7 @@
         <li><a href="#orcamento">Orçamento</a></li>
         <li><a href="#duvidas">Dúvidas</a></li>
         <li><a href="gerenciar.html">Área da equipe</a></li>
+        <li id="liCookies" hidden><button type="button" class="link-cookies" id="abrirCookies">Cookies e privacidade</button></li>
       </ul>
     </div>
     <div>
@@ -331,7 +302,75 @@
   <p class="wrap copy"><span>© <span id="ano">2026</span> TZ Auto Wash · Estética automotiva a domicílio</span></p>
 </footer>
 
+<div class="orc-painel" id="orcPainel" role="dialog" aria-modal="true" aria-labelledby="t-painel" hidden>
+  <div class="orc-fundo" data-fechar-orc></div>
+  <div class="orc-janela">
+    <div class="orc-barra">
+      <svg class="orc-barra-tz" viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg>
+      <p id="t-painel">Seu orçamento <span class="orc-qtd" id="orcQtd"></span></p>
+      <button class="orc-min" type="button" data-fechar-orc aria-label="Minimizar o orçamento"><svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Minimizar</span></button>
+    </div>
+    <div class="orc-rolagem" id="orcRolagem">
+      <p class="orc-aviso" id="orcAviso" role="status" hidden></p>
+      <div class="orc-grid" id="orcamentoForm">
+        <form id="form" class="orc-form">
+          <fieldset>
+            <legend>Tipo de veículo</legend>
+            <div class="tipos-op">
+              <label class="chip"><input type="radio" name="tipo" value="hs" required><span>Hatch ou sedan</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="suv"><span>SUV</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="cam"><span>Caminhonete</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="moto"><span>Moto</span></label>
+            </div>
+          </fieldset>
+          <div class="campos-2">
+            <label class="campo">Modelo e ano<input id="modelo" required maxlength="60" placeholder="Ex.: Onix 2022" autocomplete="off"></label>
+            <label class="campo">Seu nome<input id="nome" required maxlength="60" autocomplete="name"></label>
+          </div>
+          <div class="pac-form" id="pacForm" hidden><p class="pac-form-tit">Pacotes promocionais</p><div class="pac-chips" id="pacChips"></div></div>
+          <label class="campo">Serviço principal<select id="servico" required disabled><option value="">Escolha antes o tipo de veículo</option></select></label>
+          <div class="caixa-mais" id="caixaMais" hidden>
+            <div class="mais-lista" id="listaMais"></div>
+            <label class="campo"><span>Somar outro serviço <span class="opc">(opcional)</span></span><select id="servicoMais"><option value="">Escolha um serviço para somar</option></select></label>
+          </div>
+          <fieldset id="caixaAdicionais" hidden>
+            <legend>Adicionais <span class="opc">(opcional)</span></legend>
+            <div class="lista-ad" id="listaAdicionais"></div>
+            <p class="nota">Os valores de adicionais consideram a contratação junto com outro serviço.</p>
+          </fieldset>
+          <div class="sugestoes" id="sugestoes" hidden></div>
+          <fieldset id="caixaPag" hidden>
+            <legend>Como prefere pagar?</legend>
+            <div class="tipos-op pag-op" id="pagOp"></div>
+            <p class="nota" id="notaPag"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Onde prefere o atendimento?</legend>
+            <div class="tipos-op local-op">
+              <label class="chip"><input type="radio" name="local" value="casa" checked><span>No meu endereço</span></label>
+              <label class="chip"><input type="radio" name="local" value="espaco"><span>No espaço TZ</span></label>
+            </div>
+            <p class="nota" id="notaLocal">No seu endereço, o local precisa ter ponto de água e energia elétrica.</p>
+          </fieldset>
+          <label class="campo" id="campoBairro"><span>Bairro <span class="opc">(opcional)</span></span><input id="bairro" maxlength="60"></label>
+          <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta, melhor dia e horário"></textarea></label>
+          <button class="btn btn-zap" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg>Enviar pelo WhatsApp</button>
+          <p class="zap-alt" id="zapAlt" hidden>O WhatsApp não abriu? <a id="zapAltLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">Abrir a conversa com a mensagem pronta</a></p>
+        </form>
+        <aside class="resumo" id="resumo" aria-live="polite" aria-label="Resumo do orçamento"></aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="orc-flutua" id="orcFlutua" type="button" aria-controls="orcPainel" aria-expanded="false" aria-label="Abrir o seu orçamento"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg><span class="orc-flutua-n" id="orcN" hidden></span></button>
 <a class="zap-flutua" id="flutua" data-zap href="https://wa.me/5585996558272" target="_blank" rel="noopener" aria-label="Falar com a TZ Auto Wash no WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg><span>WhatsApp</span></a>
+
+<div class="cookies" id="cookies" role="region" aria-labelledby="t-cookies" hidden>
+  <p class="cookies-tit" id="t-cookies">Cookies e privacidade</p>
+  <p>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
+  <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
+</div>
 
 <script src="dados.js"></script>
 <script>
@@ -384,9 +423,10 @@ function valorHTML(preco, promo, cond, de) {
   if (preco && preco.min != null) return `<small>a partir de</small> <b>${real(preco.min)}</b>`;
   return `<b class="txt">${esc(preco)}</b>`;
 }
-function linhaHTML(l) {
+function linhaHTML(l, add) {
   const [rot, preco, promo, cond] = l;
-  return `<div class="linha${rot ? '' : ' unica'}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valorHTML(preco, promo, cond, l.de)}</span></div>`;
+  const botao = add ? `<button class="linha-add" type="button" data-add="${esc(add.id)}" aria-label="Adicionar ${esc(add.nome)} ao orçamento">+</button>` : '';
+  return `<div class="linha${rot ? '' : ' unica'}${add ? ' com-add' : ''}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valorHTML(preco, promo, cond, l.de)}</span>${botao}</div>`;
 }
 const linhasDoServico = s => s.p || (s.lista || []).map(i => [i.curto || i.nome, i.preco]);
 
@@ -446,11 +486,12 @@ function cardHTML(s) {
     <h3>${esc(s.titulo || s.nome)}</h3>
     ${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
-    <div class="precos">${linhasDoServico(s).map(linhaHTML).join('')}</div>
+    <div class="precos">${s.p ? s.p.map(l => linhaHTML(l)).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
     ${brinde}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
     ${partes.length ? `<details class="mais"><summary>${resumo}</summary>${partes.join('')}</details>` : ''}
     ${opcionalHTML(s)}
+    ${s.p ? `<button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">+ Adicionar ao orçamento<span class="sr">: ${esc(s.nome)}</span></button>` : ''}
     <a class="btn btn-p" data-msg="${esc(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" href="${zap(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" target="_blank" rel="noopener">${ICONE.chat}Pedir orçamento</a>
   </article>`;
 }
@@ -462,7 +503,7 @@ function opcionalHTML(s) {
   if (!ad || !ad.p) return '';
   const preco = ad.p[0][1];
   const txt = typeof preco === 'number' ? '+ ' + real(preco) : precoTexto(preco);
-  return `<label class="opcional"><input type="checkbox" data-opcional="${esc(ad.nome)} (${esc(txt)})"><span>Incluir ${esc(ad.nome.charAt(0).toLowerCase() + ad.nome.slice(1))} <b>${esc(txt)}</b></span></label>`;
+  return `<label class="opcional"><input type="checkbox" data-opcional="${esc(ad.nome)} (${esc(txt)})" data-opcional-id="${esc(ad.id)}"><span>Incluir ${esc(ad.nome.charAt(0).toLowerCase() + ad.nome.slice(1))} <b>${esc(txt)}</b></span></label>`;
 }
 document.addEventListener('change', e => {
   const cx = e.target.closest('[data-opcional]');
@@ -703,9 +744,10 @@ function natalHTML() {
     const sub = s.natal ? `<p class="sub brinde-txt">${esc(s.natal.brinde)}</p>`
       : s.destaques ? `<p class="sub">${s.destaques.map(esc).join(' · ')}</p>` : '';
     return `<article class="oferta">
+      ${fotoPromoHTML(PUB.fotosNatal[s.id] || (fotoOk(s.fotoOferta) ? s.fotoOferta : ''))}
       <h3>${esc(titulo)}</h3>
       ${sub}
-      ${linhas.length ? `<div class="precos">${linhas.map(linhaHTML).join('')}</div>` : ''}
+      ${linhas.length ? `<div class="precos">${linhas.map(l => linhaHTML(l)).join('')}</div>` : ''}
       ${economia ? `<p class="economia">${esc(economia)}</p>` : ''}
       ${s.natal ? (s.natal.obs || []).map(o => `<p class="obs">${esc(o)}</p>`).join('') : ''}
       <div class="oferta-acoes">
@@ -733,24 +775,43 @@ function montarPagina() {
   $('pillNatal').hidden = !natal;
   const links = [];
   if (natal) links.push('<a class="natal-link" href="#natal">Natal</a>');
+  const pacotes = pacotesDoSite();
+  if (pacotes.length) links.push('<a href="#pacotes">Pacotes</a>');
   for (const c of CATEGORIAS) links.push(`<a href="#${c.id}">${esc(c.menu)}</a>`);
   links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
   $('menu').innerHTML = links.join('');
   $('natal').hidden = !natal;
   $('natal').innerHTML = natal ? natalHTML() : '';
+  $('pacotes').hidden = !pacotes.length;
+  $('pacotes').innerHTML = pacotes.length ? pacotesHTML(pacotes) : '';
   $('servicos').innerHTML = catalogoHTML() + CATEGORIAS.map(categoriaHTML).join('');
   { const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); else { const b = $('buscaServico'); if (b) b.value = filtro.q; aplicarFiltro(); } }
   $('faq').innerHTML = PERGUNTAS.filter(q => q[2] !== 'natal' || natal)
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
   montarSelect();
-  montarAdicionais();
-  atualizarResumo();
+  atualizarTudo();
   observarSecoes();
   prepararEntradas();
 }
 
-/* Formulário de orçamento */
+/* Formulário de orçamento (simulador): um serviço principal, outros serviços somados, adicionais,
+   pacotes promocionais, ofertas de Natal e parcelamento. Tudo sai do catálogo (dados.js) e dos pacotes do painel. */
+let MAIS = [], MARCAR = null, PAC = null, PARC = 1;
 const tipoAtual = () => (document.querySelector('input[name="tipo"]:checked') || {}).value || '';
+const veic = tipo => tipo === 'moto' ? 'moto' : 'carro';
+const real2 = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const doVeiculo = (item, tipo) => item && item.cat.veiculo === veic(tipo);
+function opcoesServicos(tipo, fora) {
+  return CATEGORIAS.filter(c => c.veiculo === veic(tipo)).map(c => {
+    const itens = c.servicos.filter(s => !s.oculto).flatMap(s => s.lista ? s.lista.map(i => ITENS[i.id]) : s.p ? [ITENS[s.id]] : []);
+    const opcoes = itens.filter(i => !fora.has(i.id) && valorItem(i, tipo)).map(i => {
+      const v = valorItem(i, tipo);
+      const extra = v.emPromo ? ' (Natal)' : v.rot && !ehVeiculo(v.rot) ? ` (${v.rot.toLowerCase()})` : '';
+      return `<option value="${i.id}">${esc(`${i.nome} · ${v.curto}${extra}`)}</option>`;
+    }).join('');
+    return opcoes ? `<optgroup label="${esc(c.titulo)}">${opcoes}</optgroup>` : '';
+  }).join('');
+}
 function montarSelect() {
   const sel = $('servico'), tipo = tipoAtual(), atual = sel.value;
   if (!tipo) {
@@ -758,39 +819,70 @@ function montarSelect() {
     sel.disabled = true;
     return;
   }
-  const veiculo = tipo === 'moto' ? 'moto' : 'carro';
-  const grupos = CATEGORIAS.filter(c => c.veiculo === veiculo).map(c => {
-    const itens = c.servicos.filter(s => !s.oculto).flatMap(s => s.lista ? s.lista.map(i => ITENS[i.id]) : s.p ? [ITENS[s.id]] : []);
-    const opcoes = itens.filter(i => valorItem(i, tipo)).map(i => {
-      const v = valorItem(i, tipo);
-      const extra = v.emPromo ? ' (Natal)' : v.rot && !ehVeiculo(v.rot) ? ` (${v.rot.toLowerCase()})` : '';
-      return `<option value="${i.id}">${esc(`${i.nome} · ${v.curto}${extra}`)}</option>`;
-    }).join('');
-    return `<optgroup label="${esc(c.titulo)}">${opcoes}</optgroup>`;
-  });
-  sel.innerHTML = '<option value="">Escolha um serviço</option>' + grupos.join('') + '<option value="ajuda">Não sei qual escolher, quero ajuda</option>';
+  sel.innerHTML = '<option value="">Escolha um serviço</option>' + opcoesServicos(tipo, new Set()) + '<option value="ajuda">Não sei qual escolher, quero ajuda</option>';
   sel.disabled = false;
   if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
 }
-function inclusosEm(item) {
+const pacoteEscolhido = () => PAC && PUB.pacotes.find(p => p.id === PAC);
+/* Brindes de Natal não se somam a pacote: com o principal dentro do pacote escolhido, eles não valem. */
+function natalVale(principal) {
+  const p = pacoteEscolhido();
+  return !(p && p.itens.includes(principal.id));
+}
+function inclusosEm(item, principal) {
   const m = new Map();
   if (item.servico) {
     for (const id of item.servico.jaInclui || []) m.set(id, 'Já incluso');
-    if (natal && item.servico.natal) for (const id of item.servico.natal.inclui || []) m.set(id, 'Incluso na oferta de Natal');
+    if (natal && principal && item.servico.natal && natalVale(principal)) for (const id of item.servico.natal.inclui || []) m.set(id, 'Incluso na oferta de Natal');
   }
-  m.set(item.id, 'Serviço principal');
   return m;
+}
+/* Itens já cobertos pelos serviços escolhidos (principal e somados). */
+function inclusosTodos() {
+  const tipo = tipoAtual(), principal = ITENS[$('servico').value];
+  const m = new Map();
+  if (!tipo || !principal) return m;
+  for (const id of [principal.id, ...MAIS]) for (const [k, v] of inclusosEm(ITENS[id], principal)) if (!m.has(k)) m.set(k, v);
+  for (const id of MAIS) m.set(id, 'No pedido');
+  m.set(principal.id, 'Serviço principal');
+  return m;
+}
+/* Mantém só os serviços somados que valem para o veículo e que nenhum outro escolhido já inclui. */
+function limparMais() {
+  const tipo = tipoAtual(), principal = ITENS[$('servico').value];
+  if (!tipo || !principal) { MAIS = []; return; }
+  const ads = ADICIONAIS[veic(tipo)];
+  MAIS = [...new Set(MAIS)].filter(id => id !== principal.id && ITENS[id] && !ads.includes(id) && doVeiculo(ITENS[id], tipo) && valorItem(ITENS[id], tipo));
+  MAIS = MAIS.filter(id => ![principal.id, ...MAIS].some(o => o !== id && inclusosEm(ITENS[o], principal).has(id)));
+}
+function montarMais() {
+  const tipo = tipoAtual(), principal = ITENS[$('servico').value];
+  limparMais();
+  if (!tipo || !principal) {
+    $('caixaMais').hidden = true;
+    $('listaMais').innerHTML = '';
+    return;
+  }
+  $('listaMais').innerHTML = MAIS.map(id => {
+    const it = ITENS[id], v = valorItem(it, tipo), comp = complemento(v.rot);
+    return `<div class="mais-item"><span>${esc(it.nome)}${comp ? ` <small class="opc">(${esc(comp)})</small>` : ''}</span><b>${esc(v.curto)}</b><button type="button" class="mais-tira" data-tira="${id}" aria-label="Tirar ${esc(it.nome)} do orçamento">×</button></div>`;
+  }).join('');
+  const fora = new Set([...inclusosTodos().keys(), ...ADICIONAIS[veic(tipo)]]);
+  $('servicoMais').innerHTML = '<option value="">Escolha um serviço para somar</option>' + opcoesServicos(tipo, fora);
+  $('caixaMais').hidden = false;
 }
 function montarAdicionais() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
   if (!tipo || !principal) {
     $('caixaAdicionais').hidden = true;
     $('listaAdicionais').innerHTML = '';
+    MARCAR = null;
     return;
   }
-  const marcados = new Set([...document.querySelectorAll('input[name="ad"]:checked')].map(i => i.value));
-  const inclusos = inclusosEm(principal);
-  $('listaAdicionais').innerHTML = ADICIONAIS[tipo === 'moto' ? 'moto' : 'carro'].map(id => {
+  const marcados = MARCAR || new Set([...document.querySelectorAll('input[name="ad"]:checked')].map(i => i.value));
+  MARCAR = null;
+  const inclusos = inclusosTodos();
+  $('listaAdicionais').innerHTML = ADICIONAIS[veic(tipo)].map(id => {
     const a = ITENS[id], motivo = inclusos.get(id);
     if (motivo) return `<label class="ad-op incluso"><input type="checkbox" disabled><span>${esc(a.nome)}</span><em>${motivo}</em></label>`;
     const v = valorItem(a, tipo);
@@ -801,54 +893,352 @@ function montarAdicionais() {
 function selecionados() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
   if (!tipo || !principal) return [];
-  const lista = [{ item: principal, v: valorItem(principal, tipo), principal: true }];
-  for (const cb of document.querySelectorAll('input[name="ad"]:checked')) lista.push({ item: ITENS[cb.value], v: valorItem(ITENS[cb.value], tipo), principal: false });
+  const lista = [{ item: principal, v: valorItem(principal, tipo), papel: 'principal' }];
+  for (const id of MAIS) lista.push({ item: ITENS[id], v: valorItem(ITENS[id], tipo), papel: 'mais' });
+  for (const cb of document.querySelectorAll('input[name="ad"]:checked')) lista.push({ item: ITENS[cb.value], v: valorItem(ITENS[cb.value], tipo), papel: 'ad' });
   return lista;
 }
-const totalExato = sel => sel.length && sel.every(x => exato(x.v)) ? sel.reduce((t, x) => t + x.v.numero, 0) : null;
+/* Valores: pacotes que fecham com o pedido (o de maior economia primeiro, sem repetir item),
+   ofertas de Natal nos demais itens e total exato quando todos os itens têm preço fechado. */
+function calcular(tipo, sel) {
+  const ids = new Set(sel.map(x => x.item.id));
+  const cands = pacotesDoSite().map(p => ({ p, v: valoresPacote(p, tipo) }))
+    .filter(x => x.v && x.p.itens.every(id => ids.has(id)))
+    /* Só vale quando sai mais barato do que os mesmos itens com as ofertas do momento (promoções não cumulativas). */
+    .filter(x => x.v.preco < x.p.itens.reduce((t, id) => { const y = sel.find(z => z.item.id === id); return t + (exato(y.v) ? y.v.numero : precoNormal(id, tipo)); }, 0))
+    .sort((a, b) => b.v.eco - a.v.eco);
+  const usados = new Set(), aplicados = [];
+  for (const c of cands) if (c.p.itens.every(id => !usados.has(id))) { aplicados.push(c); for (const id of c.p.itens) usados.add(id); }
+  let cheio = 0, final = 0, natalEco = 0, fechado = true;
+  const linhas = sel.map(x => {
+    const ap = aplicados.find(a => a.p.itens.includes(x.item.id));
+    if (ap) {
+      const n = precoNormal(x.item.id, tipo);
+      cheio += n;
+      return { ...x, pac: ap.p, mostra: real(n) };
+    }
+    if (!exato(x.v)) fechado = false;
+    else {
+      const l = linhaDoTipo(x.item, tipo), c = x.v.emPromo ? (l.de != null ? l.de : l[1]) : x.v.numero;
+      cheio += c;
+      final += x.v.numero;
+      if (x.v.emPromo) natalEco += c - x.v.numero;
+    }
+    return { ...x, pac: null, mostra: x.v.curto };
+  });
+  for (const a of aplicados) final += a.v.preco;
+  const pacEco = aplicados.reduce((t, a) => t + a.v.eco, 0);
+  const principal = sel[0] && sel[0].item;
+  const brinde = principal && !aplicados.some(a => a.p.itens.includes(principal.id)) && natalVale(principal) ? brindeNatal(principal) : '';
+  return { linhas, aplicados, cheio, natalEco, pacEco, brinde, total: fechado && sel.length ? final : null };
+}
+function maxParcelas() {
+  return typeof PAGAMENTO !== 'undefined' && PAGAMENTO.parcelasSemJuros > 1 ? Math.min(12, Math.floor(PAGAMENTO.parcelasSemJuros)) : 1;
+}
+function montarPagamento(total) {
+  const max = maxParcelas();
+  $('caixaPag').hidden = max < 2;
+  if (max < 2) { PARC = 1; return; }
+  if (PARC > max) PARC = 1;
+  $('pagOp').innerHTML = Array.from({ length: max }, (_, i) => i + 1).map(n =>
+    `<label class="chip"><input type="radio" name="parc" value="${n}"${n === PARC ? ' checked' : ''}><span>${n === 1 ? 'À vista' : `${n}x sem juros`}${total != null && total > 0 && n > 1 ? `<small>${real2(total / n)}</small>` : ''}</span></label>`).join('');
+  $('notaPag').textContent = `${PAGAMENTO.formas}. Parcelamento em até ${max}x sem juros.`;
+}
+function montarPacForm() {
+  const tipo = tipoAtual(), lista = tipo ? pacotesDoSite().filter(p => valoresPacote(p, tipo)) : [];
+  $('pacForm').hidden = !lista.length;
+  $('pacChips').innerHTML = lista.map(p => `<button type="button" class="chip" data-pacote="${p.id}" aria-pressed="${p.id === PAC}">${esc(p.nome)} · ${esc(real(valoresPacote(p, tipo).preco))}</button>`).join('');
+}
+const precoSugerivel = (item, tipo) => {
+  const l = item && doVeiculo(item, tipo) && linhaDoTipo(item, tipo);
+  return !!l && (typeof l[1] === 'number' || (l[1] && l[1].min != null));
+};
+function montarSugestoes(c) {
+  const tipo = tipoAtual(), sel = selecionados(), box = $('sugestoes');
+  if (!sel.length || !c) { box.hidden = true; box.innerHTML = ''; return; }
+  const ids = new Set(sel.map(x => x.item.id)), inc = inclusosTodos(), out = [];
+  for (const p of pacotesDoSite()) {
+    const v = valoresPacote(p, tipo);
+    if (!v || c.aplicados.some(a => a.p.id === p.id) || p.itens.some(i => c.aplicados.some(a => a.p.itens.includes(i)))) continue;
+    const tem = p.itens.filter(i => ids.has(i)), falta = p.itens.filter(i => !ids.has(i));
+    if (!tem.length || !falta.length || falta.length > 2) continue;
+    out.push(`<button type="button" class="sug sug-pac" data-pacote="${p.id}"><span><b>Feche o pacote ${esc(p.nome)}</b><small>Some ${falta.map(i => esc(ITENS[i].nome)).join(' e ')} e pague ${esc(real(v.preco))} no conjunto, com economia de ${esc(real(v.eco))}.</small></span><em>Aplicar</em></button>`);
+  }
+  const vistos = new Set();
+  let n = 0;
+  for (const x of sel) for (const id of (typeof COMBINA !== 'undefined' && COMBINA[x.item.id]) || []) {
+    if (n >= 3 || ids.has(id) || inc.has(id) || vistos.has(id) || !precoSugerivel(ITENS[id], tipo)) continue;
+    vistos.add(id);
+    n++;
+    const v = valorItem(ITENS[id], tipo);
+    out.push(`<button type="button" class="sug" data-somar="${id}"><span><b>${esc(ITENS[id].nome)}</b><small>${esc(v.curto)}</small></span><em>+ Somar</em></button>`);
+  }
+  box.innerHTML = out.length ? `<p class="sug-tit">Combina com o seu pedido</p>${out.join('')}` : '';
+  box.hidden = !out.length;
+}
 function atualizarResumo() {
   const tipo = tipoAtual(), id = $('servico').value;
-  let corpo;
+  let corpo, c = null;
   if (!tipo || !id) corpo = '<p class="vazio">Escolha o tipo de veículo e o serviço para ver os valores.</p>';
   else if (id === 'ajuda') corpo = '<p class="vazio">Conte nas observações o que você precisa. Após avaliar o veículo, indicamos o serviço mais adequado.</p>';
   else {
-    const sel = selecionados(), total = totalExato(sel), brinde = brindeNatal(sel[0].item);
-    const itens = sel.map(x => {
+    c = calcular(tipo, selecionados());
+    const itens = c.linhas.map(x => {
       const comp = complemento(x.v.rot);
-      return `<li${x.principal ? '' : ' class="ad"'}><span>${esc(x.item.nome)}${comp ? `<small>${esc(comp)}</small>` : ''}${x.v.emPromo ? '<small class="tag-natal">Oferta de Natal</small>' : ''}</span><b>${esc(x.v.curto)}</b></li>`;
+      const tag = x.pac ? `<small class="tag-pac">Pacote ${esc(x.pac.nome)}</small>` : x.v.emPromo ? '<small class="tag-natal">Oferta de Natal</small>' : '';
+      return `<li${x.papel === 'ad' ? ' class="ad"' : ''}><span>${esc(x.item.nome)}${comp ? `<small>${esc(comp)}</small>` : ''}${tag}</span><b${x.pac ? ' class="riscado"' : ''}>${esc(x.mostra)}</b></li>`;
     }).join('');
+    const contas = [];
+    if (c.pacEco > 0 || c.natalEco > 0) {
+      if (c.total != null) contas.push(`<p><span>Valor normal</span><s>${real(c.cheio)}</s></p>`);
+      for (const a of c.aplicados) contas.push(`<p class="desc"><span>Pacote ${esc(a.p.nome)} (${a.v.pct}% off)</span><b>− ${real(a.v.eco)}</b></p>`);
+      if (c.natalEco > 0) contas.push(`<p class="desc"><span>Oferta de Natal</span><b>− ${real(c.natalEco)}</b></p>`);
+    }
+    const max = maxParcelas();
+    const parcela = c.total != null && c.total > 0 && max > 1
+      ? `<p class="parcela">${PARC > 1 ? `Em ${PARC}x de ${real2(c.total / PARC)} sem juros` : `À vista, ou em até ${max}x de ${real2(c.total / max)} sem juros`}</p>` : '';
     corpo = `<ul>${itens}</ul>
-      ${brinde ? `<p class="brinde-resumo">Brinde de Natal: ${esc(brinde)}</p>` : ''}
-      <p class="total">${total != null ? `Estimativa<b>${real(total)}</b>` : 'Total confirmado na avaliação'}</p>
-      ${sel[0].item.avulso ? '<p class="nota">Serviços avulsos podem sofrer ajustes conforme o deslocamento.</p>' : ''}`;
+      ${c.brinde ? `<p class="brinde-resumo">Brinde de Natal: ${esc(c.brinde)}</p>` : ''}
+      ${contas.length ? `<div class="contas">${contas.join('')}</div>` : ''}
+      <p class="total">${c.total != null ? `Estimativa<b>${real(c.total)}</b>` : 'Total confirmado na avaliação'}</p>
+      ${parcela}
+      ${c.pacEco + c.natalEco > 0 && c.total != null ? `<p class="economia-total">Você economiza ${real(c.pacEco + c.natalEco)}</p>` : ''}
+      ${c.linhas[0].item.avulso ? '<p class="nota">Serviços avulsos podem sofrer ajustes conforme o deslocamento.</p>' : ''}`;
   }
   $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${corpo}<p class="nota">O valor final é confirmado após a avaliação das condições do veículo e do local de atendimento.</p>`;
+  return c;
+}
+function atualizarTudo() {
+  montarMais();
+  montarAdicionais();
+  montarMais();
+  montarPacForm();
+  const c = atualizarResumo();
+  montarSugestoes(c);
+  montarPagamento(c && c.total);
+  contarOrc();
 }
 function mensagem() {
   const tipo = tipoAtual(), id = $('servico').value;
-  const descricao = x => `${x.item.nome}${ehVeiculo(x.v.rot) ? ` (${x.v.rot})` : ''}: ${x.v.completo}${x.v.rot && !ehVeiculo(x.v.rot) ? ` (${x.v.rot.toLowerCase()})` : ''}`;
+  const descricao = x => `${x.item.nome}${ehVeiculo(x.v.rot) ? ` (${x.v.rot})` : ''}: ${x.pac ? `${x.mostra} (no pacote)` : x.v.completo}${!x.pac && x.v.rot && !ehVeiculo(x.v.rot) ? ` (${x.v.rot.toLowerCase()})` : ''}`;
   const linhas = [`${SAUDACAO} Gostaria de um orçamento.`, '', `Nome: ${limpar($('nome').value)}`, `Veículo: ${TIPOS[tipo]} · ${limpar($('modelo').value)}`];
   if (id === 'ajuda') linhas.push('Serviço: quero ajuda para escolher');
   else {
-    const sel = selecionados(), total = totalExato(sel), brinde = brindeNatal(sel[0].item);
-    linhas.push(`Serviço: ${descricao(sel[0])}`);
-    if (sel.length > 1) linhas.push(`Adicionais: ${sel.slice(1).map(descricao).join('; ')}`);
-    if (brinde) linhas.push(`Brinde de Natal: ${brinde}`);
-    linhas.push(total != null ? `Estimativa: ${real(total)}` : 'Total: a confirmar na avaliação');
+    const c = calcular(tipo, selecionados()), l = c.linhas;
+    linhas.push(`Serviço: ${descricao(l[0])}`);
+    const mais = l.filter(x => x.papel === 'mais'), ads = l.filter(x => x.papel === 'ad');
+    if (mais.length) linhas.push(`Outros serviços: ${mais.map(descricao).join('; ')}`);
+    if (ads.length) linhas.push(`Adicionais: ${ads.map(descricao).join('; ')}`);
+    for (const a of c.aplicados) linhas.push(`Pacote: ${a.p.nome}, de ${real(a.v.soma)} por ${real(a.v.preco)} (economia de ${real(a.v.eco)}, ${a.v.pct}% off)`);
+    if (c.brinde) linhas.push(`Brinde de Natal: ${c.brinde}`);
+    if (c.total != null && c.pacEco + c.natalEco > 0) linhas.push(`Valor normal: ${real(c.cheio)}`, `Descontos: ${real(c.pacEco + c.natalEco)}`);
+    linhas.push(c.total != null ? `Estimativa: ${real(c.total)}` : 'Total: a confirmar na avaliação');
+    if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${real2(c.total / PARC)} sem juros` : 'à vista'}`);
   }
   const bairro = limpar($('bairro').value), obs = limpar($('obs').value);
   const noEspaco = (document.querySelector('input[name="local"]:checked') || {}).value === 'espaco';
   linhas.push(noEspaco ? `Local: no espaço TZ (${EMPRESA.endereco})` : 'Local: no meu endereço');
   if (bairro && !noEspaco) linhas.push(`Bairro: ${bairro}`);
   if (obs) linhas.push(`Observações: ${obs}`);
+  const origem = origemTexto();
+  if (origem) linhas.push(`Origem: ${origem}`);
   return linhas.join('\n');
 }
+/* Pacote escolhido no site ou no formulário: marca o veículo (se o atual não tiver preço no pacote) e os serviços. */
+function aplicarPacote(id, irAte) {
+  const p = PUB.pacotes.find(x => x.id === id);
+  if (!p) return;
+  let tipo = tipoAtual();
+  if (!valoresPacote(p, tipo)) tipo = ['hs', 'suv', 'cam', 'moto'].find(t => valoresPacote(p, t));
+  if (!tipo) return;
+  const radio = document.querySelector(`input[name="tipo"][value="${tipo}"]`);
+  if (radio) radio.checked = true;
+  PAC = id;
+  const ads = ADICIONAIS[veic(tipo)];
+  const principais = p.itens.filter(i => !ads.includes(i));
+  montarSelect();
+  $('servico').value = principais[0] || p.itens[0];
+  MAIS = principais.length ? principais.slice(1) : [];
+  MARCAR = new Set(p.itens.filter(i => ads.includes(i) && i !== $('servico').value));
+  atualizarTudo();
+  medir('ViewContent', { content_ids: ['pacote-' + p.id], content_name: p.nome, content_category: 'Pacote', content_type: 'product' });
+  iniciouOrcamento();
+  if (irAte) abrirOrc();
+}
+function somarServico(id) {
+  const tipo = tipoAtual();
+  if (!ITENS[id] || !tipo) return;
+  if (ADICIONAIS[veic(tipo)].includes(id)) MARCAR = new Set([...document.querySelectorAll('input[name="ad"]:checked')].map(i => i.value).concat(id));
+  else MAIS.push(id);
+  atualizarTudo();
+}
+/* Orçamento do cliente: ícone TZ no canto, aba que abre e minimiza, e "Adicionar ao orçamento" nos serviços.
+   É o mesmo simulador de sempre (mesmo formulário e mesmas contas), só que guardado nessa aba. */
+let PENDENTES = [], focoAntes = null, toastTempo = 0;
+const reduzido = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const orcAberto = () => !$('orcPainel').hidden;
+function avisoOrc(t) { const a = $('orcAviso'); a.textContent = t || ''; a.hidden = !t; }
+function toast(t) {
+  let el = $('orcToast');
+  if (!el) { el = document.createElement('p'); el.id = 'orcToast'; el.className = 'orc-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t;
+  el.classList.add('on');
+  clearTimeout(toastTempo);
+  toastTempo = setTimeout(() => el.classList.remove('on'), 2800);
+}
+function abrirOrc(alvo) {
+  const p = $('orcPainel');
+  if (p.hidden) {
+    focoAntes = document.activeElement;
+    p.hidden = false;
+    document.documentElement.classList.add('orc-aberto');
+    $('orcFlutua').setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!p.hidden && document.documentElement.classList.contains('orc-aberto')) p.classList.add('visivel'); }));
+  }
+  const el = alvo || (tipoAtual() ? ($('servico').value ? null : $('servico')) : document.querySelector('input[name="tipo"]'));
+  if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
+  else $('orcRolagem').focus({ preventScroll: true });
+  iniciouOrcamento();
+}
+function fecharOrc() {
+  const p = $('orcPainel');
+  if (p.hidden) return;
+  p.classList.remove('visivel');
+  document.documentElement.classList.remove('orc-aberto');
+  $('orcFlutua').setAttribute('aria-expanded', 'false');
+  const fim = () => { if (!p.classList.contains('visivel')) p.hidden = true; };
+  reduzido() ? fim() : setTimeout(fim, 320);
+  const volta = focoAntes && document.body.contains(focoAntes) && !p.contains(focoAntes) ? focoAntes : $('orcFlutua');
+  volta.focus({ preventScroll: true });
+}
+function itensNoOrc() {
+  const id = $('servico').value;
+  return (id && id !== 'ajuda' ? 1 : 0) + MAIS.length + document.querySelectorAll('input[name="ad"]:checked').length;
+}
+function contarOrc() {
+  const n = itensNoOrc(), qtd = n === 1 ? '1 serviço' : `${n} serviços`;
+  $('orcN').textContent = n;
+  $('orcN').hidden = !n;
+  $('orcQtd').textContent = n ? `(${qtd})` : '';
+  $('orcFlutua').setAttribute('aria-label', n ? `Abrir o seu orçamento, ${qtd}` : 'Abrir o seu orçamento');
+}
+const noOrc = id => $('servico').value === id || MAIS.includes(id) || !!document.querySelector(`input[name="ad"][value="${id}"]:checked`);
+/* Põe um item no orçamento com o veículo já escolhido. Devolve um aviso quando não deu. */
+function colocarNoOrc(id) {
+  const tipo = tipoAtual(), it = ITENS[id];
+  if (!valorItem(it, tipo)) return `${it.nome} não tem preço para ${TIPOS[tipo].toLowerCase()}.`;
+  if (noOrc(id)) return `${it.nome} já está no seu orçamento.`;
+  const principal = $('servico').value;
+  if (!principal || principal === 'ajuda') {
+    if ([...$('servico').options].some(o => o.value === id)) { $('servico').value = id; PAC = null; atualizarTudo(); return ''; }
+    return `Escolha primeiro o serviço principal para somar ${it.nome}.`;
+  }
+  somarServico(id);
+  return noOrc(id) ? '' : `${it.nome} já vem incluso no que você escolheu.`;
+}
+function marcarTipo(t) {
+  const r = document.querySelector(`input[name="tipo"][value="${t}"]`);
+  if (!r || r.checked) return;
+  r.checked = true;
+  montarSelect();
+  atualizarTudo();
+}
+function adicionarAoOrcamento(id, origem) {
+  const it = ITENS[id];
+  if (!it) return;
+  const card = origem && origem.closest('.card'), op = card && card.querySelector('[data-opcional-id]:checked');
+  const ids = [id].concat(op ? [op.dataset.opcionalId] : []);
+  const tipo = tipoAtual();
+  iniciouOrcamento();
+  medir('AddToCart', { content_ids: [id], content_name: it.nome, content_category: it.cat.titulo, content_type: 'product' });
+  if (!tipo || veic(tipo) !== it.cat.veiculo) {
+    if (it.cat.veiculo === 'moto') { const tinha = itensNoOrc(); marcarTipo('moto'); if (tinha) toast('Seu orçamento agora é para moto.'); }
+    else {
+      /* Carro: o preço depende do tipo (hatch, SUV, caminhonete). O item espera até escolherem. */
+      PENDENTES = [...new Set(PENDENTES.concat(ids))];
+      voar(origem);
+      abrirOrc(document.querySelector('input[name="tipo"]'));
+      avisoOrc(`Escolha o tipo do veículo para somar ${it.nome} ao orçamento.`);
+      return;
+    }
+  }
+  const avisos = ids.map(colocarNoOrc).filter(Boolean);
+  if (avisos.length === ids.length) { toast(avisos[0]); return; }
+  voar(origem);
+  toast(avisos.length ? avisos[0] : `${it.nome} entrou no seu orçamento.`);
+}
+function aplicarPendentes() {
+  const t = tipoAtual();
+  if (!t || !PENDENTES.length) return;
+  const lista = PENDENTES.filter(id => ITENS[id] && ITENS[id].cat.veiculo === veic(t));
+  PENDENTES = [];
+  avisoOrc(lista.map(colocarNoOrc).filter(Boolean).join(' '));
+}
+function pulsar() {
+  const b = $('orcFlutua');
+  b.classList.remove('pulou');
+  void b.offsetWidth;
+  b.classList.add('pulou');
+}
+/* O ícone TZ sai do botão tocado e voa até o ícone do canto. */
+function voar(origem) {
+  const alvo = $('orcFlutua');
+  if (!origem || reduzido() || orcAberto()) { pulsar(); return; }
+  const a = origem.getBoundingClientRect(), b = alvo.getBoundingClientRect();
+  const bola = document.createElement('span');
+  bola.className = 'orc-voo';
+  bola.setAttribute('aria-hidden', 'true');
+  bola.innerHTML = '<svg viewBox="0 0 120 100"><use href="#tz"/></svg>';
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
+  bola.style.left = x0 + 'px';
+  bola.style.top = y0 + 'px';
+  document.body.appendChild(bola);
+  if (!bola.animate) { bola.remove(); pulsar(); return; }
+  const sobe = Math.min(140, Math.max(40, y0 - 40));
+  const an = bola.animate([
+    { transform: 'translate(-50%, -50%) scale(.6)', opacity: 0 },
+    { transform: 'translate(-50%, -50%) scale(1.1)', opacity: 1, offset: 0.15 },
+    { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55 - sobe}px)) scale(1)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.4)`, opacity: 0.5 },
+  ], { duration: 800, easing: 'cubic-bezier(.45,0,.25,1)' });
+  an.onfinish = an.oncancel = () => { bola.remove(); pulsar(); };
+}
 function ligarFormulario() {
-  for (const r of document.querySelectorAll('input[name="tipo"]')) r.addEventListener('change', () => { montarSelect(); montarAdicionais(); atualizarResumo(); });
-  $('servico').addEventListener('change', () => { montarAdicionais(); atualizarResumo(); });
-  $('listaAdicionais').addEventListener('change', atualizarResumo);
+  for (const r of document.querySelectorAll('input[name="tipo"]')) r.addEventListener('change', () => { avisoOrc(''); montarSelect(); atualizarTudo(); aplicarPendentes(); iniciouOrcamento(); });
+  $('servico').addEventListener('change', () => { atualizarTudo(); iniciouOrcamento(); });
+  $('servicoMais').addEventListener('change', e => { if (e.target.value) somarServico(e.target.value); });
+  $('listaAdicionais').addEventListener('change', atualizarTudo);
+  $('pagOp').addEventListener('change', e => { if (e.target.name === 'parc') { PARC = +e.target.value || 1; atualizarResumo(); } });
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-add], [data-abrir-orc], [data-fechar-orc], #orcFlutua, a[href="#orcamento"]');
+    if (o) {
+      if (o.matches('a')) { e.preventDefault(); abrirOrc(); }
+      else if (o.id === 'orcFlutua') orcAberto() ? fecharOrc() : abrirOrc();
+      else if (o.hasAttribute('data-fechar-orc')) fecharOrc();
+      else if (o.hasAttribute('data-abrir-orc')) abrirOrc();
+      else adicionarAoOrcamento(o.dataset.add, o);
+      return;
+    }
+    const b = e.target.closest('[data-pacote], [data-somar], [data-tira]');
+    if (!b) return;
+    if (b.dataset.pacote) aplicarPacote(b.dataset.pacote, !b.closest('#form'));
+    else if (b.dataset.somar) somarServico(b.dataset.somar);
+    else { MAIS = MAIS.filter(i => i !== b.dataset.tira); atualizarTudo(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (!orcAberto()) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharOrc(); return; }
+    if (e.key !== 'Tab') return;
+    /* O foco fica dentro da aba enquanto ela está aberta. */
+    const f = [...$('orcPainel').querySelectorAll('button, a[href], input, select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
   $('form').addEventListener('submit', e => {
     e.preventDefault();
+    const tipo = tipoAtual(), sel = $('servico').value !== 'ajuda' ? selecionados() : [], c = sel.length ? calcular(tipo, sel) : null;
+    medir('Lead', { content_name: sel.length ? sel[0].item.nome : 'Ajuda para escolher', content_ids: sel.map(x => x.item.id), num_items: sel.length, currency: 'BRL', value: c && c.total != null ? c.total : 0 });
     const url = zap(mensagem());
     const janela = window.open(url, '_blank');
     if (janela) janela.opener = null;
@@ -860,6 +1250,179 @@ function ligarFormulario() {
       $('zapAltLink').focus();
     }
   });
+}
+
+/* Pacotes promocionais, fotos das ofertas e Meta Pixel: definidos no painel (documento público site/publico do Firestore).
+   Só entram aqui pacotes válidos: serviços do catálogo com preço fechado, preço do pacote menor que a soma e fotos da lista FOTOS_PROMO. */
+const NUVEM = 'https://firestore.googleapis.com/v1/projects/tzautowash-1b286/databases/(default)/documents/site/publico?key=AIzaSyApfphPisRfmaA3gP_iw_lWDNh4lC9zCyc';
+let PUB = { pacotes: [], fotosNatal: {}, pixel: '' };
+const dataOk = t => /^\d{4}-\d{2}-\d{2}$/.test(t || '');
+const fotoOk = f => typeof FOTOS_PROMO !== 'undefined' && FOTOS_PROMO.includes(f);
+const dataBR = t => t.split('-').reverse().join('/');
+function hojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function validarPublico(o) {
+  const r = { pacotes: [], fotosNatal: {}, pixel: '' };
+  if (!o || typeof o !== 'object') return r;
+  if (/^\d{8,20}$/.test(String(o.pixel || ''))) r.pixel = String(o.pixel);
+  if (o.fotosNatal && typeof o.fotosNatal === 'object') for (const [k, f] of Object.entries(o.fotosNatal)) if (ITENS[k] && fotoOk(f)) r.fotosNatal[k] = f;
+  for (const p of Array.isArray(o.pacotes) ? o.pacotes.slice(0, 30) : []) {
+    if (!p || typeof p !== 'object' || !/^[a-z0-9-]{1,40}$/.test(String(p.id || ''))) continue;
+    const nome = String(p.nome || '').trim().slice(0, 60);
+    const itens = [...new Set((Array.isArray(p.itens) ? p.itens : []).filter(id => typeof id === 'string' && ITENS[id]))].slice(0, 10);
+    /* Um item que outro serviço do pacote já inclui não conta como item separado. */
+    const jaTem = new Set(itens.flatMap(id => (ITENS[id].servico && ITENS[id].servico.jaInclui) || []));
+    if (!nome || itens.length < 2 || itens.some(id => jaTem.has(id))) continue;
+    const cats = Array.isArray(p.cats) ? p.cats : [], preco = {};
+    for (const t of ['hs', 'suv', 'cam', 'moto']) {
+      const v = Number(p.preco && p.preco[t]);
+      if (cats.includes(t) && v > 0 && v < 100000) preco[t] = Math.round(v * 100) / 100;
+    }
+    if (!Object.keys(preco).length) continue;
+    r.pacotes.push({ id: p.id, nome, desc: String(p.desc || '').trim().slice(0, 180), itens, preco, ini: dataOk(p.ini) ? p.ini : '', fim: dataOk(p.fim) ? p.fim : '', ativo: p.ativo === true, foto: fotoOk(p.foto) ? p.foto : fotoOk((FOTOS_PROMO || [])[0]) ? FOTOS_PROMO[0] : '' });
+  }
+  return r;
+}
+function precoNormal(id, tipo) {
+  const it = ITENS[id], l = it && doVeiculo(it, tipo) && linhaDoTipo(it, tipo);
+  return l && typeof l[1] === 'number' ? l[1] : null;
+}
+function valoresPacote(p, tipo) {
+  if (!tipo || p.preco[tipo] == null) return null;
+  let soma = 0;
+  for (const id of p.itens) {
+    const v = precoNormal(id, tipo);
+    if (v == null) return null;
+    soma += v;
+  }
+  const preco = p.preco[tipo];
+  if (!(preco < soma)) return null;
+  return { soma, preco, eco: Math.round((soma - preco) * 100) / 100, pct: Math.round((soma - preco) / soma * 100) };
+}
+const vigente = p => { const h = hojeISO(); return p.ativo && (!p.ini || p.ini <= h) && (!p.fim || p.fim >= h); };
+const pacotesDoSite = () => PUB.pacotes.filter(p => vigente(p) && ['hs', 'suv', 'cam', 'moto'].some(t => valoresPacote(p, t)));
+const fotoPromoHTML = f => f ? `<picture class="oferta-foto" aria-hidden="true"><source type="image/webp" srcset="assets/fotos/${f}.webp"><img src="assets/fotos/${f}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>` : '';
+function pacoteCardHTML(p) {
+  const linhas = ['hs', 'suv', 'cam', 'moto'].map(t => [t, valoresPacote(p, t)]).filter(x => x[1]);
+  const maior = linhas.reduce((a, x) => (x[1].eco > a[1].eco ? x : a));
+  const igual = linhas.every(x => x[1].eco === maior[1].eco);
+  const unica = linhas.length === 1;
+  const msg = `${SAUDACAO} Quero o pacote ${p.nome}${unica ? ` por ${real(linhas[0][1].preco)}` : ''}.`;
+  return `<article class="oferta pacote" id="pac-${p.id}">
+    ${fotoPromoHTML(p.foto)}
+    <h3>${esc(p.nome)}</h3>
+    ${p.desc ? `<p class="sub">${esc(p.desc)}</p>` : ''}
+    <ul class="pac-itens">${p.itens.map(id => `<li>${ICONE.check}<span>${esc(ITENS[id].nome)}</span></li>`).join('')}</ul>
+    <div class="precos">${linhas.map(([t, v]) => `<div class="linha${unica ? ' unica' : ''}">${unica ? '' : `<span class="rot">${esc(TIPOS[t])}</span>`}<span class="valor"><span class="sr">De </span><s>${real(v.soma)}</s><span class="sr"> por </span><b>${real(v.preco)}</b></span></div>`).join('')}</div>
+    <p class="economia">Economia de ${igual ? '' : 'até '}${real(maior[1].eco)} · ${maior[1].pct}% de desconto</p>
+    ${p.fim ? `<p class="obs">Válido até ${dataBR(p.fim)}.</p>` : ''}
+    <div class="oferta-acoes">
+      <button class="btn btn-p btn-ouro" type="button" data-pacote="${p.id}">Simular orçamento<span class="sr"> com ${esc(p.nome)}</span></button>
+      <a class="detalhes" href="${zap(msg)}" target="_blank" rel="noopener">Pedir no WhatsApp<span class="sr">: ${esc(p.nome)}</span></a>
+    </div>
+  </article>`;
+}
+function pacotesHTML(lista) {
+  return `<header class="secao-cab"><p class="eyebrow">Pacotes promocionais</p><h2 id="t-pacotes">Pacotes TZ</h2><p class="intro">Serviços combinados por um valor menor do que separados. Promoções não cumulativas.</p></header>
+    <div class="ofertas">${lista.map(pacoteCardHTML).join('')}</div>`;
+}
+function lerPublico() {
+  let cache = '';
+  try { cache = localStorage.getItem('tz-pub') || ''; } catch (e) {}
+  try { if (cache) PUB = validarPublico(JSON.parse(cache)); } catch (e) {}
+  if (!('fetch' in window)) return;
+  fetch(NUVEM, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(r.status)))
+    .then(d => {
+      let txt = (((d || {}).fields || {}).json || {}).stringValue || '{}';
+      try { txt = JSON.stringify(JSON.parse(txt)); } catch (e) { txt = '{}'; }
+      if (txt === (cache || '{}')) return;
+      try { localStorage.setItem('tz-pub', txt); } catch (e) {}
+      PUB = validarPublico(JSON.parse(txt));
+      montarPagina();
+      prepararMedicao();
+    })
+    .catch(() => {});
+}
+
+/* Origem da visita (utm do anúncio, fbclid ou site de onde veio): vai na mensagem do WhatsApp para marcar a origem do cliente no painel. */
+function lerOrigem() {
+  let o = null;
+  try { o = JSON.parse(sessionStorage.getItem('tz-origem') || 'null'); } catch (e) {}
+  if (o) return o;
+  const q = new URLSearchParams(location.search), limpa = s => String(s || '').replace(/[^\w .:-]/g, '').slice(0, 40);
+  o = { fonte: limpa(q.get('utm_source')), meio: limpa(q.get('utm_medium')), campanha: limpa(q.get('utm_campaign')), anuncio: q.has('fbclid') };
+  if (!o.fonte && document.referrer) {
+    try { const h = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, ''); if (h && h !== location.hostname) o.fonte = limpa(h); } catch (e) {}
+  }
+  try { sessionStorage.setItem('tz-origem', JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+function origemTexto() {
+  const o = lerOrigem(), f = (o.fonte || '').toLowerCase();
+  const nome = /instagram|^ig$/.test(f) ? 'Instagram' : /facebook|^fb$|meta/.test(f) ? 'Facebook' : /google/.test(f) ? 'Google' : o.fonte;
+  const pago = o.anuncio || /cpc|paid|pago|ads?$/i.test(o.meio);
+  if (!nome && !pago) return '';
+  return `${pago ? 'anúncio' : 'link'}${nome ? ` do ${nome}` : ' do Meta'}${o.campanha ? `, campanha ${o.campanha}` : ''}`;
+}
+
+/* Meta Pixel: só carrega com o Pixel ID salvo no painel e depois que o visitante aceita (LGPD). */
+const CHAVE_COOKIES = 'tz-cookies';
+let pixelLigado = false, orcamentoIniciado = false;
+let cookiesAgora = '';
+function escolhaCookies() { try { return localStorage.getItem(CHAVE_COOKIES) || cookiesAgora; } catch (e) { return cookiesAgora; } }
+function guardarCookies(v) { cookiesAgora = v; try { localStorage.setItem(CHAVE_COOKIES, v); } catch (e) {} }
+function ligarPixel() {
+  if (pixelLigado || !PUB.pixel || escolhaCookies() !== 'sim') return;
+  pixelLigado = true;
+  /* Código padrão do Meta Pixel. */
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('set', 'autoConfig', false, PUB.pixel);
+  fbq('consent', 'grant');
+  fbq('init', PUB.pixel);
+  fbq('track', 'PageView');
+}
+function medir(evento, dados) {
+  if (pixelLigado && escolhaCookies() === 'sim' && typeof window.fbq === 'function') window.fbq('track', evento, dados || {});
+}
+function iniciouOrcamento() {
+  if (orcamentoIniciado || !pixelLigado || escolhaCookies() !== 'sim') return;
+  orcamentoIniciado = true;
+  medir('InitiateCheckout', { content_category: 'Orçamento' });
+}
+function mostrarCookies(sim) {
+  $('cookies').hidden = !sim;
+  if (sim) $('cookSim').focus({ preventScroll: true });
+}
+function prepararMedicao() {
+  const tem = !!PUB.pixel;
+  $('liCookies').hidden = !tem;
+  if (!tem) { mostrarCookies(false); return; }
+  const c = escolhaCookies();
+  if (c === 'sim') ligarPixel();
+  else if (!c) mostrarCookies(true);
+}
+function ligarMedicao() {
+  $('cookSim').addEventListener('click', () => { guardarCookies('sim'); mostrarCookies(false); if (pixelLigado) window.fbq('consent', 'grant'); else ligarPixel(); });
+  $('cookNao').addEventListener('click', () => { guardarCookies('nao'); mostrarCookies(false); if (pixelLigado && window.fbq) window.fbq('consent', 'revoke'); });
+  $('abrirCookies').addEventListener('click', () => mostrarCookies(true));
+  /* Serviço aberto no catálogo. */
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.open || !d.matches || !d.matches('details.mais')) return;
+    const card = d.closest('[id^="svc-"]'), it = card && ITENS[card.id.slice(4)];
+    const nome = it ? it.nome : (card && card.querySelector('h3') || {}).textContent || '';
+    medir('ViewContent', { content_ids: [card ? card.id.slice(4) : ''], content_name: String(nome).trim(), content_category: it ? it.cat.titulo : '', content_type: 'product' });
+  }, true);
+  /* Toques em links do WhatsApp fora do formulário. */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="wa.me/"]');
+    if (!a) return;
+    const lugar = a.closest('[id]');
+    medir('Contact', { content_name: lugar ? lugar.id : 'site' });
+  }, true);
 }
 
 /* Navegação, contatos e dados estruturados */
@@ -892,13 +1455,12 @@ function ligarContatos() {
   for (const e of document.querySelectorAll('[data-cidade]')) e.textContent = EMPRESA.cidade;
   $('ano').textContent = new Date().getFullYear();
   if ('IntersectionObserver' in window) {
-    /* O botão flutuante some enquanto os botões do topo ou o formulário de orçamento estão na tela, para não cobrir nada. */
+    /* O botão flutuante do WhatsApp some enquanto os botões do topo estão na tela, para não cobrir nada. */
     const vendo = new Set();
     const obs = new IntersectionObserver(entradas => {
       for (const e of entradas) e.isIntersecting ? vendo.add(e.target) : vendo.delete(e.target);
       $('flutua').classList.toggle('oculto', vendo.size > 0);
     }, { threshold: 0.05 });
-    obs.observe($('orcamento'));
     const acoesTopo = document.querySelector('.hero .acoes');
     if (acoesTopo) obs.observe(acoesTopo);
   }
@@ -1220,6 +1782,7 @@ function iniciar() {
   ROTULOS_TIPO = { hs: [HS], suv: [SC, SUV], cam: [SC, CAM], moto: [] };
   ROTULOS_VEICULO = [HS, SC, SUV, CAM];
   registrarItens();
+  lerPublico();
   ligarContatos();
   dadosEstruturados();
   $('passos').innerHTML = PASSOS.map(([t, d], i) => `<li class="passo"><span class="passo-n" aria-hidden="true">${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('');
@@ -1232,6 +1795,8 @@ function iniciar() {
   ligarCatalogo();
   ligarMenu();
   ligarFormulario();
+  ligarMedicao();
+  prepararMedicao();
 }
 
 montarFitas();

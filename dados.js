@@ -101,7 +101,7 @@ const CATEGORIAS = [
     notas: [OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'polimento-comercial', nome: 'Polimento Comercial', nivel: 'Essencial',
+        id: 'polimento-comercial', fotoOferta: 't/f101', nome: 'Polimento Comercial', nivel: 'Essencial',
         p: [[HS, 249, 199], [SC, 349, 299]],
         desc: 'Também conhecido como polimento cristalizado, tem como objetivo recuperar o brilho e melhorar o acabamento visual da pintura.',
         destaques: ['Selante sintético Maker', 'Proteção de até 4 meses'],
@@ -110,7 +110,7 @@ const CATEGORIAS = [
         jaInclui: ['descont-leve'],
       },
       {
-        id: 'polimento-tecnico', nome: 'Polimento Técnico', nivel: 'Premium',
+        id: 'polimento-tecnico', fotoOferta: 't/f065', nome: 'Polimento Técnico', nivel: 'Premium',
         p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
         desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
         destaques: ['Etapas de corte, refino e lustro, conforme necessidade', 'Avaliação das condições do verniz'],
@@ -158,7 +158,7 @@ const CATEGORIAS = [
     notas: [OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'tz-protection', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
+        id: 'tz-protection', fotoOferta: 't/f117', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
         p: [[HS, 899], [SC, 1099]],
         desc: 'Vitrificação de pintura com polimento técnico e aplicação do vitrificador VX45.',
         destaques: ['Inclui polimento técnico', 'Proteção de até 3 anos, conforme uso e manutenção'],
@@ -253,7 +253,7 @@ const CATEGORIAS = [
     notas: ['A aplicação não inclui restauração ou correção de danos preexistentes.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'ppf-kit-basico', nome: 'PPF Kit Básico',
+        id: 'ppf-kit-basico', fotoOferta: 't/f053', nome: 'PPF Kit Básico',
         p: [['', 550, 349, 'no Pix']],
         destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
         inclui: ['Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
@@ -471,6 +471,45 @@ const CATEGORIAS = [
 const ADICIONAIS = {
   carro: ['fusso', 'enceramento', 'sanitizacao', 'descont-leve', 'descont-avancada', 'descont-vidros', 'cond-plasticos', 'cond-couro', 'rodas-tecnica', 'motor', 'cond-caixas'],
   moto: ['corrente'],
+};
+
+/*
+  Pagamento: aparece no simulador de orçamento e na mensagem do WhatsApp.
+  parcelasSemJuros: maior número de parcelas oferecido (1 = só à vista).
+*/
+const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3 };
+
+/*
+  Fotos que podem ilustrar ofertas de Natal e pacotes promocionais (pasta assets/fotos).
+  O painel só deixa escolher entre estas. A primeira é a foto padrão de um pacote.
+  fotoOferta em um serviço escolhe a foto do card dele nas ofertas de Natal.
+*/
+const FOTOS_PROMO = ['t/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005'];
+
+/*
+  Simulador de orçamento: serviços que combinam com cada serviço escolhido.
+  Só aparecem os que têm preço para o veículo e que ainda não estão no pedido (nem inclusos nele).
+*/
+const COMBINA = {
+  'tz-manutencao': ['enceramento', 'descont-vidros', 'cond-plasticos'],
+  'tz-detail': ['enceramento', 'descont-vidros', 'farol-express'],
+  'tz-detail-premium': ['fusso', 'farol-express', 'motor'],
+  'polimento-comercial': ['fusso', 'farol-express', 'descont-vidros'],
+  'polimento-tecnico': ['fusso', 'farol-express', 'descont-vidros'],
+  'polimento-localizado': ['enceramento', 'tz-detail'],
+  'farol-express': ['vit-farois', 'tz-detail'],
+  'farol-completa': ['vit-farois', 'tz-detail'],
+  'tz-protection': ['vit-vidros', 'vit-rodas', 'farol-express'],
+  'manutencao-vitrificacao': ['descont-vidros', 'rodas-tecnica'],
+  'hig-tecido-sem': ['impermeabilizacao', 'sanitizacao', 'hig-teto'],
+  'hig-tecido-com': ['impermeabilizacao', 'sanitizacao', 'hig-teto'],
+  'hig-couro': ['cond-couro', 'sanitizacao', 'hig-teto'],
+  'ppf-kit-basico': ['fusso', 'tz-detail'],
+  'moto-manutencao': ['corrente', 'moto-vit-plasticos'],
+  'moto-detail': ['corrente', 'moto-vit-pintura'],
+  'moto-premium': ['corrente', 'moto-vit-pintura'],
+  'moto-polimento-comercial': ['moto-vit-pintura', 'moto-vit-plasticos', 'corrente'],
+  'moto-polimento-tecnico': ['moto-vit-pintura', 'moto-vit-plasticos', 'corrente'],
 };
 
 const PASSOS = [
