@@ -414,6 +414,7 @@ html.lgn #lgn{display:grid}
 <button class="cta" id="nvgo" style="margin-top:10px">Conectar à nuvem</button>
 <details class="nvr"><summary>Regras do banco (copiar e colar no Firestore)</summary><pre id="nvrt"></pre><button class="btn sm" id="nvrc">Copiar regras</button></details>
 </div>
+<div id="nvloc" hidden><button class="cta" id="nvent">Entrar com Google para salvar na nuvem</button></div>
 <div id="nvon" hidden>
 <button class="sec" id="nvlink">Copiar link para abrir em outro aparelho</button>
 <button class="sec" id="nvout">Sair da conta neste aparelho</button>
@@ -437,7 +438,7 @@ html.lgn #lgn{display:grid}
 </section>
 </div>
 <nav class="tabs" id="tabs"><button data-t="ag">Agenda</button><button data-t="orc">Orçamento</button><button data-t="cli">Clientes</button><button data-t="hist">Histórico</button><button data-t="svc">Serviços</button></nav>
-<div id="lgn"><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div></div></div>
+<div id="lgn"><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div><button class="sec" id="lgl">Usar sem entrar</button><p style="font-size:.85rem;margin-top:10px">Sem entrar, fica salvo só neste celular. Se o Google não abrir, toque nos 3 pontinhos e escolha Abrir no navegador.</p></div></div>
 
 <div id="cv" role="dialog" aria-label="Criar orçamento conversando">
 <div class="cvh"><span id="cvst">Passo 1</span><div style="display:flex;gap:8px"><button class="cvx" id="cvvoz" hidden>Voz: ligada</button><button class="cvx" id="cvx" aria-label="Fechar">Fechar</button></div></div>
@@ -1501,12 +1502,16 @@ async function subirLocal(col,db){
  try{var cx=JSON.parse(localStorage.getItem('orc_cat')||'null');if(cx&&cx.rem)b.set(col.doc('catalogo'),{tipo:'cat',id:'catalogo',x:cx,atualizado:Date.now()})}catch(e){}
  await b.commit();
 }
+var LOCAL=false;try{LOCAL=localStorage.getItem('tz-local')==='1'}catch(e){}
+function modoLocal(){LOCAL=true;try{localStorage.setItem('tz-local','1')}catch(e){}document.documentElement.classList.remove('lgn');$('nvloc').hidden=false;nv(false,'Salvo só neste aparelho. Para ver em outro aparelho, entre com o Google.');importarPendente()}
+$('lgl').onclick=modoLocal;
+$('nvent').onclick=function(){try{localStorage.removeItem('tz-local')}catch(e){}location.reload()};
 async function iniciar(){
  if(!CFG)return;
- document.documentElement.classList.add('lgn');$('lgb').hidden=true;$('lgm').textContent='Conectando...';
+ if(!LOCAL)document.documentElement.classList.add('lgn');$('lgb').hidden=true;$('lgm').textContent='Conectando...';
  var base='https://www.gstatic.com/firebasejs/'+FBV+'/';
  try{await js(base+'firebase-app-compat.js');await js(base+'firebase-auth-compat.js');await js(base+'firebase-firestore-compat.js')}
- catch(e){document.documentElement.classList.remove('lgn');nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');return}
+ catch(e){document.documentElement.classList.remove('lgn');LOCAL=true;nv(false,'Sem internet para conectar à nuvem agora. Salvando neste aparelho.');importarPendente();return}
  if(!firebase.apps.length)firebase.initializeApp(CFG);
  var db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
  var auth=firebase.auth(),un=null,prim=true;
@@ -1520,11 +1525,13 @@ async function iniciar(){
  $('nvout').onclick=function(){auth.signOut()};
  auth.onAuthStateChanged(function(u){
   if(un){un();un=null}
-  if(!u){COL=null;document.documentElement.classList.add('lgn');$('lgb').hidden=false;if($('lgm').textContent==='Conectando...')$('lgm').textContent='';$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
-  document.documentElement.classList.remove('lgn');$('nvon').hidden=false;
+  if(!u){COL=null;$('nvon').hidden=true;if(LOCAL){modoLocal();return}document.documentElement.classList.add('lgn');$('lgb').hidden=false;if($('lgm').textContent==='Conectando...')$('lgm').textContent='';$('nvon').hidden=true;nv(false,'Nuvem configurada. Entre com o Google.');return}
+  document.documentElement.classList.remove('lgn');$('nvon').hidden=false;$('nvloc').hidden=true;
+  var eraLocal=LOCAL;LOCAL=false;try{localStorage.removeItem('tz-local')}catch(e){}
   var col=db.collection('painel').doc(u.uid).collection('dados');
   un=col.onSnapshot(function(s){
-   if(prim){if(s.empty&&s.metadata.fromCache)return;prim=false;if(s.empty&&(lsGet().length||cliLs().length)){subirLocal(col,db).catch(function(e){$('bkm').textContent=errTxt(e)});return}}
+   if(prim){if(s.empty&&s.metadata.fromCache)return;prim=false;if(s.empty&&(lsGet().length||cliLs().length)){subirLocal(col,db).catch(function(e){$('bkm').textContent=errTxt(e)});return}
+    if(eraLocal){var tem={};s.forEach(function(d){tem[d.id]=1});var fl=lsGet().concat(cliLs()).filter(function(o){return o&&o.id&&!tem[o.id]});if(fl.length){var b=db.batch();fl.forEach(function(o){b.set(col.doc(o.id),o)});b.commit().catch(function(e){$('bkm').textContent=errTxt(e)});return}}}
    aplicarSnap(s,col);importarPendente();
    nv(true,'Salvo na nuvem, na conta '+(u.email||'Google')+'. Abre em qualquer aparelho em que você entrar.');
   },function(e){COL=null;nv(false,errTxt(e))});
@@ -1558,7 +1565,7 @@ async function decodificar(t){
  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
 function importarPendente(){
- if(!PEND||!COL)return;var t=PEND;PEND=null;try{sessionStorage.removeItem('tz-imp')}catch(e){}
+ if(!PEND||(!COL&&!LOCAL))return;var t=PEND;PEND=null;try{sessionStorage.removeItem('tz-imp')}catch(e){}
  decodificar(t).then(importar).then(function(ok){if(ok){aba('ag');var e=document.createElement('div');e.className='toast';e.textContent=$('bkm').textContent+' Já estão na sua agenda.';document.body.appendChild(e);setTimeout(function(){e.remove()},7000)}})
   .catch(function(){$('bkm').textContent='Não consegui abrir os dados desse link.'});
 }
