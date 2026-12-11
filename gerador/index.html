@@ -196,6 +196,12 @@ html.bloq #bloq{display:grid}
 .agw-it.st-Confirmado{border-color:var(--gold);background:rgba(201,162,75,.1)}
 .agw-it.st-Executado{opacity:.6}
 .agw-it.st-Executado b::before{content:'✓ ';color:#7cc58d}
+.agw-it.st-Aguardando{border-style:dotted;border-color:#555;opacity:.85}
+.agw-it i{display:block;font-style:normal;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);margin-bottom:2px}
+.agw-it.st-Aguardando i{color:var(--muted)}
+.agw-ac{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:5px}
+.agw-st{font:inherit;font-size:.74rem;background:#141414;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:100%}
+.agw-livre{font-size:.75rem;color:var(--muted)}
 .agw-lem{all:unset;cursor:pointer;font-size:.72rem;color:var(--gold2);text-decoration:underline;text-underline-offset:2px}
 .agw-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.75rem;color:var(--muted)}
 .agw-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--gold)}
@@ -215,7 +221,7 @@ html.bloq #bloq{display:grid}
 .exf.on img{opacity:1}
 .exf.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#17130a;display:grid;place-items:center;font-weight:700;font-size:.8rem}
 @media(min-width:620px){.exth{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{display:none}.agw-dia.vazio.hoje{display:flex}}
+@media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.agw-dia h5{width:100%}.agw-it{flex:1 1 140px}.agw-dia.vazio{opacity:.6}}
 </style>
 <script>
 /* Aparelho liberado? O link com ?chave= libera este aparelho; o hash abaixo confere a chave sem guardá-la no código. */
@@ -241,11 +247,12 @@ html.bloq #bloq{display:grid}
 <header><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="sub">GERADOR DE PROPOSTAS EM PDF</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
 
 <h2>Agenda da semana</h2>
+<a id="agwc" hidden href="https://claude.ai/artifact/VB48YJh289BaaMTRfYsY38" style="display:block;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:12px;color:var(--gold2);text-decoration:none;font-size:.9rem">Esta cópia salva só neste aparelho. Sua agenda e seus orçamentos salvos na conta ficam no gerador do Claude. Abrir ›</a>
 <div class="card" id="agw">
 <div class="agw-top"><button class="btn sm" id="agwp" aria-label="Semana anterior">‹</button><b id="agwt"></b><button class="btn sm" id="agwn" aria-label="Próxima semana">›</button></div>
 <div class="agw-alerta" id="agwa" hidden></div>
 <div class="agw-dias" id="agwd"></div>
-<div class="agw-leg"><span><i class="a"></i>Agendado (a confirmar)</span><span><i></i>Confirmado</span><span>✓ Executado</span></div>
+<div class="agw-leg"><span><i class="a"></i>Pré-confirmado</span><span><i></i>Confirmado</span><span>Pontilhado: só orçamento</span><span>✓ Feito</span></div>
 <button class="btn sm" id="agwh" style="margin-top:10px">Voltar para esta semana</button>
 </div>
 
@@ -293,6 +300,7 @@ html.bloq #bloq{display:grid}
 <h2>Agendamento</h2>
 <div class="card">
 <div class="g2"><div class="f"><label>Data do serviço</label><input type="date" id="agd"></div><div class="f"><label>Horário</label><input type="time" id="agh"></div></div>
+<div class="f"><label>Termina em (se durar mais de um dia)</label><input type="date" id="agf"></div>
 <div class="f" style="margin:0"><label>Status</label><select id="ost"><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Executado</option><option>Recusado</option></select></div>
 </div>
 
@@ -489,7 +497,7 @@ $('num').oninput=function(){numEd=true};
 function coletar(){
  var T=totais();
  return {cli:$('cli').value.trim(),tel:$('tel').value.trim(),vei:$('vei').value.trim(),num:$('num').value.trim(),dt:$('dt').value,val:$('val').value,
-  dtipo:$('dtipo').value,dval:$('dval').value,parc:$('parc').value,ass:$('ass').checked,agd:$('agd').value,agh:$('agh').value,status:$('ost').value||'Enviado',pag:$('pag').value,obs:$('obs').value,
+  dtipo:$('dtipo').value,dval:$('dval').value,parc:$('parc').value,ass:$('ass').checked,agd:$('agd').value,agh:$('agh').value,agf:$('agf').value,status:$('ost').value||'Enviado',pag:$('pag').value,obs:$('obs').value,
   itens:IT.map(function(x){return {n:String(x.n||''),d:String(x.d||''),q:+x.q||0,p:+x.p||0}}),total:Math.round(T.t*100)/100};
 }
 async function salvar(){
@@ -512,7 +520,7 @@ $('sv').onclick=function(){
 function limpar(){
  CUR=null;numEd=false;IT=[];IM=[];
  ['cli','tel','vei'].forEach(function(k){$(k).value=''});
- Object.keys(DEF).forEach(function(k){$(k).value=DEF[k]});$('ass').checked=false;$('agd').value='';$('agh').value='';$('ost').value='Enviado';
+ Object.keys(DEF).forEach(function(k){$(k).value=DEF[k]});$('ass').checked=false;$('agd').value='';$('agh').value='';$('agf').value='';$('ost').value='Enviado';
  $('dt').value=iso(Date.now());$('val').value=iso(Date.now()+7*864e5);
  showTh();draw();proxNum();setEd();$('msg').textContent='';
 }
@@ -524,7 +532,7 @@ function abrir(id,dup){
  ['cli','tel','vei','dtipo','dval','parc','pag','obs'].forEach(function(k){if(o[k]!=null)$(k).value=o[k]});$('ass').checked=!!o.ass;
  IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p}});
  if(dup){$('msg').textContent='Cópia do Nº '+o.num+'. Ajuste e salve como novo orçamento.'}
- else{$('agd').value=o.agd||'';$('agh').value=o.agh||'';$('ost').value=STS.indexOf(o.status)>-1?o.status:'Enviado';CUR={id:o.id,criado:o.criado};$('num').value=o.num;$('dt').value=o.dt||$('dt').value;$('val').value=o.val||$('val').value}
+ else{$('agd').value=o.agd||'';$('agh').value=o.agh||'';$('agf').value=o.agf||'';$('ost').value=STS.indexOf(o.status)>-1?o.status:'Enviado';CUR={id:o.id,criado:o.criado};$('num').value=o.num;$('dt').value=o.dt||$('dt').value;$('val').value=o.val||$('val').value}
  draw();setEd();window.scrollTo(0,0);
 }
 async function mudarData(id,d){
@@ -990,6 +998,7 @@ $('spq').oninput=spRender;
 updWa();
 
 (async function(){
+ if(typeof claude==='undefined'){var _c=$('agwc');if(_c)_c.hidden=false}
  ORC=lsGet();renderHist();proxNum();renderCat();
  $('hn').textContent='Salvos só neste navegador. As fotos não entram no histórico.';
  try{
@@ -1175,7 +1184,7 @@ async function gerar(){
    Tocar no serviço abre o orçamento. "Lembrar" baixa um evento de calendário com aviso 1 dia antes. */
 (function(){
  if(typeof renderHist!=='function')return;
- var SEM=0,MOSTRA=['Agendado','Confirmado','Executado'],DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+ var SEM=0,MOSTRA=['Agendado','Confirmado','Aguardando autorização','Executado'],ROT={'Agendado':'Pré-confirmado','Confirmado':'Confirmado','Aguardando autorização':'Só orçamento','Executado':'Feito','Recusado':'Tirar da agenda'},DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
  function isoD(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function inicio(){var d=new Date();d.setHours(12,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+SEM*7);return d}
  function curta(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
@@ -1188,14 +1197,15 @@ async function gerar(){
   var hoje=isoD(new Date()),html='';
   for(var k=0;k<7;k++){
    var d=new Date(ini);d.setDate(ini.getDate()+k);var di=isoD(d);
-   var doDia=lista.filter(function(o){return o.agd===di}).sort(function(a,b){return (a.agh||'').localeCompare(b.agh||'')});
+   var doDia=lista.filter(function(o){return o.agd<=di&&di<=(o.agf&&o.agf>o.agd?o.agf:o.agd)}).sort(function(a,b){return (a.agh||'').localeCompare(b.agh||'')});
    html+='<div class="agw-dia'+(di===hoje?' hoje':'')+(doDia.length?'':' vazio')+'"><h5><span>'+DIAS[d.getDay()]+' '+curta(d)+'</span>'+(di===hoje?'<span>hoje</span>':'')+'</h5>'+
-    doDia.map(function(o){return '<div style="min-width:0;flex:1 1 140px"><button class="agw-it st-'+esc(o.status)+'" data-ag="'+esc(o.id)+'" title="'+esc(o.status)+'"><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||'')+'</span><span>'+esc(svcs(o))+'</span><span>'+esc(brl(+o.total||0))+'</span></button>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar 1 dia antes</button>':'')+'</div>'}).join('')+'</div>';
+    doDia.map(function(o){return '<div style="min-width:0;flex:1 1 140px"><button class="agw-it st-'+esc(o.status)+'" data-ag="'+esc(o.id)+'" title="'+esc(ROT[o.status]||o.status)+'"><i>'+esc(ROT[o.status]||o.status)+'</i><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||'')+'</span><span>'+esc(svcs(o))+'</span><span>'+esc(brl(+o.total||0))+'</span></button><div class="agw-ac"><select class="agw-st" data-ast="'+esc(o.id)+'" aria-label="Situação: '+esc(o.cli||'serviço')+'">'+['Agendado','Confirmado','Aguardando autorização','Executado','Recusado'].map(function(k){return '<option value="'+esc(k)+'"'+(k===o.status?' selected':'')+'>'+esc(ROT[k])+'</option>'}).join('')+'</select>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar 1 dia antes</button>':'')+'</div></div>'}).join('')+(doDia.length?'':'<span class="agw-livre">Livre</span>')+'</div>';
   }
   $('agwd').innerHTML=html;
   /* Aviso de amanhã (e de hoje) ao abrir o gerador */
   var am=new Date();am.setDate(am.getDate()+1);var amI=isoD(am);
-  var nh=lista.filter(function(o){return o.agd===hoje&&o.status!=='Executado'}).length,na=lista.filter(function(o){return o.agd===amI&&o.status!=='Executado'}).length;
+  var noDia=function(o,x){return o.agd<=x&&x<=(o.agf&&o.agf>o.agd?o.agf:o.agd)&&o.status!=='Executado'&&o.status!=='Aguardando autorização'};
+  var nh=lista.filter(function(o){return noDia(o,hoje)}).length,na=lista.filter(function(o){return noDia(o,amI)}).length;
   var t=[];if(nh)t.push('Hoje: '+nh+(nh>1?' serviços':' serviço'));if(na)t.push('Amanhã: '+na+(na>1?' serviços':' serviço'));
   $('agwa').hidden=!t.length;$('agwa').textContent=t.join(' · ');
  }
@@ -1217,6 +1227,7 @@ async function gerar(){
   if(it){abrir(it.dataset.ag,false);window.scrollTo({top:$('cli').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
   if(lem){var o=find(lem.dataset.lem);if(o)ics(o)}
  });
+ $('agwd').addEventListener('change',function(e){var s=e.target.closest('[data-ast]');if(!s)return;var o=find(s.dataset.ast);if(!o)return;mudarStatus(o.id,s.value)});
  $('agwp').onclick=function(){SEM--;render()};$('agwn').onclick=function(){SEM++;render()};$('agwh').onclick=function(){SEM=0;render()};
  var orig=renderHist;renderHist=function(){var r=orig.apply(this,arguments);try{render()}catch(e){}return r};
  render();

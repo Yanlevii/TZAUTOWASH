@@ -46,6 +46,7 @@
   <div class="wrap topo-in">
     <a class="marca" href="#inicio" aria-label="TZ Auto Wash, início"><svg class="marca-tz" viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg><span class="marca-txt" aria-hidden="true">AUTO WASH</span></a>
     <div class="topo-atalhos"><a href="#servicos">Serviços</a><a href="#teste">Polimento</a><a href="#trabalhos">Trabalhos</a><a href="#duvidas">Dúvidas</a></div>
+    <a class="minha-area" href="gerenciar.html" hidden aria-label="Minha área"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg><span>Minha área</span></a>
     <a class="btn btn-ouro btn-p topo-cta" href="#orcamento">Orçamento</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" hidden><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
     <div class="links" id="menu"></div>
@@ -315,6 +316,7 @@
         <li><a href="#como-funciona">Como funciona</a></li>
         <li><a href="#orcamento">Orçamento</a></li>
         <li><a href="#duvidas">Dúvidas</a></li>
+        <li><a href="gerenciar.html">Área da equipe</a></li>
       </ul>
     </div>
     <div>
@@ -729,7 +731,7 @@ function montarPagina() {
   const links = [];
   if (natal) links.push('<a class="natal-link" href="#natal">Natal</a>');
   for (const c of CATEGORIAS) links.push(`<a href="#${c.id}">${esc(c.menu)}</a>`);
-  links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>');
+  links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
   $('menu').innerHTML = links.join('');
   $('natal').hidden = !natal;
   $('natal').innerHTML = natal ? natalHTML() : '';
@@ -1240,5 +1242,6 @@ if (typeof CATEGORIAS === 'undefined') {
   iniciar();
 }
 </script>
+<script>try{if(localStorage.getItem('tz-aparelho')==='liberado'){var m=document.querySelector('.minha-area');if(m)m.hidden=false}}catch(e){}</script>
 </body>
 </html>

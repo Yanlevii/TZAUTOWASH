@@ -660,3 +660,10 @@ html:not(.anima) .hero-barras, html:not(.anima) .pausar { display: none; }
   .fb { flex: 0 0 min(78%, 330px); scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) { .fb, .fb:hover { transition: none; transform: none; } }
+
+/* Atalho da área da equipe (só aparece no aparelho liberado) */
+.minha-area{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid rgba(232,203,133,.45);border-radius:999px;color:#e8cb85;font-size:.85rem;text-decoration:none;white-space:nowrap;transition:background .2s}
+.minha-area[hidden]{display:none}
+.minha-area:hover{background:rgba(232,203,133,.1)}
+@media (max-width:600px){.minha-area span{display:none}.minha-area{padding:7px 9px}}
+.links .link-equipe{opacity:.75;font-size:.92em}
