@@ -474,6 +474,21 @@ header{position:relative}
 .itd{align-items:end;margin-top:10px}
 .itdv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px}
 .itb{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);margin:0;padding-bottom:12px}
+.agv{margin-bottom:10px}
+.gsbad.sta{border-color:#7a6a3a;color:#ecd08c}.gsbad.stc{border-color:#4f7a3a;color:#b9e29b}.gsbad.ste{border-color:#3a6f99;color:#9fd0f5}.gsbad.stf{border-color:#444;color:var(--muted)}.gsbad.sto{border-color:#444;color:#aaa;border-style:dashed}.gsbad.stx{border-color:#7a3a3a;color:#ff9c8a}
+.gsi.agc{border-left:3px solid #555}.gsi.agc.sta{border-left-color:var(--gold)}.gsi.agc.stc{border-left-color:#5fbf7a}.gsi.agc.ste{border-left-color:#5aa9e6}.gsi.agc.stf{opacity:.6}.gsi.agc.sto{border-left-style:dashed}
+.gsi .ac .v2wa{display:inline-flex;align-items:center;border-radius:8px;padding:6px 10px;font-size:.78rem}
+.agm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.agm>i{font-style:normal;font-size:.66rem;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.agm>button{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;min-height:52px;padding:5px 2px;color:var(--fg);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.agm>button b{font-weight:500;font-size:.85rem}
+.agm>button.tem{border-color:#4a3f25}.agm>button.hj{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.agm>button span{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.agm>button span i,.agm-leg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#666}
+.agm>button small{font-size:.6rem;color:var(--muted)}
+.agm i.sta,.agm-leg i.sta{background:var(--gold)}.agm i.stc,.agm-leg i.stc{background:#5fbf7a}.agm i.ste,.agm-leg i.ste{background:#5aa9e6}.agm i.stf,.agm-leg i.stf{background:#777}.agm i.sto,.agm-leg i.sto{background:transparent;border:1px dashed #888}
+.agm-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.7rem;color:var(--muted);margin-top:10px}.agm-leg i{margin-right:4px}
+@media(min-width:900px){.agm>button{min-height:74px}}
 </style>
 
 
@@ -2100,7 +2115,7 @@ function alertas(ar){
  var ap=aPagar().filter(function(f){return (f.venc||f.dt)<=iso(Date.now()+3*864e5)});
  if(ap.length){n++;h+='<div class="gsi al r"><div class="tx"><b>'+ap.length+(ap.length===1?' conta a pagar':' contas a pagar')+' até '+fd(iso(Date.now()+3*864e5)).slice(0,5)+'</b><small>'+brl(ap.reduce(function(a,f){return a+(+f.valor||0)},0))+'</small></div><div class="ac"><button data-a="fr">Ver</button></div></div>'}
  ORC.forEach(function(o){if(o.status==='Agendado'&&(o.agd===hj||o.agd===am)){n++;h+='<div class="gsi al"><div class="tx"><b>Confirmar '+esc(o.cli||'cliente')+'</b><small>'+fdia(o.agd,o.agh)+' ainda está pré-confirmado</small></div><div class="ac"><button data-a="ab" data-id="'+o.id+'">Abrir</button></div></div>'}});
- conflitos().forEach(function(c){n++;h+='<div class="gsi al r"><div class="tx"><b>Dois serviços no mesmo horário</b><small>'+fdia(c[0].agd,c[0].agh)+': '+esc(c[0].cli||'?')+' e '+esc(c[1].cli||'?')+'</small></div><div class="ac"><button data-a="ab" data-id="'+c[0].id+'">Abrir</button></div></div>'});
+ (window.gesConflitosX||conflitos)().forEach(function(c){n++;h+='<div class="gsi al r"><div class="tx"><b>Dois serviços no mesmo horário</b><small>'+fdia(c[0].agd,c[0].agh)+': '+esc(c[0].cli||'?')+' e '+esc(c[1].cli||'?')+'</small></div><div class="ac"><button data-a="ab" data-id="'+c[0].id+'">Abrir</button></div></div>'});
  (G.est||[]).forEach(function(p){if(+p.min>0&&(+p.qtd||0)<=+p.min){n++;h+='<div class="gsi al"><div class="tx"><b>Repor '+esc(p.nome)+'</b><small>Tem '+fq(p.qtd,p.un)+', mínimo '+fq(p.min,p.un)+'</small></div><div class="ac"><button data-a="ve">Ver</button></div></div>'}});
  if(window.gesAlertasExtra)h+=window.gesAlertasExtra();
  return h||'<div class="gsemp">Tudo em dia.</div>';
@@ -2441,6 +2456,109 @@ window.gesClique=function(a,id,b){
  else if(_gc)_gc(a,id,b);
 };
 U.render();
+})();
+</script>
+
+<script>
+/* ===== Agenda: dia, semana e mês; remarcar; conflitos; agendar orçamento aprovado ===== */
+(function(){
+if(!window.gesU||!$('agw'))return;
+var U=gesU,AV='sem',DIA=iso(Date.now()),MO=0,ATV=['Agendado','Confirmado','Em execução'];
+try{AV=localStorage.getItem('tz-agv')||'sem'}catch(e){}
+var ROT={'Enviado':'Orçamento','Aguardando autorização':'Orçamento','Agendado':'Pré-confirmado','Confirmado':'Confirmado','Em execução':'Em execução','Executado':'Concluído','Recusado':'Cancelado'};
+var COR={'Enviado':'o','Aguardando autorização':'o','Agendado':'a','Confirmado':'c','Em execução':'e','Executado':'f','Recusado':'x'};
+function horas(o){var h=0;(o.itens||[]).forEach(function(x){var c=window.gesSvc&&gesSvc(x.n);h+=(c&&+c.h||0)*(+x.q||1)});return h>0?h:1}
+function mins(t){var p=String(t||'').split(':');return (+p[0]||0)*60+(+p[1]||0)}
+function choca(a,b){if(!a.agd||!b.agd||!a.agh||!b.agh||a.agd!==b.agd)return false;var a0=mins(a.agh),a1=a0+horas(a)*60,b0=mins(b.agh),b1=b0+horas(b)*60;return a0<b1&&b0<a1}
+function conflitosDe(o,ignora){return ORC.filter(function(x){return x.id!==o.id&&x.id!==ignora&&ATV.indexOf(x.status)>-1&&choca(o,x)})}
+window.gesConflitosX=function(){var l=ORC.filter(function(o){return o.agd&&o.agh&&ATV.indexOf(o.status)>-1&&o.agd>=iso(Date.now())}),r=[];l.forEach(function(a,i){l.slice(i+1).forEach(function(b){if(choca(a,b))r.push([a,b])})});return r};
+function noDia(o,d){return o.agd&&o.agd<=d&&d<=(o.agf&&o.agf>o.agd?o.agf:o.agd)}
+function doDia(d){return ORC.filter(function(o){return noDia(o,d)&&o.status!=='Recusado'}).sort(function(a,b){return (a.agh||'99')<(b.agh||'99')?-1:1})}
+/* barra de visão */
+var bar=document.createElement('div');bar.className='gstb agv';bar.innerHTML='<button data-v="dia">Dia</button><button data-v="sem">Semana</button><button data-v="mes">Mês</button>';
+var box=document.createElement('div');box.className='card';box.id='agx';
+var agw=$('agw'),h2=agw.previousElementSibling;
+agw.parentNode.insertBefore(bar,agw);agw.parentNode.insertBefore(box,agw);
+if(h2&&h2.tagName==='H2')h2.id='agh2';
+function render(){
+ [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.v===AV)});
+ agw.hidden=AV!=='sem';box.hidden=AV==='sem';if(h2)h2.textContent=AV==='dia'?'Agenda do dia':AV==='mes'?'Agenda do mês':'Agenda da semana';
+ if(AV==='dia')box.innerHTML=vDia();else if(AV==='mes')box.innerHTML=vMes();else box.innerHTML='';
+}
+window.gesAgRender=render;
+function badge(o){return '<span class="gsbad st'+(COR[o.status]||'o')+'">'+esc(ROT[o.status]||o.status)+'</span>'}
+function cartao(o){
+ var it=(o.itens||[]).map(function(x){return x.n}).join(', '),cf=ATV.indexOf(o.status)>-1?conflitosDe(o):[];
+ return '<div class="gsi wrap agc st'+(COR[o.status]||'o')+'"><div class="tx"><b>'+(o.agh?esc(o.agh)+' · ':'')+esc(o.cli||'Sem nome')+'</b><small>'+(o.vei?esc(o.vei)+' · ':'')+esc(it||'')+' · '+brl(+o.total||0)+(o.agf&&o.agf>o.agd?' · até '+fd(o.agf).slice(0,5):'')+'</small>'+(cf.length?'<small style="color:#ff9c8a">Mesmo horário que '+esc(cf.map(function(x){return x.cli||'?'}).join(', '))+'</small>':'')+'</div>'+badge(o)+
+ '<div class="ac"><button data-ag2="ab" data-id="'+o.id+'">Abrir</button><button data-ag2="rm" data-id="'+o.id+'">Remarcar</button>'+(ATV.indexOf(o.status)>-1||o.status==='Executado'?'<button data-os="'+o.id+'">OS</button>':'')+(o.tel&&String(o.tel).replace(/\D/g,'').length>=10?'<a class="v2wa" href="https://wa.me/55'+String(o.tel).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(o.cli||'cliente')+'">WhatsApp</a>':'')+'</div></div>';
+}
+function vDia(){
+ var l=doDia(DIA),t=l.reduce(function(a,o){return a+(o.status!=='Aguardando autorização'&&o.status!=='Enviado'?+o.total||0:0)},0);
+ return '<div class="agw-top"><button class="btn sm" data-ag2="d-1" aria-label="Dia anterior">‹</button><b>'+esc(fdia(DIA,'',1))+'</b><button class="btn sm" data-ag2="d1" aria-label="Próximo dia">›</button></div>'+
+ '<div class="gsl" style="margin-top:10px">'+(l.length?l.map(cartao).join(''):'<div class="gsemp">Nada marcado nesse dia.</div>')+'</div>'+
+ (l.length?'<div class="note" style="text-align:left">'+l.length+(l.length===1?' serviço':' serviços')+' · '+brl(t)+'</div>':'')+
+ (DIA!==iso(Date.now())?'<button class="btn sm" data-ag2="hoje" style="margin-top:10px">Voltar para hoje</button>':'');
+}
+function vMes(){
+ var t=new Date(),a=new Date(t.getFullYear(),t.getMonth()+MO,1),dm=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),pad=(a.getDay()+6)%7,hj=iso(Date.now()),h='',tot=0,n=0;
+ h+='<div class="agw-top"><button class="btn sm" data-ag2="m-1" aria-label="Mês anterior">‹</button><b style="text-transform:capitalize">'+U.MES[a.getMonth()]+' '+a.getFullYear()+'</b><button class="btn sm" data-ag2="m1" aria-label="Próximo mês">›</button></div>';
+ h+='<div class="agm">'+['seg','ter','qua','qui','sex','sáb','dom'].map(function(d){return '<i>'+d+'</i>'}).join('');
+ for(var k=0;k<pad;k++)h+='<span></span>';
+ for(var d=1;d<=dm;d++){var di=iso(new Date(a.getFullYear(),a.getMonth(),d,12)),l=doDia(di);
+  l.forEach(function(o){if(o.agd===di&&o.status!=='Enviado'&&o.status!=='Aguardando autorização'){tot+=+o.total||0;n++}});
+  h+='<button data-ag2="vd" data-d="'+di+'" class="'+(di===hj?'hj ':'')+(l.length?'tem':'')+'"><b>'+d+'</b><span>'+l.slice(0,4).map(function(o){return '<i class="st'+(COR[o.status]||'o')+'"></i>'}).join('')+'</span>'+(l.length>4?'<small>+'+(l.length-4)+'</small>':'')+'</button>'}
+ h+='</div><div class="agm-leg"><span><i class="sta"></i>Pré-confirmado</span><span><i class="stc"></i>Confirmado</span><span><i class="ste"></i>Em execução</span><span><i class="stf"></i>Concluído</span><span><i class="sto"></i>Orçamento</span></div>';
+ h+='<div class="note" style="text-align:left">'+n+(n===1?' serviço marcado':' serviços marcados')+' no mês · '+brl(tot)+'. Toque num dia para ver.</div>';
+ return h;
+}
+bar.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;AV=b.dataset.v;try{localStorage.setItem('tz-agv',AV)}catch(x){}render()});
+/* remarcar / agendar */
+var RF=null;
+function rmAbrir(id,conv){
+ var o=find(id);if(!o)return;RF={id:id,conv:!!conv};
+ var ov=document.createElement('div');ov.id='gsrm';ov.className='gsov';ov.setAttribute('role','dialog');
+ ov.innerHTML='<div class="gsovb" style="max-width:440px;margin-top:12vh"><div class="gsovh"><b>'+(conv?'Agendar orçamento':'Remarcar')+'</b><button class="btn sm" data-rm="x">Fechar</button></div>'+
+ '<div class="note" style="text-align:left;margin:0 0 12px">Nº '+esc(o.num||'')+' · '+esc(o.cli||'')+(o.vei?' · '+esc(o.vei):'')+'</div>'+
+ '<div class="g2"><div><label>Dia</label><input type="date" id="rmd" value="'+esc(o.agd||iso(Date.now()+864e5))+'"></div><div><label>Horário</label><input type="time" id="rmh" value="'+esc(o.agh||'')+'"></div></div>'+
+ '<div class="g2" style="margin-top:10px"><div><label>Até (se forem vários dias)</label><input type="date" id="rmf" value="'+esc(o.agf||'')+'"></div><div><label>Situação</label><select id="rms">'+U.opt([['Agendado','Pré-confirmado'],['Confirmado','Confirmado'],['Em execução','Em execução']],ATV.indexOf(o.status)>-1?o.status:'Confirmado')+'</select></div></div>'+
+ '<div class="msg" id="rmw" style="text-align:left"></div><button class="cta" data-rm="s">Salvar</button></div>';
+ document.body.appendChild(ov);rmChk();
+}
+window.gesAgendar=rmAbrir;
+function rmChk(){var o=find(RF.id),w=$('rmw');if(!o||!w)return;var t={id:o.id,agd:$('rmd').value,agh:$('rmh').value,itens:o.itens},c=$('rmd').value?conflitosDe(t):[];
+ w.innerHTML=c.length?'<span style="color:#ff9c8a">Já tem '+esc(c.map(function(x){return (x.cli||'?')+' às '+x.agh}).join(', '))+' nesse horário.</span>':'';
+ var b=document.querySelector('#gsrm [data-rm=s]');if(b)b.textContent=c.length?'Salvar mesmo assim':'Salvar'}
+function rmSalvar(){
+ var o=find(RF.id);if(!o)return;var d=$('rmd').value;if(!d){$('rmw').textContent='Escolha o dia.';return}
+ var up={agd:d,agh:$('rmh').value,agf:$('rmf').value&&$('rmf').value>d?$('rmf').value:'',status:$('rms').value,atualizado:Date.now()};
+ Object.assign(o,up);if(CUR&&CUR.id===o.id){$('agd').value=up.agd;$('agh').value=up.agh;$('agf').value=up.agf;$('ost').value=up.status}
+ var p=COL?COL.doc(o.id).update(up):Promise.resolve((function(){var a=lsGet();a.forEach(function(x){if(x.id===o.id)Object.assign(x,up)});lsSet(a)})());
+ p.then(function(){var e=$('gsrm');if(e)e.remove();RF=null;renderHist();U.toast((up.status==='Confirmado'?'Confirmado para ':'Marcado para ')+fdia(up.agd,up.agh,1)+'.')}).catch(function(e){$('rmw').textContent='Não salvou: '+((e&&(e.code||e.message))||e)});
+}
+document.addEventListener('click',function(e){
+ var r=e.target.closest('#gsrm [data-rm]');if(r){if(r.dataset.rm==='x'){$('gsrm').remove();RF=null}else rmSalvar();return}
+ var b=e.target.closest('[data-ag2]');if(!b)return;var a=b.dataset.ag2,id=b.dataset.id;
+ if(a==='ab')abrir(id);else if(a==='rm')rmAbrir(id);else if(a==='cv')rmAbrir(id,true);
+ else if(a==='d-1'||a==='d1'){var x=new Date(DIA+'T12:00:00');x.setDate(x.getDate()+(a==='d1'?1:-1));DIA=iso(x);render()}
+ else if(a==='hoje'){DIA=iso(Date.now());render()}
+ else if(a==='m-1'){MO--;render()}else if(a==='m1'){MO++;render()}
+ else if(a==='vd'){DIA=b.dataset.d;AV='dia';try{localStorage.setItem('tz-agv',AV)}catch(x){}render()}
+});
+document.addEventListener('input',function(e){if(RF&&/^rm[dh]$/.test(e.target.id))rmChk()});
+document.addEventListener('change',function(e){if(RF&&/^rm[dh]$/.test(e.target.id))rmChk()});
+/* botões nos cartões da semana e do histórico */
+function botoes(){
+ [].forEach.call(document.querySelectorAll('#agwd .agw-card'),function(c){if(c.querySelector('.agrm'))return;var it=c.querySelector('[data-ag]'),ac=c.querySelector('.agw-ac');if(!it||!ac)return;var o=find(it.dataset.ag);if(!o)return;
+  var r=document.createElement('button');r.type='button';r.className='agw-lem agrm';r.dataset.ag2='rm';r.dataset.id=o.id;r.textContent='Remarcar';ac.appendChild(r);
+  if(ATV.indexOf(o.status)>-1){var s=document.createElement('button');s.type='button';s.className='agw-lem agrm';s.dataset.os=o.id;s.textContent='OS';ac.appendChild(s)}});
+ [].forEach.call(document.querySelectorAll('#hl .hc'),function(c){if(c.querySelector('.v2ag'))return;var x=c.querySelector('.ha [data-op]'),o=x&&find(x.dataset.op);if(!o||(o.status!=='Enviado'&&o.status!=='Aguardando autorização'))return;
+  var b=document.createElement('button');b.type='button';b.className='v2os v2ag';b.dataset.ag2='cv';b.dataset.id=o.id;b.textContent='Aprovado: agendar';c.querySelector('.ha').appendChild(b)});
+}
+if(window.MutationObserver&&$('agwd'))new MutationObserver(function(){botoes()}).observe($('agwd'),{childList:true});
+var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{botoes();render()}catch(e){}return r};
+/* aviso de conflito ao salvar o orçamento */
+var _sv=salvar;salvar=function(){return _sv.apply(this,arguments).then(function(r){try{var o=CUR&&find(CUR.id);if(o&&ATV.indexOf(o.status)>-1){var c=conflitosDe(o);if(c.length)U.toast('Atenção: no mesmo horário de '+c.map(function(x){return x.cli||'?'}).join(', ')+'.')}}catch(e){}return r})};
+botoes();render();
 })();
 </script>
 
