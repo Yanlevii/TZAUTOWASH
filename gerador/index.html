@@ -254,7 +254,7 @@ html.lgn #lgn{display:grid}
 <script>
 /* Aparelho liberado? O link com ?chave= libera este aparelho; o hash abaixo confere a chave sem guardá-la no código. */
 (function(){
- var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=true;try{ok=localStorage.getItem('tz-aparelho')==='liberado'||!!localStorage.getItem('tz-fb')||location.hash.indexOf('#nuvem=')===0}catch(e){}
+ var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=true;
  if(ok)return;
  document.documentElement.classList.add('bloq');
  var k=new URLSearchParams(location.search).get('chave');
