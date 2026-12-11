@@ -157,4 +157,88 @@ input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:2
 .cform .f{margin-bottom:10px}
 .cform .chk{margin:4px 0 10px}
 
+
+
+/* Acesso só em aparelhos liberados pelo link do dono. */
+html.bloq .wrap,html.bloq #cv{display:none!important}
+#bloq{display:none;min-height:100vh;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
+html.bloq #bloq{display:grid}
+#bloq h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);font-size:1.2rem;margin:0 0 10px}
+#bloq p{color:var(--muted);margin:0 auto;max-width:320px;line-height:1.5}
+#bloq a{display:inline-block;margin-top:22px;color:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;text-decoration:none}
+/* Agenda da semana */
+.agw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.agw-top b{font-weight:600;font-size:.95rem}
+.agw-top .btn.sm{min-width:40px}
+.agw-alerta{border:1px solid var(--gold);background:rgba(201,162,75,.08);color:var(--gold2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+.agw-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.agw-dia{border:1px solid var(--line);border-radius:10px;padding:8px 6px;min-height:96px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.agw-dia.hoje{border-color:var(--gold)}
+.agw-dia h5{margin:0;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.agw-dia.hoje h5{color:var(--gold2)}
+.agw-dia.vazio{opacity:.55}
+.agw-card{display:flex;align-items:center;gap:8px;min-width:0;width:100%;box-sizing:border-box;border-radius:10px;padding:8px 10px;background:#161616;border:1px solid #2e2e2e;border-left:3px solid #6b5a2c}
+.agw-card.st-Confirmado{border-left-color:#5fbf7a}
+.agw-card.st-Agendado{border-left-color:var(--gold)}
+.agw-card.st-Aguardando{border-left-color:#555}
+.agw-card.st-Executado{opacity:.55}
+.agw-it{all:unset;box-sizing:border-box;cursor:pointer;display:block;flex:1;min-width:0;font-size:.82rem;line-height:1.35}
+.agw-it b{display:block;color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agw-it span{display:block;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agw-it .agw-v{color:var(--gold2)}
+.agw-card.st-Executado .agw-it b::before{content:'✓ ';color:#7cc58d}
+.agw-ac{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.agw-st{-webkit-appearance:none;appearance:none;font:inherit;font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid #6b5a2c;background:rgba(201,162,75,.12);color:var(--gold2);max-width:118px;text-align:center}
+.agw-card.st-Confirmado .agw-st{border-color:#3f7f52;background:rgba(95,191,122,.12);color:#8fd6a3}
+.agw-card.st-Aguardando .agw-st,.agw-card.st-Executado .agw-st{border-color:#444;background:#1d1d1d;color:var(--muted)}
+.agw-livre{font-size:.75rem;color:var(--muted)}
+.agw-lem{all:unset;cursor:pointer;font-size:.7rem;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.agw-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.agw-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--gold)}
+.agw-leg i{width:4px;height:12px;border:0;border-radius:2px;background:var(--gold)}.agw-leg i.c{background:#5fbf7a}.agw-leg i.o{background:#555}
+@media(min-width:701px){.agw-card{flex-direction:column;align-items:stretch;padding:7px}.agw-ac{flex-direction:row;align-items:center;justify-content:space-between}}
+.exgr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.exgr summary{cursor:pointer;padding:11px 12px;font-weight:600;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.exgr summary::-webkit-details-marker{display:none}
+.exgr summary::after{content:'+';color:var(--gold2);font-weight:400;font-size:1.1rem}
+.exgr[open] summary::after{content:'−'}
+.exgr summary em{font-style:normal;font-size:.72rem;color:var(--gold2);border:1px solid var(--gold);border-radius:99px;padding:2px 8px;margin-left:auto;margin-right:10px}
+.exth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.exf{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:9px;overflow:hidden;border:2px solid transparent;aspect-ratio:3/4;background:#1b1b1b}
+.exf img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85;transition:opacity .2s}
+.exf span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;font-size:.68rem;line-height:1.2;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.exf i{position:absolute;top:5px;left:5px;white-space:nowrap;font-style:normal;font-size:.52rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:#17130a;border-radius:99px;padding:3px 6px}
+.exf.on{border-color:var(--gold)}
+.exf.on img{opacity:1}
+.exf.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#17130a;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+@media(min-width:620px){.exth{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){.agw-dias{grid-template-columns:1fr}.agw-dia{min-height:0;padding:8px}.agw-dia h5{width:100%}.agw-dia.vazio{opacity:.6}}
+
+/* ===== Painel: abas, clientes, nuvem ===== */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;background:#151208;border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:12px 14px;text-align:center;font-size:.9rem}
+.bqn{margin:22px auto 0;max-width:320px;color:var(--muted);font-size:.85rem;text-align:left}.bqn summary{cursor:pointer;text-align:center;color:var(--gold2)}.bqn textarea{margin-top:10px;min-height:90px}.bqn button{width:100%;margin-top:8px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:11px;font:inherit}
+
+.nv{display:inline-block;margin-top:8px;font-size:.72rem;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+.nv.on{color:var(--gold2);border-color:var(--gold)}
+.tab{display:none}.tab.on{display:block}
+.wrap{padding-bottom:110px!important}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,8,8,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{background:none;border:0;color:var(--muted);font:inherit;font-size:.74rem;letter-spacing:.04em;padding:10px 2px;border-radius:10px;cursor:pointer;transition:color .2s,background .2s}
+.tabs button.on{color:var(--gold2);background:#151208}
+html.bloq .tabs,html.lgn .tabs,html.lgn .wrap{display:none!important}
+#lgn{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;place-items:center;text-align:center;padding:24px}
+html.lgn #lgn{display:grid}
+#lgn h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-size:1.15rem;margin:0 0 10px}
+#lgn p{color:var(--muted);max-width:320px;margin:0 auto 8px;line-height:1.5}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.kc .hh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.kc .hh b{font-size:1rem}.kc .hh span{color:var(--gold2);font-size:.85rem;white-space:nowrap}
+.kc small{display:block;color:var(--muted);margin-top:4px;line-height:1.45}
+.kc .ka{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kc .ka a,.kc .ka button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 11px;font:inherit;font-size:.8rem;text-decoration:none;cursor:pointer}
+.kc .ka a{border-color:var(--gold);color:var(--gold2)}
+.kf{margin-top:12px}.kf .del,#nvdel{margin-top:10px;color:#e08a7a;border-color:#4a2620}
+#nuv .sec{width:100%;margin-top:8px}
+.nvr{margin-top:12px;color:var(--muted);font-size:.85rem}.nvr summary{cursor:pointer;color:var(--gold2)}
+.nvr pre{white-space:pre-wrap;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.75rem;color:var(--fg);overflow:auto}
 </style></head><body><div class="wrap"><div class="card" id="agw"><div class="agw-dias"><div class="agw-dia"><h5><span>seg 14/12</span></h5><div class="agw-card st-Confirmado"><button class="agw-it"><b>09:00 · Cliente Exemplo Com Nome Bem Comprido</b><span>Hyundai HB20 prata</span><span class="agw-v">R$ 380,00</span></button><div class="agw-ac"><select class="agw-st"><option>Pré-confirmado</option><option selected>Confirmado</option><option>Só orçamento</option><option>Feito</option><option>Tirar da agenda</option></select><button class="agw-lem">Lembrar</button></div></div></div><div class="agw-dia"><h5><span>ter 15/12</span></h5><div class="agw-card st-Agendado"><button class="agw-it"><b>Teste</b><span>Diária - quarta 16/12, Almoço - quarta 16/12, Diária - quinta</span><span class="agw-v">R$ 240,00</span></button><div class="agw-ac"><select class="agw-st"><option selected>Pré-confirmado</option><option>Confirmado</option><option>Só orçamento</option><option>Feito</option><option>Tirar da agenda</option></select><button class="agw-lem">Lembrar</button></div></div></div><div class="agw-dia vazio"><h5><span>qua 16/12</span></h5><span class=agw-livre>Livre</span></div><div class="agw-dia"><h5><span>qui 17/12</span></h5><div class="agw-card st-Aguardando"><button class="agw-it"><b>14:00 · Exemplo</b><span>Fiat Uno (repintura)</span><span class="agw-v">R$ 550,00</span></button><div class="agw-ac"><select class="agw-st"><option>Pré-confirmado</option><option>Confirmado</option><option selected>Só orçamento</option><option>Feito</option><option>Tirar da agenda</option></select><button class="agw-lem">Lembrar</button></div></div><div class="agw-card st-Executado"><button class="agw-it"><b>Outro</b><span>Gol</span><span class="agw-v">R$ 120,00</span></button><div class="agw-ac"><select class="agw-st"><option>Pré-confirmado</option><option>Confirmado</option><option>Só orçamento</option><option selected>Feito</option><option>Tirar da agenda</option></select><button class="agw-lem">Lembrar</button></div></div></div></div><div class="agw-leg"><span><i class="a"></i>Pré-confirmado</span><span><i class="c"></i>Confirmado</span><span><i class="o"></i>Só orçamento</span><span>✓ Feito</span></div></div></div></body></html>
