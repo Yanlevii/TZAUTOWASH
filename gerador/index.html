@@ -308,6 +308,11 @@ h2{background:linear-gradient(90deg,#d6b05e,#ecd08c);-webkit-background-clip:tex
 .v2prox .rt b{display:block;margin-top:3px;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v2prox .rt span{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v2prox em{font-style:normal;color:var(--g2);font-weight:600;white-space:nowrap;font-size:.9rem}
+.v2fix{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.v2fix div{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.v2fix button{all:unset;cursor:pointer;font-size:.8rem;padding:7px 13px;border-radius:999px;color:var(--muted);transition:background .25s,color .25s}
+.v2fix button.on{background:var(--gg);color:#16130b;font-weight:600}
+.v2fix span{font-size:.78rem;color:var(--muted);white-space:nowrap}
 /* Gráfico do histórico */
 .v2bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
 .v2bh b{font-weight:600}.v2bh span{font-size:.75rem;color:var(--muted)}
@@ -1393,7 +1398,7 @@ async function gerar(){
    Tocar no serviço abre o orçamento. "Lembrar" baixa um evento de calendário com aviso 1 dia antes. */
 (function(){
  if(typeof renderHist!=='function')return;
- var SEM=0,MOSTRA=['Agendado','Confirmado','Aguardando autorização','Executado'],ROT={'Agendado':'Pré-confirmado','Confirmado':'Confirmado','Aguardando autorização':'Só orçamento','Executado':'Feito','Recusado':'Tirar da agenda'},DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+ var FIX=(function(){try{return localStorage.getItem('tz-semfixa')==='1'?1:0}catch(e){return 0}})(),SEM=FIX,MOSTRA=['Agendado','Confirmado','Aguardando autorização','Executado'],ROT={'Agendado':'Pré-confirmado','Confirmado':'Confirmado','Aguardando autorização':'Só orçamento','Executado':'Feito','Recusado':'Tirar da agenda'},DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
  function isoD(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function inicio(){var d=new Date();d.setHours(12,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+SEM*7);return d}
  function curta(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
@@ -1401,8 +1406,8 @@ async function gerar(){
  function render(){
   var lista=(typeof ORC!=='undefined'?ORC:[]).filter(function(o){return o.agd&&MOSTRA.indexOf(o.status)>-1});
   var ini=inicio(),fim=new Date(ini);fim.setDate(ini.getDate()+6);
-  $('agwt').textContent=SEM===0?'Esta semana · '+curta(ini)+' a '+curta(fim):curta(ini)+' a '+curta(fim);
-  $('agwh').hidden=SEM===0;
+  $('agwt').textContent=(SEM===0?'Esta semana · ':SEM===1?'Próxima semana · ':'')+curta(ini)+' a '+curta(fim);
+  $('agwh').hidden=SEM===FIX;$('agwh').textContent=FIX?'Voltar para a próxima semana':'Voltar para esta semana';
   var hoje=isoD(new Date()),html='';
   for(var k=0;k<7;k++){
    var d=new Date(ini);d.setDate(ini.getDate()+k);var di=isoD(d);
@@ -1437,7 +1442,8 @@ async function gerar(){
   if(lem){var o=find(lem.dataset.lem);if(o)ics(o)}
  });
  $('agwd').addEventListener('change',function(e){var s=e.target.closest('[data-ast]');if(!s)return;var o=find(s.dataset.ast);if(!o)return;mudarStatus(o.id,s.value)});
- $('agwp').onclick=function(){SEM--;render()};$('agwn').onclick=function(){SEM++;render()};$('agwh').onclick=function(){SEM=0;render()};
+ $('agwp').onclick=function(){SEM--;render()};$('agwn').onclick=function(){SEM++;render()};$('agwh').onclick=function(){SEM=FIX;render()};
+  window.tzFixaVal=function(){return FIX};window.tzFixa=function(v){FIX=v?1:0;SEM=FIX;try{localStorage.setItem('tz-semfixa',String(FIX))}catch(e){}render()};
  var orig=renderHist;renderHist=function(){var r=orig.apply(this,arguments);try{render()}catch(e){}return r};
  render();
  /* ===== Exemplos no PDF: fotos reais do site, por tipo de serviço ===== */
@@ -1726,6 +1732,7 @@ function seg(off){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((
 function mais(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
 function dm(d){return d.getDate()+'/'+(d.getMonth()+1)}
 function fim(o){return o.agf&&o.agf>o.agd?o.agf:o.agd}
+function fixa(){return window.tzFixaVal?tzFixaVal():0}
 function lista(){return typeof ORC!=='undefined'?ORC:[]}
 function real(v){return brl(Math.round(v)).replace(',00','')}
 function curto(v){return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' mil':String(Math.round(v))}
@@ -1737,7 +1744,7 @@ var FECH=['Confirmado','Executado'],NAAG=['Agendado','Confirmado','Executado'];
 
 function hero(){
  var h=$('v2hero');if(!h)return;
- var L=lista(),hj=isoD(new Date()),a=seg(0),z=mais(a,6),ai=isoD(a),zi=isoD(z);
+ var F=fixa(),L=lista(),hj=isoD(new Date()),a=seg(F),z=mais(a,6),ai=isoD(a),zi=isoD(z);
  var sem=L.filter(function(o){return o.agd&&NAAG.indexOf(o.status)>-1&&o.agd<=zi&&fim(o)>=ai});
  var fe=sem.filter(function(o){return FECH.indexOf(o.status)>-1});
  var val=fe.reduce(function(s,o){return s+(+o.total||0)},0);
@@ -1747,7 +1754,9 @@ function hero(){
  h.className='v2hero';
  h.innerHTML='<div class="v2ht"><div><small>'+DS[d.getDay()].charAt(0).toUpperCase()+DS[d.getDay()].slice(1)+', '+d.getDate()+' de '+MS[d.getMonth()]+'</small><h1>'+(hoje?hoje+(hoje>1?' serviços hoje':' serviço hoje'):'Dia livre hoje')+'</h1></div>'+
   '<div class="v2ring"><svg viewBox="0 0 86 86"><defs><linearGradient id="v2rgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9b"/><stop offset="1" stop-color="#b08a40"/></linearGradient></defs><circle class="rb" cx="43" cy="43" r="38"/><circle class="rf" cx="43" cy="43" r="38" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/></svg><div><b><em data-n="'+pc+'" style="font-style:normal">0</em>%</b><span>fechado</span></div></div></div>'+
-  '<div class="v2kpis"><button class="v2kpi gold" data-k="s"><b data-n="'+sem.length+'">0</b><span>serviços na semana</span></button><button class="v2kpi" data-k="s"><b data-n="'+Math.round(val)+'" data-f="r">R$ 0</b><span>fechado na semana</span></button><button class="v2kpi" data-k="p"><b data-n="'+pend+'">0</b><span>a confirmar</span></button></div>';
+  '<div class="v2kpis"><button class="v2kpi gold" data-k="s"><b data-n="'+sem.length+'">0</b><span>serviços na semana</span></button><button class="v2kpi" data-k="s"><b data-n="'+Math.round(val)+'" data-f="r">R$ 0</b><span>fechado na semana</span></button><button class="v2kpi" data-k="p"><b data-n="'+pend+'">0</b><span>a confirmar</span></button></div>'+
+  '<div class="v2fix"><div role="group" aria-label="Semana fixa"><button data-fx="0"'+(F?'':' class="on"')+'>Esta semana</button><button data-fx="1"'+(F?' class="on"':'')+'>Próxima semana</button></div><span>'+dm(a)+' a '+dm(z)+'</span></div>';
+  [].forEach.call(h.querySelectorAll('[data-fx]'),function(b){b.onclick=function(){if(window.tzFixa)tzFixa(+b.dataset.fx);v2()}});
  [].forEach.call(h.querySelectorAll('[data-n]'),cnt);
  var rf=h.querySelector('.rf');setTimeout(function(){rf.style.strokeDashoffset=(C*(1-pc/100)).toFixed(1)},RM?0:60);
  [].forEach.call(h.querySelectorAll('[data-k]'),function(b){b.onclick=function(){
@@ -1765,13 +1774,13 @@ function hero(){
 function barras(){
  var h=$('hbar');if(!h)return;
  var L=lista(),wk=[],mx=1;
- for(var w=-5;w<=0;w++){var a=seg(w),z=mais(a,6),ai=isoD(a),zi=isoD(z);
+ var F=fixa();for(var w=F-5;w<=F;w++){var a=seg(w),z=mais(a,6),ai=isoD(a),zi=isoD(z);
   var v=L.filter(function(o){var dt=o.agd||o.dt;return FECH.indexOf(o.status)>-1&&dt&&dt>=ai&&dt<=zi}).reduce(function(s,o){return s+(+o.total||0)},0);
-  wk.push({a:a,z:z,v:v,cur:!w});if(v>mx)mx=v}
+  wk.push({a:a,z:z,v:v,cur:w===F});if(v>mx)mx=v}
  var at=wk[5];
  h.innerHTML='<div class="v2bh"><b>Fechado por semana</b><span>últimas 6, em R$</span></div><div class="v2bw">'+wk.map(function(x,i){
   return '<div class="v2bc'+(x.cur?' cur':'')+'" style="--j:'+i+'"><em>'+(x.v?curto(x.v):'-')+'</em><i style="height:'+Math.max(4,Math.round(96*x.v/mx))+'px"></i><span>'+dm(x.a)+'<br>a '+dm(x.z)+'</span></div>'}).join('')+
-  '</div><div class="v2bt"><span>Esta semana ('+dm(at.a)+' a '+dm(at.z)+')</span><b>'+esc(real(at.v))+'</b></div>';
+  '</div><div class="v2bt"><span>'+(F?'Próxima semana':'Esta semana')+' ('+dm(at.a)+' a '+dm(at.z)+')</span><b>'+esc(real(at.v))+'</b></div>';
 }
 function v2(){try{hero()}catch(e){}try{barras()}catch(e){}}
 window.v2render=v2;
