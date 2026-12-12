@@ -918,3 +918,30 @@ html.orc-aberto { overflow: hidden; }
   .cat-at, .cat-at .ico, .atalhos-tit, .atalhos-tit::after, .barra-cat.on .cat-at { animation: none !important; }
   .cat-at::before { display: none; }
 }
+
+/* Brilho de verniz: as fotos entram foscas e ganham brilho com um reflexo de luz, uma vez, quando aparecem. */
+.anima .revelar :is(.midia, .card-fotos, .oferta-foto) :is(img, video), .anima .revelar.galeria img { filter: saturate(.35) brightness(.62) contrast(.9); transition: filter 1.5s var(--ease) calc(var(--atraso, 0s) + .15s), transform .9s var(--ease); }
+.anima .revelar.visivel :is(.midia, .card-fotos, .oferta-foto) :is(img, video), .anima .revelar.galeria.visivel img { filter: none; }
+.anima .revelar .midia:nth-child(2) :is(img, video) { transition-delay: .3s; } .anima .revelar .midia:nth-child(3) :is(img, video) { transition-delay: .45s; } .anima .revelar .midia:nth-child(n+4) :is(img, video) { transition-delay: .6s; }
+.midia::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,240,205,.42) 48%, rgba(255,255,255,.6) 50%, rgba(255,240,205,.42) 52%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 130% 0; }
+.anima .revelar.visivel .midia::before { animation: verniz 1.6s var(--ease) .35s 1 both; }
+.anima .revelar.visivel .midia:nth-child(2)::before { animation-delay: .55s; } .anima .revelar.visivel .midia:nth-child(n+3)::before { animation-delay: .75s; }
+@keyframes verniz { 0% { opacity: 0; background-position: 130% 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
+
+/* Reflexo dourado que passa uma vez pelo card de serviço quando ele aparece. */
+.card::after, .oferta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(115deg, transparent 38%, rgba(216,176,98,.16) 47%, rgba(255,236,190,.26) 50%, rgba(216,176,98,.16) 53%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 130% 0; }
+.oferta { position: relative; }
+.anima .revelar.visivel:is(.card, .oferta)::after { animation: verniz 1.8s var(--ease) calc(var(--atraso, 0s) + .5s) 1 both; }
+@media (hover: hover) { .anima :is(.card, .oferta):hover::after { animation: verniz 1.2s var(--ease) 0s 1 both; } }
+
+/* Preço "de / por": o risco passa sobre o valor antigo e o novo valor aparece com um leve pulo. */
+.anima .revelar .valor s { text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .55s var(--ease) calc(var(--atraso, 0s) + .7s); }
+.anima .revelar.visivel .valor s { background-size: 100% 1.5px; }
+.anima .revelar.visivel .valor s ~ b { display: inline-block; animation: precoPulo .7s var(--ease) calc(var(--atraso, 0s) + 1.15s) 1 both; }
+@keyframes precoPulo { 0% { transform: scale(.85); opacity: .35; } 55% { transform: scale(1.12); opacity: 1; text-shadow: 0 0 16px rgba(216,176,98,.55); } 100% { transform: none; } }
+
+.pausado .midia::before, .pausado :is(.card, .oferta)::after { animation: none !important; opacity: 0; }
+.pausado .revelar :is(.midia, .card-fotos, .oferta-foto) :is(img, video), .pausado .revelar.galeria img { filter: none; transition: none; }
+.pausado .revelar .valor s { background-size: 100% 1.5px; transition: none; }
+.pausado .revelar .valor s ~ b { animation: none; }
+@media (prefers-reduced-motion: reduce) { .midia::before, .card::after, .oferta::after { display: none; } }

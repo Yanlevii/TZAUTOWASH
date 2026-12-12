@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212k">
+<link rel="stylesheet" href="estilo.css?v=20261212l">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"PPF","serviceType":"PPF","url":"https://yanlevii.github.io/TZAUTOWASH/ppf/","description":"PPF kit básico, frontal, full ou localizado em Fortaleza: película transparente contra riscos leves e o desgaste do uso diário. Veja o que inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"PPF","item":"https://yanlevii.github.io/TZAUTOWASH/ppf/"}]}]}</script>
 </head>
 <body>
@@ -339,7 +339,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212k"></script>
+<script src="dados.js?v=20261212l"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -381,6 +381,17 @@ function natalLigado() {
   }
   return Date.now() <= fim.getTime();
 }
+
+/* Ancoragem: cada categoria mostra do serviço mais completo ao mais básico (ordem em ANCORA, no dados.js). */
+(function aplicarAncora() {
+  if (typeof ANCORA !== 'object' || !ANCORA) return;
+  for (const c of CATEGORIAS) {
+    const ordem = ANCORA[c.id];
+    if (!Array.isArray(ordem)) continue;
+    const pos = id => { const i = ordem.indexOf(id); return i < 0 ? ordem.length : i; };
+    c.servicos = c.servicos.map((s, i) => [s, i]).sort((a, b) => pos(a[0].id) - pos(b[0].id) || a[1] - b[1]).map(x => x[0]);
+  }
+})();
 
 /* Preços */
 function precoTexto(p) {
@@ -625,7 +636,7 @@ const DESENHO = {
   moto: '<svg aria-hidden="true" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="23" r="7"/><circle cx="53" cy="23" r="7"/><path d="M53 23 45 9M41 6.5h7M11 23l12-5M30 21l5 2"/><path d="M3 12.5 16 11l5-3.5h13.5L41 11l5 2.5-6 4.5-6.5 1.5H22l-5-3.5-8-1.5z"/><path d="M23 18h10v5H23z"/></svg>',
 };
 const CAT_ICONE = {
-  combos: '<path d="M12 3l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16.5l8 4 8-4"/>',
+  combos: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.6-3.2-5.5-3.4-5-1s3.2 1 5 1zm0 0c1.6-3.2 5.5-3.4 5-1s-3.2 1-5 1z"/>',
   lavagens: '<path d="M12 3c3.5 4.2 6 7.6 6 10.8a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/>',
   polimentos: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   vitrificacao: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -758,13 +769,16 @@ function ligarCatalogo() {
   if (alvo) alvo.scrollIntoView();
 }
 
-/* Natal: um card por serviço em oferta (com preço promocional ou com destaque de Natal), na ordem do catálogo.
+/* Natal: um card por serviço em oferta (com preço promocional ou com destaque de Natal), da oferta de maior valor para a menor (ancoragem).
    Os tamanhos de veículo viram linhas da tabela de preços do card, no formato "de ~R$ X~ por R$ Y". */
 function natalHTML() {
   const fim = dataFimNatal();
   const servicos = [];
   for (const c of CATEGORIAS) for (const s of c.servicos)
     if (s.natal || (s.p || []).some(l => l[2] != null)) servicos.push(s);
+  /* Ancoragem: a oferta de maior valor primeiro. */
+  const topo = s => Math.max(0, ...(s.p || []).map(l => (l[2] != null ? l[2] : typeof l[1] === 'number' ? l[1] : 0)));
+  servicos.sort((a, b) => topo(b) - topo(a));
   const oferta = s => {
     const titulo = s.natal ? s.natal.titulo : s.titulo || s.nome;
     const linhas = s.p || [], promos = linhas.filter(l => l[2] != null);

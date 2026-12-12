@@ -43,6 +43,21 @@ const OBS_CONDICOES = 'Os valores consideram as condições habituais de uso do 
 const OBS_DURABILIDADE = 'A durabilidade das proteções depende do uso e da manutenção.';
 const OBS_MOTO_POLIMENTO = ['Respeitamos as condições da pintura e dos componentes da motocicleta.', 'Motocicletas de grande porte sob avaliação.'];
 
+/*
+  Ancoragem de preço: em cada categoria, a ordem dos cards no site, do serviço mais completo ao mais básico.
+  Quem vê primeiro o mais completo percebe melhor o valor dos outros. Não muda nenhum preço.
+  Serviço fora da lista aparece depois dos listados, na ordem do catálogo abaixo.
+*/
+const ANCORA = {
+  combos: ['combo-full-protection', 'combo-comfort-protect', 'combo-ceramic', 'combo-novo-de-novo', 'combo-brilho-plus', 'combo-ppf-plus'],
+  lavagens: ['tz-detail-premium', 'tz-detail', 'tz-manutencao'],
+  polimentos: ['polimento-tecnico', 'polimento-comercial', 'polimento-localizado', 'farol-completa', 'farol-express', 'lixamento'],
+  vitrificacao: ['tz-protection', 'vitrificacoes-especificas', 'manutencao-vitrificacao'],
+  higienizacao: ['hig-tecido-com', 'hig-tecido-sem', 'hig-couro', 'impermeabilizacao', 'hig-teto', 'hig-banco', 'pelos'],
+  ppf: ['ppf-full', 'ppf-frontal', 'ppf-kit-basico', 'ppf-localizado'],
+  motos: ['combo-moto-shield', 'moto-polimento-tecnico', 'moto-polimento-comercial', 'moto-vitrificacao', 'moto-ppf-tanque', 'moto-premium', 'moto-detail', 'moto-manutencao'],
+};
+
 const CATEGORIAS = [
   /* Combos TZ: pacotes com preço fechado. cheio = soma dos serviços separados, na mesma ordem de p (null quando não há valor separado confirmado).
      jaInclui: serviços do catálogo que o combo já cobre (não são cobrados de novo). aPartir: valor inicial, sujeito a avaliação.
