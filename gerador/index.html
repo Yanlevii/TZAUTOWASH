@@ -703,7 +703,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212d"></script>
+<script src="../dados.js?v=20261212e"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -1758,7 +1758,7 @@ renderCli();
 function regrasTZ(u){
  if(!u)return REGRAS;
  var q='\"'+u+'\"';
- return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid && uid == "+q+";\n    }\n    match /site/publico {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 60000;\n    }\n    match /site/acesso {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['h', 's', 'v'])\n        && request.resource.data.h is string && request.resource.data.h.size() == 64\n        && request.resource.data.s is string && request.resource.data.s.size() == 32\n        && request.resource.data.v is string && request.resource.data.v.size() < 20;\n    }\n  }\n}";
+ return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid && uid == "+q+";\n    }\n    match /site/publico {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 60000;\n    }\n    match /site/agenda {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 20000;\n    }\n    match /site/acesso {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['h', 's', 'v'])\n        && request.resource.data.h is string && request.resource.data.h.size() == 64\n        && request.resource.data.s is string && request.resource.data.s.size() == 32\n        && request.resource.data.v is string && request.resource.data.v.size() < 20;\n    }\n  }\n}";
 }
 window.regrasTZ=regrasTZ;
 var FBV='10.12.5',REGRAS="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n  }\n}";
@@ -3092,6 +3092,74 @@ window.gesClique=function(a,id,b){
   S.google=g1;window.gesPut(Object.assign({},gesCfg(),{tipo:'cfg',id:'config',google:g1}));salvar('Google salvo.')}
  else if(a==='strc'){copiar(regras(),b,'Copiado')}
  else if(a==='strt'){ERR='';S=null;U.render()}
+ else if(_gc)_gc(a,id,b);
+};
+})();
+</script>
+<script>
+/* ===== Agenda no site: o painel publica em site/agenda só os dias e turnos ocupados (sem nome nem telefone),
+   os dias da semana em que a TZ atende e os dias fechados. O orçamento do site usa isso para o cliente escolher dia e turno. ===== */
+(function(){
+if(!window.gesU||!window.gesV)return;
+var U=window.gesU,PEND=0,ERRA='',ULT='',MSGA='';
+var W=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],LONGO=/polimento|vitrifica|ppf|combo|pel[ií]cula/i;
+function fb(){try{return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length?firebase:null}catch(e){return null}}
+function uid(){var f=fb();try{return f&&f.auth().currentUser?f.auth().currentUser.uid:''}catch(e){return ''}}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function br(d){return d.split('-').reverse().join('/')}
+function hoje(){return iso(new Date())}
+function cfgA(){var a=(window.gesCfg&&gesCfg().agenda)||{};
+ return {dias:Array.isArray(a.dias)?a.dias.filter(function(n){return n>=0&&n<=6}):[1,2,3,4,5,6],
+  fechados:(Array.isArray(a.fechados)?a.fechados:[]).filter(function(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)}).sort()}}
+/* Dia inteiro: mais de um dia, sem horário ou serviço longo. Com horário antes do meio-dia, manhã; depois, tarde. */
+function ocupacao(){
+ var h=new Date(),ini=iso(h),fim=iso(new Date(h.getFullYear(),h.getMonth(),h.getDate()+45)),oc={};
+ function marca(d,v){if(d<ini||d>fim)return;var a=oc[d];oc[d]=!a?v:a===v?a:'d'}
+ (window.ORC||[]).forEach(function(o){
+  if(!o||!o.agd||['Agendado','Confirmado','Em execução'].indexOf(o.status)<0)return;
+  if(o.agf&&o.agf>o.agd){var d=new Date(o.agd+'T12:00:00');for(var k=0;k<31;k++){var s=iso(d);if(s>o.agf)break;marca(s,'d');d.setDate(d.getDate()+1)}return}
+  var nomes=(o.itens||[]).map(function(x){return x.n}).join(' ');
+  if(!o.agh||LONGO.test(nomes)){marca(o.agd,'d');return}
+  marca(o.agd,parseInt(o.agh,10)<12?'m':'t')});
+ return oc;
+}
+function conteudo(){var c=cfgA(),h=hoje();return JSON.stringify({dias:c.dias,fechados:c.fechados.filter(function(d){return d>=h}),ocup:ocupacao()})}
+function publicar(forca){
+ if(!uid())return Promise.resolve(false);
+ var j=conteudo(),ant='';try{ant=localStorage.getItem('tz-agpub')||''}catch(e){}
+ if(!forca&&j===ant&&!ERRA)return Promise.resolve(true);
+ return fb().firestore().collection('site').doc('agenda').set({json:j,em:fb().firestore.FieldValue.serverTimestamp()})
+  .then(function(){try{localStorage.setItem('tz-agpub',j)}catch(e){}ERRA='';ULT=new Date().toTimeString().slice(0,5);return true})
+  .catch(function(e){ERRA=(e&&e.code)==='permission-denied'?'regra':'rede';return false});
+}
+window.gesAgendaJson=conteudo;
+function agendar(){clearTimeout(PEND);PEND=setTimeout(function(){publicar(false).then(function(){if(document.getElementById('agbox'))U.render()})},2500)}
+var _rh=window.renderHist;if(typeof _rh==='function')window.renderHist=function(){var r=_rh.apply(this,arguments);try{agendar()}catch(e){}return r};
+function html(){
+ var c=cfgA(),h=hoje(),fut=c.fechados.filter(function(d){return d>=h}),s='<h2>Agenda no site</h2><div class="card" id="agbox">';
+ s+='<div class="note" style="text-align:left">No orçamento do site, o cliente escolhe o dia e o turno que prefere. O site mostra só os dias e turnos já ocupados por serviços agendados, confirmados ou em execução, sem nome nem telefone. Polimento, vitrificação, PPF, combos, serviços de mais de um dia e os sem horário ocupam o dia inteiro. O horário sempre é confirmado por você no WhatsApp.</div>';
+ s+='<label class="gsovt">Dias em que você atende</label><div>'+W.map(function(n,i){return '<label class="gsck" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-agd="'+i+'"'+(c.dias.indexOf(i)>-1?' checked':'')+'>'+n+'</label>'}).join('')+'</div>';
+ s+='<label class="gsovt">Dias fechados (feriado, folga)</label><div class="gsl">'+(fut.length?fut.map(function(d){return '<div class="gsi"><div class="tx"><b>'+br(d)+'</b><small>'+W[new Date(d+'T12:00:00').getDay()]+'</small></div><div class="ac"><button data-a="agfx" data-id="'+d+'">Abrir de novo</button></div></div>'}).join(''):'<div class="gsemp">Nenhum dia fechado.</div>')+'</div>';
+ s+='<div class="g2" style="margin-top:8px;align-items:end"><div><label>Fechar um dia</label><input type="date" id="agfd" min="'+h+'"></div><div><button class="sec" data-a="agfa">Fechar este dia</button></div></div>';
+ s+='<div class="gsadd"><button class="cta" data-a="agsv">Salvar agenda</button></div>';
+ var st=ERRA==='regra'?'Falta atualizar as regras do Firebase para a agenda aparecer no site. <button class="btn sm" data-a="agrc">Copiar regras novas</button><br>No console do Firebase: Firestore Database, Regras, apague o que estiver lá, cole e publique.':
+  ERRA==='rede'?'Não consegui publicar a agenda agora. Ela tenta de novo quando a lista de orçamentos muda.':
+  !uid()?'Entre com a sua conta Google na nuvem do painel para a agenda ir para o site.':ULT?'Agenda publicada no site às '+ULT+'.':'A agenda vai para o site sozinha quando um orçamento é agendado, remarcado ou muda de status.';
+ s+='<div class="msg" id="agm">'+(MSGA?MSGA+'<br>':'')+st+'</div></div>';
+ return s;
+}
+var _site=window.gesV.site;
+window.gesV.site=function(){return _site.apply(this,arguments)+html()};
+function salvarCfg(a,msg){
+ window.gesPut(Object.assign({},gesCfg(),{tipo:'cfg',id:'config',agenda:a}));
+ MSGA=msg;publicar(true).then(function(){U.render()});
+}
+var _gc=window.gesClique;
+window.gesClique=function(a,id,b){
+ if(a==='agsv'){var d=[].map.call(document.querySelectorAll('#agbox [data-agd]:checked'),function(e){return +e.dataset.agd});if(!d.length){MSGA='Marque pelo menos um dia da semana.';U.render();return}var c=cfgA();c.dias=d;salvarCfg(c,'Agenda salva.')}
+ else if(a==='agfa'){var v=(document.getElementById('agfd')||{}).value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){MSGA='Escolha o dia que vai fechar.';U.render();return}var c2=cfgA();if(c2.fechados.indexOf(v)<0)c2.fechados.push(v);c2.fechados.sort();salvarCfg(c2,br(v)+' fechado no site.')}
+ else if(a==='agfx'){var c3=cfgA();c3.fechados=c3.fechados.filter(function(x){return x!==id});salvarCfg(c3,br(id)+' aberto de novo.')}
+ else if(a==='agrc'){var t=window.regrasTZ?regrasTZ(uid()):'';try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado'})}catch(e){}}
  else if(_gc)_gc(a,id,b);
 };
 })();

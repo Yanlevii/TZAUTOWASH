@@ -835,3 +835,17 @@ html.orc-aberto { overflow: hidden; }
 .cat-pagina a, .card-pagina { display: inline-flex; align-items: center; gap: 6px; color: #d8b062; font: 600 14px/1.3 var(--f-txt); text-decoration: none; border-bottom: 1px solid rgba(216,176,98,.35); padding-bottom: 2px; }
 .cat-pagina a:hover, .card-pagina:hover { border-bottom-color: #d8b062; }
 .card-pagina { align-self: center; margin-top: 4px; min-height: 32px; }
+/* Dia e turno preferidos no orçamento */
+.dias-op { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.dia { flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 62px; min-height: 58px; border-radius: 12px; border: 1px solid var(--line2); background: #0a0a0c; color: var(--txt); font: 500 13px/1 var(--f-txt); cursor: pointer; transition: border-color .2s, background .2s; }
+.dia small { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; }
+.dia:hover:not(:disabled) { border-color: rgba(216,176,98,.5); }
+.dia[aria-pressed="true"] { border-color: var(--ouro); background: var(--ouro-bg); color: var(--ouro2); }
+.dia[aria-pressed="true"] small { color: var(--ouro2); }
+.dia:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.dia:focus-visible, .turno:focus-visible { outline: 2px solid var(--ouro2); outline-offset: 2px; }
+.turno-op { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
+.turno { cursor: pointer; }
+.turno[aria-pressed="true"] span { border-color: var(--ouro); background: var(--ouro-bg); color: var(--ouro2); }
+.turno:disabled { cursor: not-allowed; }
+.turno:disabled span { opacity: .4; }

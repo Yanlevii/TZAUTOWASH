@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212d">
+<link rel="stylesheet" href="estilo.css?v=20261212e">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Higienização","serviceType":"Higienização","url":"https://yanlevii.github.io/TZAUTOWASH/higienizacao/","description":"Higienização de bancos de tecido e couro, teto, impermeabilização e remoção de pelos em Fortaleza, a domicílio ou no nosso espaço. Veja os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"Higienização","item":"https://yanlevii.github.io/TZAUTOWASH/higienizacao/"}]}]}</script>
 </head>
 <body>
@@ -278,7 +278,13 @@
             <p class="nota" id="notaLocal">No seu endereço, o local precisa ter ponto de água e energia elétrica.</p>
           </fieldset>
           <label class="campo" id="campoBairro"><span>Bairro <span class="opc">(opcional)</span></span><input id="bairro" maxlength="60"></label>
-          <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta, melhor dia e horário"></textarea></label>
+          <fieldset class="quando" id="caixaQuando">
+            <legend>Quando prefere? <span class="opc">(opcional)</span></legend>
+            <div class="dias-op" id="diasOp" role="group" aria-label="Dia"></div>
+            <div class="tipos-op turno-op" id="turnoOp" role="group" aria-label="Turno" hidden></div>
+            <p class="nota" id="notaQuando">A TZ confirma o horário com você pelo WhatsApp.</p>
+          </fieldset>
+          <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta"></textarea></label>
           <button class="btn btn-zap" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg>Enviar pelo WhatsApp</button>
           <p class="zap-alt" id="zapAlt" hidden>O WhatsApp não abriu? <a id="zapAltLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">Abrir a conversa com a mensagem pronta</a></p>
         </form>
@@ -297,7 +303,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212d"></script>
+<script src="dados.js?v=20261212e"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1034,7 +1040,79 @@ function atualizarTudo() {
   montarSugestoes(c);
   montarPagamento(c && c.total);
   contarOrc();
+  montarQuando();
 }
+/* Dia e turno preferidos. O painel publica em site/agenda só os dias e turnos ocupados (sem nomes), os dias da semana
+   em que a TZ atende e os dias fechados. Sem essa informação, os dias aparecem todos e a TZ confirma pelo WhatsApp. */
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+let AGENDA = null;
+const QUANDO = { dia: '', turno: '' };
+const dataIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function validarAgenda(o) {
+  if (!o || typeof o !== 'object') return null;
+  const dias = Array.isArray(o.dias) ? o.dias.filter(n => Number.isInteger(n) && n >= 0 && n <= 6) : [1, 2, 3, 4, 5, 6];
+  const fechados = (Array.isArray(o.fechados) ? o.fechados : []).filter(dataOk).slice(0, 120);
+  const ocup = {};
+  if (o.ocup && typeof o.ocup === 'object') for (const [d, v] of Object.entries(o.ocup)) if (dataOk(d) && ['m', 't', 'd'].includes(v)) ocup[d] = v;
+  return { dias, fechados, ocup };
+}
+function lerAgenda() {
+  if (!('fetch' in window)) return;
+  fetch(NUVEM.replace('/site/publico?', '/site/agenda?'), { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (!d) return;
+      try { AGENDA = validarAgenda(JSON.parse((((d.fields || {}).json || {}).stringValue) || 'null')); } catch (e) { AGENDA = null; }
+      montarQuando();
+    })
+    .catch(() => {});
+}
+/* Polimento, vitrificação, PPF, combos e serviços de "1 dia" ocupam o dia inteiro. */
+function servicoLongo() {
+  const ids = [$('servico').value, ...MAIS];
+  return ids.some(id => {
+    const it = ITENS[id];
+    return it && (['polimentos', 'vitrificacao', 'ppf', 'combos'].includes(it.cat.id) || /dia/i.test((it.servico && it.servico.tempo) || ''));
+  });
+}
+function montarQuando() {
+  const box = $('diasOp'), tb = $('turnoOp');
+  if (!box) return;
+  const ag = AGENDA || { dias: [1, 2, 3, 4, 5, 6], fechados: [], ocup: {} }, longo = servicoLongo(), dias = [];
+  const d = new Date();
+  for (let i = 1; dias.length < 14 && i < 40; i++) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), iso = dataIso(x);
+    if (!ag.dias.includes(x.getDay()) || ag.fechados.includes(iso)) continue;
+    const oc = ag.ocup[iso] || '';
+    dias.push({ iso, x, oc, livre: !(oc === 'd' || (longo && oc)) });
+  }
+  if (QUANDO.dia && !dias.some(k => k.iso === QUANDO.dia && k.livre)) { QUANDO.dia = ''; QUANDO.turno = ''; }
+  box.innerHTML = dias.map(k => `<button type="button" class="dia" data-dia="${k.iso}" aria-pressed="${QUANDO.dia === k.iso}"${k.livre ? '' : ' disabled'} aria-label="${SEMANA[k.x.getDay()]}, ${k.x.getDate()}/${k.x.getMonth() + 1}${k.livre ? '' : ', ocupado'}"><small>${SEMANA[k.x.getDay()]}</small><b>${String(k.x.getDate()).padStart(2, '0')}/${String(k.x.getMonth() + 1).padStart(2, '0')}</b></button>`).join('');
+  const sel = dias.find(k => k.iso === QUANDO.dia);
+  if (sel && !longo) {
+    if (QUANDO.turno === 'dia' || (QUANDO.turno === 'm' && sel.oc === 'm') || (QUANDO.turno === 't' && sel.oc === 't')) QUANDO.turno = '';
+    tb.innerHTML = [['m', 'Manhã'], ['t', 'Tarde']].map(([v, n]) => `<button type="button" class="chip turno" data-turno="${v}" aria-pressed="${QUANDO.turno === v}"${sel.oc === v ? ' disabled' : ''}><span>${n}${sel.oc === v ? ' (ocupado)' : ''}</span></button>`).join('');
+    tb.hidden = false;
+  } else {
+    tb.hidden = true;
+    tb.innerHTML = '';
+    QUANDO.turno = sel ? 'dia' : '';
+  }
+  $('notaQuando').textContent = sel && longo ? 'Esse serviço ocupa o dia inteiro. A TZ confirma o horário com você pelo WhatsApp.'
+    : AGENDA ? 'Os dias apagados já estão ocupados. A TZ confirma o horário com você pelo WhatsApp.' : 'A TZ confirma o horário com você pelo WhatsApp.';
+}
+function quandoTexto() {
+  if (!QUANDO.dia) return '';
+  const x = new Date(QUANDO.dia + 'T12:00:00');
+  return `${SEMANA[x.getDay()]}, ${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}${QUANDO.turno === 'm' ? ', manhã' : QUANDO.turno === 't' ? ', tarde' : QUANDO.turno === 'dia' ? ', dia inteiro' : ''} (a confirmar)`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#diasOp [data-dia], #turnoOp [data-turno]');
+  if (!b || b.disabled) return;
+  if (b.dataset.dia) { QUANDO.dia = QUANDO.dia === b.dataset.dia ? '' : b.dataset.dia; QUANDO.turno = ''; }
+  else QUANDO.turno = QUANDO.turno === b.dataset.turno ? '' : b.dataset.turno;
+  montarQuando();
+});
 function mensagem() {
   const tipo = tipoAtual(), id = $('servico').value;
   const descricao = x => `${x.item.nome}${ehVeiculo(x.v.rot) ? ` (${x.v.rot})` : ''}: ${x.pac ? `${x.mostra} (no pacote)` : x.v.completo}${!x.pac && x.v.rot && !ehVeiculo(x.v.rot) ? ` (${x.v.rot.toLowerCase()})` : ''}`;
@@ -1056,6 +1134,8 @@ function mensagem() {
   const noEspaco = (document.querySelector('input[name="local"]:checked') || {}).value === 'espaco';
   linhas.push(noEspaco ? `Local: no espaço TZ (${EMPRESA.endereco})` : 'Local: no meu endereço');
   if (bairro && !noEspaco) linhas.push(`Bairro: ${bairro}`);
+  const quando = quandoTexto();
+  if (quando) linhas.push(`Preferência de horário: ${quando}`);
   if (obs) linhas.push(`Observações: ${obs}`);
   const origem = origemTexto();
   if (origem) linhas.push(`Origem: ${origem}`);
@@ -1869,6 +1949,7 @@ function iniciar() {
   ROTULOS_VEICULO = [HS, SC, SUV, CAM];
   registrarItens();
   lerPublico();
+  lerAgenda();
   ligarContatos();
   dadosEstruturados();
   $('passos').innerHTML = PASSOS.map(([t, d], i) => `<li class="passo"><span class="passo-n" aria-hidden="true">${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('');
