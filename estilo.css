@@ -818,3 +818,11 @@ html.orc-aberto { overflow: hidden; }
 .combo-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
 .combo-acoes .btn { justify-content: center; text-align: center; }
 @media (max-width: 380px) { .combo-acoes { grid-template-columns: 1fr; } }
+/* Nota e botões do Perfil no Google (seção de clientes) */
+.google-nota { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 18px 20px; border: 1px solid var(--line2); border-radius: 18px; background: rgba(255,255,255,.02); }
+.google-nota[hidden] { display: none; }
+.gn-nota { margin: 0; color: var(--mut); font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gn-nota b { color: var(--txt); font-size: 18px; }
+.gn-estrelas { color: #d8b062; letter-spacing: 2px; font-size: 18px; }
+.gn-estrelas i { font-style: normal; color: rgba(255,255,255,.18); }
+.gn-acoes { display: flex; flex-wrap: wrap; gap: 10px; }

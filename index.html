@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212b">
+<link rel="stylesheet" href="estilo.css?v=20261212c">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -211,6 +211,7 @@
           <blockquote><p>O serviço ficou muito bom, gostei muito.</p><footer>Lavagem detalhada</footer></blockquote>
         </li>
       </ul>
+      <div class="google-nota" id="googleNota" hidden></div>
     </div>
   </section>
 
@@ -372,7 +373,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212b"></script>
+<script src="dados.js?v=20261212c"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -841,6 +842,7 @@ function natalHTML() {
 function montarPagina() {
   aplicarCombos();
   registrarItens();
+  montarGoogle();
   natal = natalLigado();
   $('pillNatal').hidden = !natal;
   const links = [];
@@ -1340,9 +1342,33 @@ function hojeISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+/* Só links do próprio Google entram (perfil e pedido de avaliação). */
+function urlGoogle(u) {
+  try {
+    const x = new URL(String(u || '').trim());
+    return x.protocol === 'https:' && /(^|\.)google\.[a-z.]+$|^g\.page$|^maps\.app\.goo\.gl$|^goo\.gl$|^g\.co$/.test(x.hostname) ? x.href : '';
+  } catch (e) { return ''; }
+}
+/* Nota e botões do Perfil no Google, na seção de clientes. Some quando não há link salvo no painel. */
+function montarGoogle() {
+  const el = $('googleNota'), g = PUB.google;
+  if (!el) return;
+  el.hidden = !g;
+  if (!g) { el.innerHTML = ''; return; }
+  const cheias = Math.round(g.nota), estrelas = g.nota ? '<span class="gn-estrelas" aria-hidden="true">' + '★'.repeat(cheias) + '<i>' + '★'.repeat(5 - cheias) + '</i></span>' : '';
+  const nota = g.nota ? `<p class="gn-nota">${estrelas}<b>${String(g.nota).replace('.', ',')}</b> no Google${g.qtd ? ` · ${g.qtd} ${g.qtd === 1 ? 'avaliação' : 'avaliações'}` : ''}</p>` : '<p class="gn-nota">A TZ Auto Wash também está no Google.</p>';
+  el.innerHTML = nota + '<div class="gn-acoes">' +
+    (g.perfil ? `<a class="btn btn-p" href="${esc(g.perfil)}" target="_blank" rel="noopener">Ver no Google</a>` : '') +
+    (g.avaliar ? `<a class="btn btn-p btn-ouro" href="${esc(g.avaliar)}" target="_blank" rel="noopener">Avaliar a TZ no Google</a>` : '') + '</div>';
+}
 function validarPublico(o) {
-  const r = { pacotes: [], fotosNatal: {}, pixel: '', combos: {} };
+  const r = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, google: null };
   if (!o || typeof o !== 'object') return r;
+  if (o.google && typeof o.google === 'object') {
+    const g = o.google, n = Math.round(Number(g.nota) * 10) / 10, q = parseInt(g.qtd, 10);
+    const x = { perfil: urlGoogle(g.perfil), avaliar: urlGoogle(g.avaliar), nota: n >= 1 && n <= 5 ? n : 0, qtd: q > 0 && q < 100000 ? q : 0 };
+    if (x.perfil || x.avaliar) r.google = x;
+  }
   if (o.combos && typeof o.combos === 'object') for (const [k, v] of Object.entries(o.combos)) {
     const s = comboBase(k);
     if (!s || !v || typeof v !== 'object') continue;
@@ -1566,7 +1592,7 @@ function dadosEstruturados() {
     address: { '@type': 'PostalAddress', streetAddress: EMPRESA.endereco, addressLocality: EMPRESA.cidade.split(' - ')[0], addressRegion: 'CE', addressCountry: 'BR' },
     telephone: '+' + EMPRESA.whatsapp,
     areaServed: { '@type': 'City', name: EMPRESA.cidade.split(' - ')[0] },
-    sameAs: [`https://www.instagram.com/${EMPRESA.instagram}/`],
+    sameAs: [`https://www.instagram.com/${EMPRESA.instagram}/`].concat(PUB.google && PUB.google.perfil ? [PUB.google.perfil] : []),
   });
   document.head.appendChild(s);
 }

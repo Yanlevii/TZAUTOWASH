@@ -703,7 +703,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212b"></script>
+<script src="../dados.js?v=20261212c"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -2289,6 +2289,10 @@ function salvarCfg(){
  ABRE=false;put(c).then(function(){toast('Ajustes salvos.')});
 }
 window.gesCfg=function(){return G.cfg};
+/* Pedido de avaliação no Google: só para serviço feito, com telefone e link salvo na aba Site. */
+window.gesAvalLink=function(o){var g=(G.cfg&&G.cfg.google)||{},l=g.avaliar||g.perfil,d=String(o&&o.tel||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);
+ if(!l||!o||o.status!=='Executado'||d.length<10)return '';var n=String(o.cli||'').trim().split(/\s+/)[0];
+ return 'https://wa.me/55'+d+'?text='+encodeURIComponent('Oi'+(n?', '+n:'')+'! Obrigado por confiar na TZ Auto Wash. Se puder, deixa sua avaliação no Google, ajuda muito: '+l)};
 window.gesU={put:put,del:del,render:render,toast:toast,nv:nv,n2:n2,fq:fq,taxa:taxa,liq:liq,ir:ir,kpi:kpi,opt:opt,recOrc:recOrc,mes:mes,periodo:periodo,MES:MES};
 
 /* ---- cliques ---- */
@@ -2508,6 +2512,7 @@ function osRender(){
  var fd0=String(o.tel||'').replace(/\D/g,'');if(fd0.length>11&&fd0.indexOf('55')===0)fd0=fd0.slice(2);
  if(window.gesFotosHtml&&fd0.length>=10)h+='<label class="gsovt">Fotos de antes e depois</label>'+gesFotosHtml(fd0,o.id)+gesFotoInputs(fd0,o.id);
  h+='<label class="gsovt">Observações técnicas</label><textarea id="goobs" rows="3">'+esc(os.obs||'')+'</textarea>';
+ var av=window.gesAvalLink&&gesAvalLink(o);if(av)h+='<label class="gsovt">Avaliação no Google</label><a class="sec" style="display:block;text-align:center;text-decoration:none" data-o="aval" href="'+esc(av)+'" target="_blank" rel="noopener">'+(o.av?'Pedir avaliação de novo':'Pedir avaliação no WhatsApp')+'</a>'+(o.av?'<div class="note" style="text-align:left">Pedido enviado em '+new Date(o.av).toLocaleDateString('pt-BR')+'.</div>':'');
  h+='<button class="cta" data-o="s">Salvar ordem de serviço</button>'+(o.status!=='Executado'?'<button class="sec" data-o="conc">Salvar e marcar como feito</button>':'')+'<div class="msg" id="gom"></div></div>';
  ov.innerHTML=h;
 }
@@ -2536,6 +2541,7 @@ document.addEventListener('click',function(e){
   else if(a==='baixa'){baixar(1)}
   else if(a==='desf'){baixar(-1)}
   else if(a==='s'){osSalvar().then(function(){U.toast('Ordem de serviço salva.')})}
+  else if(a==='aval'){osSalvar({av:Date.now()}).then(osRender)}
   else if(a==='conc'){osSalvar({status:'Executado'}).then(function(){U.toast('Serviço marcado como feito.');osRender()})}
   return}
  var c=e.target.closest('[data-os]');if(c){e.preventDefault();abrirOS(c.dataset.os);return}
@@ -2733,7 +2739,7 @@ function fRender(){
  h+='<div class="gsk">'+U.kpi('Serviços feitos',String(feitos.length),'',brl(U.n2(tot)))+U.kpi('Já pagou',brl(U.n2(pago)),'pos')+U.kpi('Falta pagar',brl(U.n2(pend)),pend>0?'neg':'')+'</div>';
  h+='<label class="gsovt">Como chegou</label><div class="g2"><select id="fxo"><option value="">Não sei</option>'+U.opt(ORIG,c.origem||'')+'</select><input id="fxi" placeholder="Indicado por (nome ou telefone)" value="'+esc(c.indic||'')+'"></div>'+
   (ind.length?'<div class="note" style="text-align:left">Indicou '+ind.length+(ind.length===1?' cliente: ':' clientes: ')+esc(ind.map(function(x){return x.nome||x.tel}).join(', '))+'</div>':'')+'<button class="btn sm" data-fxa="sorig" style="margin-top:8px">Salvar origem</button>';
- h+='<label class="gsovt">Serviços e orçamentos</label><div class="gsl">'+(os.length?os.map(function(o){var r=U.recOrc(o.id);return '<div class="gsi wrap"><div class="tx"><b>Nº '+esc(o.num||'')+' · '+esc((o.itens||[]).map(function(x){return x.n}).join(', ')||'Sem serviço')+'</b><small>'+(o.agd?fd(o.agd):'sem data')+' · '+esc(o.status||'')+(o.status==='Executado'?(r>=(+o.total||0)-0.009?' · pago':' · falta '+brl(U.n2((+o.total||0)-r))):'')+'</small></div><span class="v">'+brl(+o.total||0)+'</span><div class="ac"><button data-fxa="ab" data-id="'+o.id+'">Abrir</button>'+(o.status!=='Recusado'?'<button data-os="'+o.id+'">OS</button>':'')+'</div></div>'}).join(''):'<div class="gsemp">Nenhum orçamento ainda.</div>')+'</div>';
+ h+='<label class="gsovt">Serviços e orçamentos</label><div class="gsl">'+(os.length?os.map(function(o){var r=U.recOrc(o.id);return '<div class="gsi wrap"><div class="tx"><b>Nº '+esc(o.num||'')+' · '+esc((o.itens||[]).map(function(x){return x.n}).join(', ')||'Sem serviço')+'</b><small>'+(o.agd?fd(o.agd):'sem data')+' · '+esc(o.status||'')+(o.status==='Executado'?(r>=(+o.total||0)-0.009?' · pago':' · falta '+brl(U.n2((+o.total||0)-r))):'')+'</small></div><span class="v">'+brl(+o.total||0)+'</span><div class="ac"><button data-fxa="ab" data-id="'+o.id+'">Abrir</button>'+(o.status!=='Recusado'?'<button data-os="'+o.id+'">OS</button>':'')+(window.gesAvalLink&&gesAvalLink(o)&&!o.av?'<button data-os="'+o.id+'">Pedir avaliação</button>':'')+'</div></div>'}).join(''):'<div class="gsemp">Nenhum orçamento ainda.</div>')+'</div>';
  if(pg.length)h+='<label class="gsovt">Pagamentos</label><div class="gsl">'+pg.map(function(f){return '<div class="gsi"><div class="tx"><b>'+esc(f.desc||'Pagamento')+'</b><small>'+fd(f.dt)+(f.forma?' · '+esc(f.forma):'')+'</small></div><span class="v r">'+brl(+f.valor||0)+'</span></div>'}).join('')+'</div>';
  var lm=lembretes().filter(function(r){return r.d===d});
  if(lm.length)h+='<label class="gsovt">Manutenção</label><div class="gsl">'+lm.map(function(r){var txt='Oi, '+(String(r.nome||'').split(' ')[0]||'tudo bem')+'! Aqui é da TZ Auto Wash. Sua '+r.serv.toLowerCase()+' foi feita em '+fd(r.feito)+' e já está na época da revisão. Quer agendar um horário?';
@@ -2891,7 +2897,10 @@ function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1
 function br(t){return t?t.split('-').reverse().join('/'):''}
 function numero(t){var v=parseFloat(String(t==null?'':t).replace(/\./g,'').replace(',','.'));return v>0?Math.round(v*100)/100:0}
 function fotoSrc(f){return '../assets/fotos/'+f+'.jpg'}
-function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{}}}
+function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{},google:gNorm(o.google)}}
+/* Perfil da Empresa no Google: links só do Google, nota de 1 a 5 e número de avaliações. */
+function gUrl(u){u=String(u||'').trim();try{var x=new URL(u);return x.protocol==='https:'&&/(^|\.)google\.[a-z.]+$|^g\.page$|^maps\.app\.goo\.gl$|^goo\.gl$|^g\.co$/.test(x.hostname)?x.href:''}catch(e){return ''}}
+function gNorm(g){g=g&&typeof g==='object'?g:{};var n=Math.round((+String(g.nota||'').replace(',','.')||0)*10)/10,q=parseInt(g.qtd,10)||0;return {perfil:gUrl(g.perfil),avaliar:gUrl(g.avaliar),nota:n>=1&&n<=5?n:0,qtd:q>0&&q<100000?q:0}}
 function fb(){try{return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length?firebase:null}catch(e){return null}}
 function uid(){var f=fb();try{return f&&f.auth().currentUser?f.auth().currentUser.uid:''}catch(e){return ''}}
 function ref(){return fb().firestore().collection('site').doc('publico')}
@@ -3032,6 +3041,14 @@ gesV.site=function(){
  h+='<div class="note" style="text-align:left">O site mostra o preço cheio riscado, o preço do combo, a porcentagem e a economia quando o preço cheio está preenchido. Serviços que o combo já inclui não são cobrados de novo no site nem no gerador. Combos não se somam às ofertas de Natal. Para mudar o que o combo inclui no cálculo (o que não é cobrado de novo), me peça.</div></div>';
  h+='<h2>Fotos das ofertas de Natal</h2><div class="card"><div class="gsl">'+NATAL.map(function(s){var f=S.fotosNatal[s.id]||s.fotoOferta||'';
   return '<div class="gsi"><img class="stmini" src="'+(f?fotoSrc(f):'')+'" alt="" loading="lazy"'+(f?'':' hidden')+'><div class="tx"><b>'+esc(s.natal?s.natal.titulo:s.titulo||s.nome)+'</b><small>'+(S.fotosNatal[s.id]?'Foto escolhida por você':'Foto padrão do site')+'</small></div><div class="ac"><button data-a="snf" data-id="'+s.id+'">Trocar foto</button></div></div>'+(NF===s.id?fotos('snp',f)+'<div class="gsadd"><button class="sec" data-a="snr" data-id="'+s.id+'">Voltar à foto padrão</button><button class="sec" data-a="snx">Fechar</button></div>':'')}).join('')+'</div></div>';
+ var gg=S.google||gNorm({}),gc=(gesCfg().google)||{};
+ if(!gg.perfil&&gc.perfil)gg=gNorm(gc);
+ h+='<h2>Google</h2><div class="card"><div class="gsf" style="margin:0" id="stgf">'+
+  '<label>Link do seu Perfil da Empresa no Google</label><input id="stggp" inputmode="url" value="'+esc(gg.perfil)+'" placeholder="https://maps.app.goo.gl/...">'+
+  '<label>Link para o cliente avaliar</label><input id="stgga" inputmode="url" value="'+esc(gg.avaliar)+'" placeholder="https://g.page/r/.../review">'+
+  '<div class="g2"><div><label>Nota no Google</label><input id="stggn" inputmode="decimal" value="'+(gg.nota?String(gg.nota).replace('.',','):'')+'" placeholder="Ex.: 4,9"></div><div><label>Nº de avaliações</label><input id="stggq" inputmode="numeric" value="'+(gg.qtd||'')+'" placeholder="Ex.: 23"></div></div>'+
+  '<div class="gsadd"><button class="cta" data-a="stgs">Salvar Google</button></div><div class="msg" id="stgm"></div></div>'+
+  '<div class="note" style="text-align:left">Com o link do perfil, o site mostra a nota e os botões Ver no Google e Avaliar. O link de avaliação fica no seu perfil do Google, em Pedir avaliações. Na ordem de serviço e na ficha do cliente aparece o botão Pedir avaliação, que abre o WhatsApp com a mensagem pronta para você enviar.</div></div>';
  h+='<h2>Meta Pixel</h2><div class="card"><div class="gsf" style="margin:0"><label>ID do Pixel</label><input id="stpx" inputmode="numeric" maxlength="20" value="'+esc(S.pixel)+'" placeholder="Ex.: 1234567890123456"><div class="gsadd"><button class="cta" data-a="stps">Salvar Pixel</button>'+(S.pixel?'<button class="sec" data-a="stpd">Desligar Pixel</button>':'')+'</div><div class="msg" id="stpm"></div></div>';
  h+='<div class="note" style="text-align:left">O ID fica no Gerenciador de Eventos da Meta. Pela LGPD, o Pixel só carrega depois que o visitante toca em Aceitar no aviso de cookies, e ele pode mudar de ideia no rodapé. O site mede: visitas, serviço aberto, adicionado ao orçamento, orçamento começado, toque no WhatsApp e orçamento enviado. A origem do visitante (link do anúncio, Instagram, Google) vai junto na mensagem do orçamento.</div></div>';
  return h;
@@ -3068,6 +3085,11 @@ window.gesClique=function(a,id,b){
  else if(a==='snr'){delete S.fotosNatal[id];NF=null;salvar('Foto padrão de volta.')}
  else if(a==='stps'){var v=(document.getElementById('stpx').value||'').replace(/\D/g,'');if(!/^\d{8,20}$/.test(v)){document.getElementById('stpm').textContent='O ID do Pixel tem só números, de 8 a 20 dígitos.';return}S.pixel=v;salvar('Pixel salvo.')}
  else if(a==='stpd'){S.pixel='';salvar('Pixel desligado.')}
+ else if(a==='stgs'){var g0={perfil:document.getElementById('stggp').value,avaliar:document.getElementById('stgga').value,nota:document.getElementById('stggn').value,qtd:document.getElementById('stggq').value},g1=gNorm(g0),gm=document.getElementById('stgm');
+  if(String(g0.perfil).trim()&&!g1.perfil){gm.textContent='O link do perfil precisa ser do Google (maps.app.goo.gl, g.page ou google.com).';return}
+  if(String(g0.avaliar).trim()&&!g1.avaliar){gm.textContent='O link de avaliação precisa ser do Google (g.page ou google.com).';return}
+  if(String(g0.nota).trim()&&!g1.nota){gm.textContent='A nota vai de 1 a 5.';return}
+  S.google=g1;window.gesPut(Object.assign({},gesCfg(),{tipo:'cfg',id:'config',google:g1}));salvar('Google salvo.')}
  else if(a==='strc'){copiar(regras(),b,'Copiado')}
  else if(a==='strt'){ERR='';S=null;U.render()}
  else if(_gc)_gc(a,id,b);
