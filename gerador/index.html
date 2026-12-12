@@ -480,6 +480,7 @@ header{position:relative}
 .gsfo button.ok{background:#b33}
 .gsup{display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:8px}
 .gsbig{text-align:center;text-decoration:none}
+.gsadd .v2wa.gsbig{display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:1rem;font-weight:500;padding:12px}
 .gsck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--fg);padding:8px 0;border-bottom:1px solid var(--ln);margin:0}
 .gsck input:checked{accent-color:var(--gold)}
 .v2os{background:none;border:1px solid var(--gold);color:var(--g2);border-radius:8px;padding:7px 11px;font:inherit;font-size:.82rem;cursor:pointer}
@@ -1932,8 +1933,8 @@ function hero(){
  h.innerHTML='<div class="v2ht"><div><small>'+DS[d.getDay()].charAt(0).toUpperCase()+DS[d.getDay()].slice(1)+', '+d.getDate()+' de '+MS[d.getMonth()]+'</small><h1>'+(hoje?hoje+(hoje>1?' serviços hoje':' serviço hoje'):'Dia livre hoje')+'</h1></div>'+
   '<div class="v2ring"><svg viewBox="0 0 86 86"><defs><linearGradient id="v2rgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9b"/><stop offset="1" stop-color="#b08a40"/></linearGradient></defs><circle class="rb" cx="43" cy="43" r="38"/><circle class="rf" cx="43" cy="43" r="38" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/></svg><div><b><em data-n="'+pc+'" style="font-style:normal">0</em>%</b><span>fechado</span></div></div></div>'+
   '<div class="v2kpis"><button class="v2kpi gold" data-k="s"><b data-n="'+sem.length+'">0</b><span>serviços na semana</span></button><button class="v2kpi" data-k="s"><b data-n="'+Math.round(val)+'" data-f="r">R$ 0</b><span>fechado na semana</span></button><button class="v2kpi" data-k="p"><b data-n="'+pend+'">0</b><span>a confirmar</span></button></div>'+
-  '<div class="v2fix"><div role="group" aria-label="Semana fixa"><button data-fx="0"'+(F?'':' class="on"')+'>Esta semana</button><button data-fx="1"'+(F?' class="on"':'')+'>Próxima semana</button></div><span>'+dm(a)+' a '+dm(z)+'</span></div>';
-  [].forEach.call(h.querySelectorAll('[data-fx]'),function(b){b.onclick=function(){if(window.tzFixa)tzFixa(+b.dataset.fx);v2()}});
+  '<div class="v2fix"><div role="group" aria-label="Semana fixa"><button data-sfx="0"'+(F?'':' class="on"')+'>Esta semana</button><button data-sfx="1"'+(F?' class="on"':'')+'>Próxima semana</button></div><span>'+dm(a)+' a '+dm(z)+'</span></div>';
+  [].forEach.call(h.querySelectorAll('[data-sfx]'),function(b){b.onclick=function(){if(window.tzFixa)tzFixa(+b.dataset.sfx);v2()}});
  [].forEach.call(h.querySelectorAll('[data-n]'),cnt);
  var rf=h.querySelector('.rf');setTimeout(function(){rf.style.strokeDashoffset=(C*(1-pc/100)).toFixed(1)},RM?0:60);
  [].forEach.call(h.querySelectorAll('[data-k]'),function(b){b.onclick=function(){
