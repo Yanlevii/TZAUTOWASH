@@ -775,3 +775,23 @@ html.orc-aberto { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .orc-janela, .orc-fundo, .orc-flutua { transition: none; } .orc-flutua.pulou { animation: none; } }
 @media print { .orc-flutua, .orc-painel, .orc-toast { display: none !important; } }
+
+/* Antes e depois no mesmo quadrado */
+.midia.ab .ab-camada { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease); cursor: pointer; }
+.midia.ab .ab-camada.ativo { opacity: 1; z-index: 1; }
+.ab-botoes { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; gap: 6px; }
+.ab-bt { font: 700 10px/1 var(--f-txt); letter-spacing: .14em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; cursor: pointer; color: rgba(255,255,255,.55); background: rgba(7,7,8,.6); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color .25s, background .25s, opacity .25s; opacity: .7; }
+.ab-bt.ativo { background: var(--grad-ouro); color: #17130a; border-color: transparent; opacity: 1; }
+.ab-bt:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.midia.ab figcaption { z-index: 2; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .midia.ab .ab-camada { transition: none; } }
+
+/* Ofertas de Natal: o que é feito e o brinde */
+.oferta-rot { font: 700 10.5px/1 var(--f-txt); letter-spacing: .14em; text-transform: uppercase; color: var(--mut2); margin-bottom: 8px; }
+.oferta-feito ul, .oferta-brinde ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.oferta-feito li, .oferta-brinde li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.35; color: var(--txt); }
+.oferta-feito li svg, .oferta-brinde li svg { flex: none; margin-top: 2px; color: var(--ouro); }
+.oferta-brinde { padding: 12px 14px; border-radius: 12px; background: rgba(216,176,98,.08); border: 1px solid rgba(216,176,98,.32); }
+.oferta-brinde .oferta-rot { color: var(--ouro); }
+.oferta-brinde li { font-weight: 600; }
+.oferta-vb { margin-top: 8px; font-size: 12.5px; color: #f3d6a0; }

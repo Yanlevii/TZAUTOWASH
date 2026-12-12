@@ -101,7 +101,8 @@ const CATEGORIAS = [
     notas: [OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'polimento-comercial', fotoOferta: 't/f101', nome: 'Polimento Comercial', nivel: 'Essencial',
+        id: 'polimento-comercial', fotoOferta: 't/f061',
+        oferta: 'Devolve o brilho e deixa a pintura mais bonita, em uma etapa só. Não é para tirar riscos: para riscos, o indicado é o Polimento Técnico.', nome: 'Polimento Comercial', nivel: 'Essencial',
         p: [[HS, 249, 199], [SC, 349, 299]],
         desc: 'Também conhecido como polimento cristalizado, tem como objetivo recuperar o brilho e melhorar o acabamento visual da pintura.',
         destaques: ['Selante sintético Maker', 'Proteção de até 4 meses'],
@@ -110,7 +111,8 @@ const CATEGORIAS = [
         jaInclui: ['descont-leve'],
       },
       {
-        id: 'polimento-tecnico', fotoOferta: 't/f065', nome: 'Polimento Técnico', nivel: 'Premium',
+        id: 'polimento-tecnico', fotoOferta: 't/f065',
+        oferta: 'Corrige a pintura em etapas de corte, refino e lustro, tirando riscos superficiais, hologramas e outras marcas que têm correção.', nome: 'Polimento Técnico', nivel: 'Premium',
         p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
         desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
         destaques: ['Etapas de corte, refino e lustro, conforme necessidade', 'Avaliação das condições do verniz'],
@@ -122,6 +124,7 @@ const CATEGORIAS = [
           brinde: 'Aplicação de Fusso Coat como proteção adicional, com durabilidade de até 12 meses, conforme uso e manutenção.',
           curto: 'aplicação de Fusso Coat como proteção adicional',
           inclui: ['fusso'],
+          nota: 'O Fusso Coat dura até 12 meses, conforme uso e manutenção.',
         },
       },
       {
@@ -158,7 +161,8 @@ const CATEGORIAS = [
     notas: [OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'tz-protection', fotoOferta: 't/f117', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
+        id: 'tz-protection', fotoOferta: 't/f117',
+        oferta: 'Polimento técnico e, em seguida, a vitrificação VX45, que protege a pintura por até 3 anos, conforme uso e manutenção.', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
         p: [[HS, 899], [SC, 1099]],
         desc: 'Vitrificação de pintura com polimento técnico e aplicação do vitrificador VX45.',
         destaques: ['Inclui polimento técnico', 'Proteção de até 3 anos, conforme uso e manutenção'],
@@ -171,6 +175,7 @@ const CATEGORIAS = [
           brinde: 'Valores normais da vitrificação, com vitrificação do par de faróis e dos plásticos externos de brinde.',
           curto: 'vitrificação do par de faróis e dos plásticos externos',
           inclui: ['vit-farois', 'vit-plasticos-ext'],
+          nota: 'Você paga o valor normal da vitrificação e leva os dois de brinde.',
           obs: ['A vitrificação dos faróis não inclui restauração, lixamento ou correção de danos existentes.', 'Utilizamos produtos específicos e compatíveis com cada superfície.'],
         },
       },
@@ -253,7 +258,8 @@ const CATEGORIAS = [
     notas: ['A aplicação não inclui restauração ou correção de danos preexistentes.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'ppf-kit-basico', fotoOferta: 't/f053', nome: 'PPF Kit Básico',
+        id: 'ppf-kit-basico', fotoOferta: 't/f053',
+        oferta: 'Película transparente nos pontos que mais riscam no dia a dia: soleiras, conchas das maçanetas e quinas das portas.', nome: 'PPF Kit Básico',
         p: [['', 550, 349, 'no Pix']],
         destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
         inclui: ['Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
@@ -483,6 +489,7 @@ const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3 };
   Fotos que podem ilustrar ofertas de Natal e pacotes promocionais (pasta assets/fotos).
   O painel só deixa escolher entre estas. A primeira é a foto padrão de um pacote.
   fotoOferta em um serviço escolhe a foto do card dele nas ofertas de Natal.
+  oferta é a frase que explica o serviço no card da oferta; natal.nota explica o brinde.
 */
 const FOTOS_PROMO = ['t/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005'];
 
