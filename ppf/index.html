@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212e">
+<link rel="stylesheet" href="estilo.css?v=20261212f">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"PPF","serviceType":"PPF","url":"https://yanlevii.github.io/TZAUTOWASH/ppf/","description":"PPF kit básico, frontal, full ou localizado em Fortaleza: película transparente contra riscos leves e o desgaste do uso diário. Veja o que inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"PPF","item":"https://yanlevii.github.io/TZAUTOWASH/ppf/"}]}]}</script>
 </head>
 <body>
@@ -285,6 +285,7 @@
             <p class="nota" id="notaQuando">A TZ confirma o horário com você pelo WhatsApp.</p>
           </fieldset>
           <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta"></textarea></label>
+          <label class="campo"><span>Código de indicação <span class="opc">(opcional)</span></span><input id="codInd" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: JOSY10"><small class="nota-cod">Indicado por um cliente? Você ganha 10% no primeiro serviço (lavagem, polimento, vitrificação ou higienização). A TZ confirma no orçamento.</small></label>
           <button class="btn btn-zap" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg>Enviar pelo WhatsApp</button>
           <p class="zap-alt" id="zapAlt" hidden>O WhatsApp não abriu? <a id="zapAltLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">Abrir a conversa com a mensagem pronta</a></p>
         </form>
@@ -303,7 +304,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212e"></script>
+<script src="dados.js?v=20261212f"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1137,6 +1138,8 @@ function mensagem() {
   const quando = quandoTexto();
   if (quando) linhas.push(`Preferência de horário: ${quando}`);
   if (obs) linhas.push(`Observações: ${obs}`);
+  const cod = codIndicacao();
+  if (cod) linhas.push(`Código de indicação: ${cod} (10% no primeiro serviço, a confirmar)`);
   const origem = origemTexto();
   if (origem) linhas.push(`Origem: ${origem}`);
   return linhas.join('\n');
@@ -1497,6 +1500,17 @@ function lerOrigem() {
   }
   try { sessionStorage.setItem('tz-origem', JSON.stringify(o)); } catch (e) {}
   return o;
+}
+/* Código de indicação: vem do link ?indica=CODIGO ou digitado. Só letras e números. */
+function codIndicacao() { return String(($('codInd') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14); }
+function ligarIndicacao() {
+  const campo = $('codInd');
+  if (!campo) return;
+  let c = '';
+  try { c = new URLSearchParams(location.search).get('indica') || sessionStorage.getItem('tz-indica') || ''; } catch (e) {}
+  c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+  if (c) { campo.value = c; try { sessionStorage.setItem('tz-indica', c); } catch (e) {} }
+  campo.addEventListener('input', () => { const v = codIndicacao(); if (campo.value !== v) campo.value = v; });
 }
 function origemTexto() {
   const o = lerOrigem(), f = (o.fonte || '').toLowerCase();
@@ -1959,6 +1973,7 @@ function iniciar() {
   ligarVideos();
   ligarAntesDepois();
   ligarLocal();
+  ligarIndicacao();
   prepararEntradas();
   ligarCatalogo();
   ligarMenu();

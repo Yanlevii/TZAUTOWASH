@@ -849,3 +849,7 @@ html.orc-aberto { overflow: hidden; }
 .turno[aria-pressed="true"] span { border-color: var(--ouro); background: var(--ouro-bg); color: var(--ouro2); }
 .turno:disabled { cursor: not-allowed; }
 .turno:disabled span { opacity: .4; }
+
+/* Código de indicação no orçamento */
+.nota-cod { font-size: 12.5px; line-height: 1.45; color: var(--mut); }
+#codInd { text-transform: uppercase; letter-spacing: .04em; }

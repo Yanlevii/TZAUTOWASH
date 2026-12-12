@@ -469,6 +469,8 @@ header{position:relative}
  .tab[data-t=ges]{max-width:1000px}
  .gsk{grid-template-columns:repeat(3,minmax(0,1fr))}
  .gsk>div.big{grid-column:auto}
+ .icodr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+ .gsret{margin-top:10px}.gsret summary{cursor:pointer;font-weight:600;padding:6px 0}
  .gscols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
  .gsper{grid-template-columns:200px 1fr}
 }
@@ -588,6 +590,7 @@ header{position:relative}
 <div class="f"><label>Tipo de desconto</label><select id="dtipo"><option value="p">Percentual (%)</option><option value="v">Valor (R$)</option></select></div>
 <div class="f"><label>Desconto</label><input id="dval" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
 </div>
+<div class="f"><label>Código de indicação</label><div class="icodr"><input id="icod" autocomplete="off" autocapitalize="characters" maxlength="16" placeholder="Ex.: JOSY10"><button class="btn sm" type="button" id="icodb">Aplicar</button></div><div class="note" id="icodm" style="text-align:left" aria-live="polite"></div></div>
 <div class="f"><label>Parcelas sem juros</label><input id="parc" type="number" min="1" max="24" step="1" value="3" inputmode="numeric"></div>
 <div class="f"><label>Forma de pagamento</label><input id="pag" value="PIX, cartão ou dinheiro. Parcelamento em até 3x sem juros"></div>
 <div class="f" style="margin:0"><label>Observações</label><textarea id="obs" placeholder="Prazo, garantia, condições (opcional)"></textarea></div>
@@ -703,7 +706,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212e"></script>
+<script src="../dados.js?v=20261212f"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -2169,6 +2172,7 @@ function vDash(){
  if(meta>0){var pc=Math.min(100,p.fat/meta*100);h+='<div class="t"><span>Meta do mês</span><span><b>'+brl(p.fat)+'</b> de '+brl(meta)+' · '+Math.round(p.fat/meta*100)+'%</span></div><div class="gspb"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+(p.fat<meta&&GM===0?'<div class="note" style="text-align:left">Faltam '+brl(meta-p.fat)+'.</div>':'')}
  else h+='<div class="t"><span>Meta do mês</span><span>sem meta</span></div><button class="btn sm" data-a="cfg">Definir meta</button>';
  h+='</div>';
+ if(window.gesDashExtra)h+=window.gesDashExtra();
  h+='<h2>Faturamento e despesas</h2><div class="card"><div class="gstb"><button data-a="gs"'+(FT!=='mesg'?' class="on"':'')+'>Semanas</button><button data-a="gm"'+(FT==='mesg'?' class="on"':'')+'>Meses</button></div>'+grafico()+'<div class="gsleg"><span><i></i>Faturamento</span><span><i class="d"></i>Despesas</span></div></div>';
  h+='<div class="gscols"><div><h2>Próximos agendamentos</h2><div class="card"><div class="gsl">'+proximos()+'</div></div></div><div><h2>Alertas</h2><div class="card"><div class="gsl">'+alertas(ar)+'</div></div></div></div>';
  return h;
@@ -2690,24 +2694,60 @@ botoes();render();
 (function(){
 if(!window.gesU||!window.renderCli)return;
 var U=gesU,G=GES,FX=null,ORIG=['Instagram','Indicação','Google','Anúncio pago','WhatsApp','Passou na frente','Cliente antigo','Outro'];
-var MAN=[{k:/vitrif/i,n:'Vitrificação',m:6},{k:/\bppf\b|pel[ií]cula de prote/i,n:'PPF',m:6}];
 function dg(t){var d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);return d}
 function cliDoc(d){return (window.CLI||[]).filter(function(c){return dg(c.tel)===d})[0]}
 function orcsDe(d){return ORC.filter(function(o){return dg(o.tel)===d}).sort(function(a,b){return ((b.agd||b.dt||'')+'').localeCompare((a.agd||a.dt||'')+'')})}
 function nomeDe(d){var c=cliDoc(d);if(c&&c.nome)return c.nome;var o=orcsDe(d)[0];return o?o.cli:''}
 function wa(d,txt){return 'https://wa.me/55'+d+(txt?'?text='+encodeURIComponent(txt):'')}
 function addMes(iso0,m){var x=new Date(iso0+'T12:00:00');x.setMonth(x.getMonth()+m);return iso(x)}
-/* lembretes de manutenção: serviços feitos de vitrificação e PPF */
+/* retorno: prazos por serviço (editáveis no painel) */
+var RET=[{id:'lav',n:'Lavagem',g:'a',k:/lavagem|lava[çc][aã]o|tz manuten|tz detail/i,d:30,t:'Já faz um tempinho da última lavagem do seu carro ({f}). Quer agendar uma essa semana?'},
+ {id:'vit',n:'Vitrificação',g:'a',k:/vitrif/i,d:180,t:'Sua vitrificação foi feita em {f} e já está na época da manutenção, que mantém o brilho e a proteção. Quer agendar um horário?'},
+ {id:'ppf',n:'PPF',g:'o',k:/\bppf\b|pel[ií]cula de prote/i,d:180,t:'Seu PPF foi aplicado em {f} e já está na época da revisão. Quer agendar um horário?'},
+ {id:'hig',n:'Higienização',g:'a',k:/higieniz/i,d:180,t:'Sua higienização interna foi feita em {f}. Já está na hora de renovar e deixar o carro cheiroso de novo. Quer agendar?'},
+ {id:'pol',n:'Polimento',g:'o',k:/polim/i,d:365,t:'Seu polimento foi feito em {f}. Quer dar um trato de novo na pintura? Te mando um orçamento.'}];
+function dias(r){var c=(G.cfg&&G.cfg.ret)||{};return c[r.id]!=null&&c[r.id]!==''?Math.max(0,Math.round(+c[r.id])||0):r.d}
 function lembretes(){
- var l=[];ORC.forEach(function(o){if(o.status!=='Executado')return;var d=dg(o.tel);(o.itens||[]).forEach(function(x){MAN.forEach(function(m){if(!m.k.test(x.n||''))return;var feito=o.agf||o.agd||o.dt;if(!feito)return;
-  var c=cliDoc(d),k=o.id+':'+m.n,dn=(c&&c.lem&&c.lem[k])||'';l.push({o:o,d:d,nome:o.cli||nomeDe(d),serv:m.n,item:x.n,feito:feito,quando:addMes(feito,m.m),k:k,avisado:dn})})})});
- return l.sort(function(a,b){return a.quando<b.quando?-1:1});
+ var hj=iso(Date.now()),fut={},ult={},l=[];
+ ORC.forEach(function(o){var d=dg(o.tel);if(d.length<10)return;
+  if(/^(Agendado|Confirmado|Em execução)$/.test(o.status||'')&&(o.agd||'')>=hj)fut[d]=1;
+  if(o.status!=='Executado')return;var feito=o.agf||o.agd||o.dt;if(!feito)return;
+  (o.itens||[]).forEach(function(x){RET.forEach(function(r){if(!r.k.test(x.n||''))return;var k=d+'|'+r.id;if(!ult[k]||ult[k].feito<feito)ult[k]={o:o,d:d,r:r,item:x.n,feito:feito}})})});
+ Object.keys(ult).forEach(function(k){var u=ult[k],n=dias(u.r);if(!n)return;var c=cliDoc(u.d),key=u.o.id+':'+u.r.n;
+  l.push({o:u.o,d:u.d,nome:nomeDe(u.d)||u.o.cli,serv:u.r.n,r:u.r,item:u.item,feito:u.feito,quando:iso(new Date(u.feito+'T12:00:00').getTime()+n*864e5),k:key,avisado:(c&&c.lem&&c.lem[key])||'',agendado:!!fut[u.d],dias:n})});
+ return l.sort(function(a,b){return a.quando<b.quando?-1:a.quando>b.quando?1:0});
 }
 window.gesLembretes=lembretes;
-var _ax=window.gesAlertasExtra;
-window.gesAlertasExtra=function(){
- var h=_ax?_ax():'',lim=iso(Date.now()+15*864e5);
- lembretes().forEach(function(r){if(r.avisado||r.quando>lim)return;h+='<div class="gsi al"><div class="tx"><b>Manutenção: '+esc(r.nome||'cliente')+'</b><small>'+esc(r.serv)+' feita em '+fd(r.feito)+' · revisão '+(r.quando<iso(Date.now())?'desde ':'em ')+fd(r.quando)+'</small></div><div class="ac"><button data-fx="'+r.d+'">Ficha</button></div></div>'});
+function prim(n){return String(n||'').trim().split(/\s+/)[0]||''}
+function msgRet(r){return 'Oi'+(prim(r.nome)?', '+prim(r.nome):'')+'! Aqui é da TZ Auto Wash. '+r.r.t.replace('{f}',fd(r.feito))+' E se indicar um amigo com o código '+codigo(r.d)+', ele ganha 10% no primeiro serviço e você ganha 10% no próximo.'}
+/* indicação: código por cliente, quem indicou quem, créditos de 10% */
+function normCod(t){return String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,14)}
+function base(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim().split(/\s+/)[0].replace(/[^A-Z]/g,'').slice(0,8)}
+function tels(){var s={};(window.CLI||[]).forEach(function(c){var d=dg(c.tel);if(d.length>=10)s[d]=1});ORC.forEach(function(o){var d=dg(o.tel);if(d.length>=10)s[d]=1});return Object.keys(s)}
+function codigo(d){var c=cliDoc(d);if(c&&c.cod)return c.cod;var b=base(nomeDe(d))||'TZ';
+ var rep=tels().some(function(x){return x!==d&&base(nomeDe(x))===b})||(window.CLI||[]).some(function(x){return dg(x.tel)!==d&&x.cod===b+'10'});
+ return rep?b+d.slice(-2)+'10':b+'10'}
+function donoCod(cod){cod=normCod(cod);if(!cod)return '';var t=tels();for(var i=0;i<t.length;i++)if(codigo(t[i])===cod)return t[i];return ''}
+function jaFez(d){return ORC.some(function(o){return dg(o.tel)===d&&o.status==='Executado'})}
+function indicados(d){var cod=codigo(d),nm=String(nomeDe(d)||'').trim().toLowerCase(),s={};
+ (window.CLI||[]).forEach(function(x){var i=String(x.indic||'').trim(),xd=dg(x.tel);if(!i||xd===d||xd.length<10)return;if(dg(i)===d||normCod(i)===cod||(nm&&i.toLowerCase()===nm))s[xd]=1});
+ ORC.forEach(function(o){var xd=dg(o.tel);if(o.ind&&o.ind.tipo==='novo'&&o.ind.cod===cod&&xd!==d&&xd.length>=10&&o.status!=='Recusado')s[xd]=1});
+ return Object.keys(s)}
+function creditos(d){var ind=indicados(d),g=ind.filter(jaFez).length,u=ORC.filter(function(o){return dg(o.tel)===d&&o.ind&&o.ind.tipo==='credito'&&o.status!=='Recusado'}).length;return {ind:ind,ganhos:g,usados:u,livres:Math.max(0,g-u)}}
+window.gesInd={codigo:codigo,donoCod:donoCod,creditos:creditos,jaFez:jaFez,nome:nomeDe,dg:dg,norm:normCod};
+var SITE='https://yanlevii.github.io/TZAUTOWASH/';
+function msgCod(d){var cod=codigo(d);return 'Oi'+(prim(nomeDe(d))?', '+prim(nomeDe(d)):'')+'! Seu código de indicação da TZ Auto Wash é '+cod+'. Quem usar ganha 10% no primeiro serviço (lavagem, polimento, vitrificação ou higienização) e você ganha 10% no próximo. Pode mandar esse link pros amigos: '+SITE+'?indica='+cod}
+/* painel: clientes pra chamar hoje */
+window.gesDashExtra=function(){
+ var hj=iso(Date.now()),vis={},l=lembretes().filter(function(r){if(r.avisado||r.agendado||r.quando>hj||vis[r.d])return false;vis[r.d]=1;return true});
+ var h='<h2>Clientes pra chamar hoje</h2><div class="card"><div class="gsl">';
+ if(!l.length)h+='<div class="gsemp">Ninguém pra chamar hoje.</div>';
+ l.slice(0,15).forEach(function(r){var at=Math.round((new Date(hj+'T12:00:00')-new Date(r.quando+'T12:00:00'))/864e5);
+  h+='<div class="gsi wrap al"><div class="tx"><b>'+esc(r.nome||'Cliente')+'</b><small>'+esc(r.serv)+' feit'+r.r.g+' em '+fd(r.feito)+' · prazo de '+r.dias+' dias'+(at>0?', passou '+at+(at===1?' dia':' dias'):'')+'</small></div><div class="ac"><a class="v2wa" href="'+wa(r.d,msgRet(r))+'" target="_blank" rel="noopener" data-retk="'+esc(r.k)+'" data-retc="'+r.d+'">Chamar no WhatsApp</a><button data-retv="'+esc(r.k)+'" data-retc="'+r.d+'">Já avisei</button><button data-fx="'+r.d+'">Ficha</button></div></div>'});
+ if(l.length>15)h+='<div class="note">E mais '+(l.length-15)+' depois desses.</div>';
+ h+='</div><details class="gsret"><summary>Prazos de retorno</summary><div class="note" style="text-align:left">Dias depois do último serviço feito. 0 desliga. Quem já tem horário marcado não aparece.</div><div class="g2">'+
+  RET.map(function(r){return '<div class="f"><label>'+r.n+'</label><input type="number" min="0" max="999" step="1" inputmode="numeric" data-retd="'+r.id+'" value="'+dias(r)+'"></div>'}).join('')+
+  '</div><button class="btn sm" data-reta="s">Salvar prazos</button></details></div>';
  return h;
 };
 /* fotos (comprimidas no aparelho e salvas na sua conta) */
@@ -2732,23 +2772,24 @@ function fRender(){
  var d=FX,c=cliDoc(d)||{},os=orcsDe(d),nome=nomeDe(d)||'Sem nome',feitos=os.filter(function(o){return o.status==='Executado'}),tot=0,pago=0,pend=0;
  feitos.forEach(function(o){tot+=+o.total||0;var r=U.recOrc(o.id);pago+=r;pend+=Math.max(0,(+o.total||0)-r)});
  var pg=(G.fin||[]).filter(function(f){return f.k==='r'&&f.orc&&os.some(function(o){return o.id===f.orc})}).sort(function(a,b){return a.dt<b.dt?1:-1});
- var ind=(window.CLI||[]).filter(function(x){return x.indic&&dg(x.indic)===d||(x.indic&&nome&&String(x.indic).trim().toLowerCase()===String(nome).trim().toLowerCase())});
+ var cr=creditos(d),ind=cr.ind.map(function(x){return nomeDe(x)||x});
  var h='<div class="gsovb"><div class="gsovh"><b>'+esc(nome)+'</b><button class="btn sm" data-fxa="x">Fechar</button></div>';
  h+='<div class="note" style="text-align:left;margin:0 0 10px">'+esc(c.tel||(os[0]&&os[0].tel)||d)+((c.veis&&c.veis.length)?' · '+esc(c.veis.join(', ')):'')+'</div>';
  h+='<div class="gsadd"><a class="sec v2wa gsbig" href="'+wa(d)+'" target="_blank" rel="noopener">WhatsApp</a><button class="sec" data-fxa="novo">Novo orçamento</button></div>';
  h+='<div class="gsk">'+U.kpi('Serviços feitos',String(feitos.length),'',brl(U.n2(tot)))+U.kpi('Já pagou',brl(U.n2(pago)),'pos')+U.kpi('Falta pagar',brl(U.n2(pend)),pend>0?'neg':'')+'</div>';
  h+='<label class="gsovt">Como chegou</label><div class="g2"><select id="fxo"><option value="">Não sei</option>'+U.opt(ORIG,c.origem||'')+'</select><input id="fxi" placeholder="Indicado por (nome ou telefone)" value="'+esc(c.indic||'')+'"></div>'+
-  (ind.length?'<div class="note" style="text-align:left">Indicou '+ind.length+(ind.length===1?' cliente: ':' clientes: ')+esc(ind.map(function(x){return x.nome||x.tel}).join(', '))+'</div>':'')+'<button class="btn sm" data-fxa="sorig" style="margin-top:8px">Salvar origem</button>';
+  '<button class="btn sm" data-fxa="sorig" style="margin-top:8px">Salvar origem</button>';
+ h+='<label class="gsovt">Indicação</label><div class="gsl"><div class="gsi wrap"><div class="tx"><b>Código '+esc(codigo(d))+'</b><small>Indicou '+ind.length+(ind.length===1?' cliente':' clientes')+(ind.length?' ('+esc(ind.join(', '))+')':'')+' · '+cr.livres+(cr.livres===1?' crédito':' créditos')+' de 10% pra usar'+(cr.usados?' · já usou '+cr.usados:'')+'</small></div><div class="ac"><a class="v2wa" href="'+wa(d,msgCod(d))+'" target="_blank" rel="noopener" data-codsv="'+d+'">Mandar código</a></div></div></div>'+(cr.livres?'<div class="note" style="text-align:left">Pra usar o crédito, toque em Novo orçamento: o desconto aparece em Desconto e pagamento.</div>':'');
  h+='<label class="gsovt">Serviços e orçamentos</label><div class="gsl">'+(os.length?os.map(function(o){var r=U.recOrc(o.id);return '<div class="gsi wrap"><div class="tx"><b>Nº '+esc(o.num||'')+' · '+esc((o.itens||[]).map(function(x){return x.n}).join(', ')||'Sem serviço')+'</b><small>'+(o.agd?fd(o.agd):'sem data')+' · '+esc(o.status||'')+(o.status==='Executado'?(r>=(+o.total||0)-0.009?' · pago':' · falta '+brl(U.n2((+o.total||0)-r))):'')+'</small></div><span class="v">'+brl(+o.total||0)+'</span><div class="ac"><button data-fxa="ab" data-id="'+o.id+'">Abrir</button>'+(o.status!=='Recusado'?'<button data-os="'+o.id+'">OS</button>':'')+(window.gesAvalLink&&gesAvalLink(o)&&!o.av?'<button data-os="'+o.id+'">Pedir avaliação</button>':'')+'</div></div>'}).join(''):'<div class="gsemp">Nenhum orçamento ainda.</div>')+'</div>';
  if(pg.length)h+='<label class="gsovt">Pagamentos</label><div class="gsl">'+pg.map(function(f){return '<div class="gsi"><div class="tx"><b>'+esc(f.desc||'Pagamento')+'</b><small>'+fd(f.dt)+(f.forma?' · '+esc(f.forma):'')+'</small></div><span class="v r">'+brl(+f.valor||0)+'</span></div>'}).join('')+'</div>';
  var lm=lembretes().filter(function(r){return r.d===d});
- if(lm.length)h+='<label class="gsovt">Manutenção</label><div class="gsl">'+lm.map(function(r){var txt='Oi, '+(String(r.nome||'').split(' ')[0]||'tudo bem')+'! Aqui é da TZ Auto Wash. Sua '+r.serv.toLowerCase()+' foi feita em '+fd(r.feito)+' e já está na época da revisão. Quer agendar um horário?';
-  return '<div class="gsi wrap'+(r.quando<=iso(Date.now())&&!r.avisado?' al':'')+'"><div class="tx"><b>'+esc(r.serv)+' · revisão em '+fd(r.quando)+'</b><small>'+esc(r.item)+' feito em '+fd(r.feito)+(r.avisado?' · avisado em '+fd(r.avisado):'')+'</small></div><div class="ac"><a class="v2wa" href="'+wa(d,txt)+'" target="_blank" rel="noopener" data-lem="'+esc(r.k)+'">Lembrar no WhatsApp</a>'+(r.avisado?'':'<button data-fxa="av" data-k="'+esc(r.k)+'">Já avisei</button>')+'</div></div>'}).join('')+'</div>';
+ if(lm.length)h+='<label class="gsovt">Retorno</label><div class="gsl">'+lm.map(function(r){var txt=msgRet(r);
+  return '<div class="gsi wrap'+(r.quando<=iso(Date.now())&&!r.avisado?' al':'')+'"><div class="tx"><b>'+esc(r.serv)+' · retorno em '+fd(r.quando)+'</b><small>'+esc(r.item)+' feito em '+fd(r.feito)+(r.avisado?' · avisado em '+fd(r.avisado):'')+'</small></div><div class="ac"><a class="v2wa" href="'+wa(d,txt)+'" target="_blank" rel="noopener" data-lem="'+esc(r.k)+'">Lembrar no WhatsApp</a>'+(r.avisado?'':'<button data-fxa="av" data-k="'+esc(r.k)+'">Já avisei</button>')+'</div></div>'}).join('')+'</div>';
  h+='<label class="gsovt">Fotos de antes e depois</label>'+window.gesFotosHtml(d)+fotoInputs(d,'');
  h+='</div>';ov.innerHTML=h;
 }
-function salvarCli(extra){
- var d=FX,c=cliDoc(d),o=orcsDe(d)[0]||{},n=c?JSON.parse(JSON.stringify(c)):{id:'c'+d,tel:o.tel||d,nome:o.cli||'',veis:o.vei?[o.vei]:[],obs:''};
+function salvarCli(extra,dd){
+ var d=dd||FX,c=cliDoc(d),o=orcsDe(d)[0]||{},n=c?JSON.parse(JSON.stringify(c)):{id:'c'+d,tel:o.tel||d,nome:o.cli||'',veis:o.vei?[o.vei]:[],obs:''};
  Object.assign(n,extra);n.tipo='cli';n.atualizado=Date.now();if(!n.criado)n.criado=n.atualizado;
  window.CLI=(window.CLI||[]).filter(function(x){return x.id!==n.id});window.CLI.push(n);
  var p=COL?COL.doc(n.id).set(n):Promise.resolve((function(){try{var a=JSON.parse(localStorage.getItem('orc_cli')||'[]').filter(function(x){return x.id!==n.id});a.push(n);localStorage.setItem('orc_cli',JSON.stringify(a))}catch(e){}})());
@@ -2757,6 +2798,9 @@ function salvarCli(extra){
 document.addEventListener('click',function(e){
  var f=e.target.closest('[data-fx]');if(f){e.preventDefault();ficha(f.dataset.fx);return}
  var del=e.target.closest('[data-fdel]');if(del){var ft=(G.foto||[]).filter(function(x){return x.id===del.dataset.fdel})[0];if(!ft)return;if(!del.classList.contains('ok')){del.classList.add('ok');del.textContent='Apagar?';return}U.del(ft).then(function(){fRender();window.gesOsRender&&gesOsRender()});return}
+ var rk=e.target.closest('[data-retk],[data-retv]');if(rk){var dd=rk.dataset.retc,c4=cliDoc(dd),l4=Object.assign({},(c4&&c4.lem)||{});l4[rk.dataset.retk||rk.dataset.retv]=iso(Date.now());var ex={lem:l4};if(!(c4&&c4.cod))ex.cod=codigo(dd);if(rk.dataset.retv)e.preventDefault();salvarCli(ex,dd).then(function(){U.render()});return}
+ var ra=e.target.closest('[data-reta]');if(ra){var rc={};[].forEach.call(document.querySelectorAll('[data-retd]'),function(i){var v=Math.round(+i.value);rc[i.dataset.retd]=v>=0&&v<1000?v:0});window.gesPut(Object.assign({},gesCfg(),{tipo:'cfg',id:'config',ret:rc}));U.toast('Prazos salvos.');U.render();return}
+ var cs=e.target.closest('[data-codsv]');if(cs){var c5=cliDoc(cs.dataset.codsv);if(!(c5&&c5.cod))salvarCli({cod:codigo(cs.dataset.codsv)},cs.dataset.codsv);return}
  var lm=e.target.closest('#gsfx [data-lem]');if(lm){var c=cliDoc(FX),l=Object.assign({},(c&&c.lem)||{});l[lm.dataset.lem]=iso(Date.now());salvarCli({lem:l});return}
  var b=e.target.closest('#gsfx [data-fxa]');if(!b)return;var a=b.dataset.fxa;
  if(a==='x'){FX=null;fRender()}
@@ -2775,6 +2819,48 @@ var _rc=renderCli;renderCli=window.renderCli=function(){var r=_rc.apply(this,arg
 var _gr=U.render;
 renderCli();
 window.gesFichaRender=fRender;
+})();
+</script>
+
+<script>
+/* ===== Orçamento: código de indicação (10% pro indicado no 1º serviço) e crédito do indicador ===== */
+(function(){
+var I=window.gesInd;if(!I||!$('icod'))return;
+var IND=null,CATS=/^(Lavagem|Polimento|Vitrifica|Higieniza)/;
+function elegivel(x){if(x.b)return false;var b=BASE.filter(function(y){return y.n===x.n})[0];if(b)return !b.ja&&CATS.test(b.c||'');return /lavagem|polim|vitrif|higieniz/i.test(x.n||'')&&!/\bppf\b|pel[ií]cula|combo/i.test(x.n||'')}
+function aplicar(){var n=0;IT.forEach(function(x){if(!elegivel(x))return;if(+x.dv>0&&!(x.dt==='p'&&+x.dv===10))return;x.dt='p';x.dv=10;n++});draw();return n}
+function tirar(){IT.forEach(function(x){if(x.dt==='p'&&+x.dv===10){x.dv='';x.dt='v'}});draw()}
+function tel(){return I.dg($('tel').value)}
+function msg(t){$('icodm').innerHTML=t}
+var DESF=' <button class="btn sm" type="button" id="icodx">Desfazer</button>';
+function dica(){
+ if(IND){msg(IND.tipo==='credito'?'Crédito de indicação usado neste orçamento (10%).'+DESF:'Indicação de '+esc(I.nome(I.donoCod(IND.cod))||IND.cod)+' (código '+esc(IND.cod)+').'+DESF);return}
+ var d=tel();if(d.length<10){msg('');return}
+ var cr=I.creditos(d);msg(cr.livres>0?'Este cliente tem '+cr.livres+(cr.livres===1?' crédito':' créditos')+' de 10% por indicação. <button class="btn sm" type="button" id="icodu">Usar 1 crédito</button>':'');
+}
+function usar(){
+ var cod=I.norm($('icod').value);$('icod').value=cod;
+ if(!cod){if(IND&&IND.tipo==='novo'){tirar();IND=null}dica();return}
+ var dono=I.donoCod(cod),d=tel();
+ if(!dono){msg('Não achei esse código. Confira com o cliente.');return}
+ if(dono===d){msg('Esse é o código do próprio cliente. Pra ele vale o crédito, quando um indicado fizer serviço.');return}
+ if(d.length>=10&&I.jaFez(d)){msg('Este cliente já fez serviço com a TZ. O desconto de indicação é só no primeiro.');return}
+ if(IND&&IND.tipo==='credito')tirar();
+ var n=aplicar();IND={cod:cod,tipo:'novo'};
+ msg((n?'10% aplicado em '+n+(n===1?' item':' itens')+'.':'Nenhum item entra no desconto ainda. Adicione o serviço e toque em Aplicar de novo.')+' Indicação de '+esc(I.nome(dono)||cod)+'. PPF e combos ficam de fora.'+DESF);
+}
+$('icodb').onclick=usar;
+$('icod').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();usar()}});
+$('icodm').addEventListener('click',function(e){
+ if(e.target.id==='icodu'){var d=tel();if(I.creditos(d).livres<1){dica();return}if(IND&&IND.tipo==='novo')tirar();var n=aplicar();IND={cod:I.codigo(d),tipo:'credito'};$('icod').value='';
+  msg((n?'Crédito usado: 10% em '+n+(n===1?' item.':' itens.'):'Crédito marcado, mas nenhum item entra no desconto ainda. Adicione o serviço e toque em Usar de novo.')+DESF);}
+ else if(e.target.id==='icodx'){tirar();IND=null;$('icod').value='';dica()}
+});
+$('tel').addEventListener('change',function(){if(!IND)dica()});
+$('tel').addEventListener('blur',function(){if(!IND)dica()});
+var _co=coletar;coletar=function(){var o=_co.apply(this,arguments);o.ind=IND?{cod:IND.cod,tipo:IND.tipo}:null;return o};
+var _ab=abrir;abrir=function(id,dup){_ab.apply(this,arguments);var o=find(id);IND=(!dup&&o&&o.ind&&o.ind.cod)?{cod:o.ind.cod,tipo:o.ind.tipo==='credito'?'credito':'novo'}:null;$('icod').value=IND&&IND.tipo==='novo'?IND.cod:'';dica()};
+var _li=limpar;limpar=function(){_li.apply(this,arguments);IND=null;$('icod').value='';msg('');setTimeout(function(){if(!IND)dica()},60)};
 })();
 </script>
 
