@@ -113,6 +113,7 @@ const CATEGORIAS = [
       {
         id: 'combo-comfort-protect', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
         p: [[HS, { min: 1499 }], [SC, { min: 1699 }]],
+        cheio: [1899, 2099], /* TZ Protection 899/1099 + plásticos externos 250 + faróis 100 + película térmica no carro todo 650 */
         inclui: ['Aplicação de película de proteção térmica', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
         jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois', 'pelicula-completo'],
       },

@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212m">
+<link rel="stylesheet" href="estilo.css?v=20261212n">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Polimento","serviceType":"Polimento","url":"https://yanlevii.github.io/TZAUTOWASH/polimento/","description":"Polimento comercial e técnico, restauração de faróis e lixamento de peça em Fortaleza, a domicílio ou no nosso espaço. Veja o que cada um inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"Polimento","item":"https://yanlevii.github.io/TZAUTOWASH/polimento/"}]}]}</script>
 </head>
 <body>
@@ -399,7 +399,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212m"></script>
+<script src="dados.js?v=20261212n"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -633,9 +633,9 @@ document.addEventListener('click', e => {
 /* Combos TZ: card com foto, preço cheio riscado, preço do combo, % e economia (só quando o valor separado está confirmado). */
 function comboCardHTML(s) {
   const linhas = s.p.map((l, i) => {
-    const preco = l[1], de = s.cheio && s.cheio[i], num = typeof preco === 'number' ? preco : null;
+    const preco = l[1], de = s.cheio && s.cheio[i], min = typeof preco === 'number' ? null : preco && preco.min, num = typeof preco === 'number' ? preco : min || null;
     const temDe = num != null && de > num;
-    const valor = num != null ? `${temDe ? `<span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>` : ''}<b>${real(num)}</b>` : `<small>a partir de</small> <b>${real(preco.min)}</b>`;
+    const valor = `${temDe ? `<span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>` : ''}${min ? '<small>a partir de</small> ' : ''}<b>${real(num)}</b>`;
     const eco = temDe ? `<span class="cb-eco"><b>${Math.round((de - num) / de * 1000) / 10}% off</b> economia de ${real(de - num)}</span>`.replace(/(\d)\.(\d)%/, '$1,$2%') : '';
     return `<div class="linha cb-linha${l[0] ? '' : ' unica'}">${l[0] ? `<span class="rot">${esc(l[0])}</span>` : ''}<span class="valor">${valor}</span>${eco}</div>`;
   }).join('');
@@ -2104,7 +2104,7 @@ const ATALHO_ORDEM = ['lavagens', 'polimentos', 'vitrificacao', 'ppf', 'higieniz
 const ATALHO_NOME = { lavagens: 'Lavagem', polimentos: 'Polimento', combos: 'Combos', estofados: 'Sofá', pelicula: 'Película', motos: 'Motos' };
 function atalhosHTML() {
   return ATALHO_ORDEM.map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean).map((c, i) =>
-    `<a class="cat-at" style="--i:${i}" href="${PAGINA && c.id === PAGINA ? '#servicos' : '#' + c.id}" data-ir="${c.id}">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}<span>${esc(ATALHO_NOME[c.id] || c.menu)}</span></a>`).join('');
+    `<a class="cat-at" style="--i:${i}" href="${PAGINA && c.id === PAGINA ? '#servicos' : PAGINAS[c.id] || '#' + c.id}" data-ir="${c.id}">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}<span>${esc(ATALHO_NOME[c.id] || c.menu)}</span></a>`).join('');
 }
 function marcarAtalhos() {
   const atual = filtro.veiculo === 'moto' ? 'motos' : filtro.cat;
@@ -2113,7 +2113,7 @@ function marcarAtalhos() {
 function ligarAtalhos() {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-ir]');
-    if (!a || PAGINA || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!a || PAGINA || PAGINAS[a.dataset.ir] || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const c = CATEGORIAS.find(k => k.id === a.dataset.ir), srv = $('servicos'), cab = srv && srv.querySelector('.catalogo');
     if (!c || !cab) return;
     e.preventDefault();
