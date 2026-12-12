@@ -795,3 +795,26 @@ html.orc-aberto { overflow: hidden; }
 .oferta-brinde .oferta-rot { color: var(--ouro); }
 .oferta-brinde li { font-weight: 600; }
 .oferta-vb { margin-top: 8px; font-size: 12.5px; color: #f3d6a0; }
+
+/* Combos TZ */
+.combo-card { gap: 12px; }
+.combo-card.combo-top { border-color: rgba(216,176,98,.55); background: radial-gradient(500px 220px at 100% 0%, rgba(216,176,98,.14), transparent 70%), linear-gradient(180deg, var(--card2), var(--card)); box-shadow: 0 0 0 1px rgba(216,176,98,.12), 0 18px 40px -24px rgba(216,176,98,.35); }
+.combo-foto { display: block; margin: -24px -24px 2px; border-radius: 20px 20px 0 0; overflow: hidden; aspect-ratio: 16 / 10; background: #0d0d0f; }
+.combo-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.combo-selo { position: absolute; top: 14px; left: 14px; z-index: 1; background: var(--grad-ouro); color: #1a1408; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 99px; padding: 4px 11px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.combo-card .kicker { margin: 0; }
+.combo-card h3 { margin: 0; }
+.cb-linha .valor s { color: var(--mut2); font-size: .85em; margin-right: 6px; }
+.cb-eco { flex-basis: 100%; font-size: .76rem; color: #a9dcb4; }
+.cb-eco b { display: inline-block; font-weight: 600; background: rgba(124,197,141,.14); border: 1px solid rgba(124,197,141,.35); border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
+.combo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+.combo-lista li { display: flex; gap: 8px; align-items: flex-start; }
+.combo-lista li svg { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--ouro); }
+.combo-mais summary { cursor: pointer; color: var(--ouro); font-size: .85rem; list-style: none; }
+.combo-mais summary::-webkit-details-marker { display: none; }
+.combo-mais[open] summary { margin-bottom: 6px; }
+.combo-mais .combo-lista { margin-top: 2px; }
+.combo-obs { margin: 0; font-size: .76rem; color: var(--mut2); }
+.combo-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.combo-acoes .btn { justify-content: center; text-align: center; }
+@media (max-width: 380px) { .combo-acoes { grid-template-columns: 1fr; } }

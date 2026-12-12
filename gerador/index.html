@@ -703,15 +703,28 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212a"></script>
+<script src="../dados.js?v=20261212b"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
 var EXTRAS=[];
+/* Combos TZ: aplica os ajustes salvos no painel (preço, preço cheio, serviços, se aparece), guardados em tz-pub. */
+function combosDoPainel(){
+ var o={};try{o=(JSON.parse(localStorage.getItem('tz-pub')||'{}')||{}).combos||{}}catch(e){}
+ CATEGORIAS.forEach(function(c){if(!c._todos)c._todos=c.servicos.slice();c.servicos=c._todos.filter(function(s){
+  if(!s.combo)return true;
+  if(!s._base)s._base={p:s.p.map(function(l){return l.slice()}),cheio:s.cheio?s.cheio.slice():null,inclui:(s.inclui||[]).slice()};
+  var x=o[s.id]||{};
+  s.p=s._base.p.map(function(l,i){var n=l.slice(),v=x.preco&&+x.preco[i];if(v>0)n[1]=s.aPartir?{min:v}:v;return n});
+  s.cheio=s._base.p.map(function(l,i){return x.cheio&&x.cheio[i]!=null?(+x.cheio[i]||null):s._base.cheio?s._base.cheio[i]:null});
+  s.inclui=x.inclui&&x.inclui.length?x.inclui:s._base.inclui;
+  return x.ativo!==false})});
+}
 function baseDoSite(){
  if(typeof CATEGORIAS==='undefined')return [];
- var CAT={lavagens:'Lavagem · Carros',polimentos:'Polimento',vitrificacao:'Vitrificação',higienizacao:'Higienização interna',ppf:'PPF',pelicula:'Película térmica',estofados:'Estofados e residencial',adicionais:'Adicionais'};
- var TIPO_MOTO={Polimentos:'Polimento','Vitrificação':'Vitrificação',PPF:'PPF'};
+ combosDoPainel();
+ var CAT={combos:'Combos TZ',lavagens:'Lavagem · Carros',polimentos:'Polimento',vitrificacao:'Vitrificação',higienizacao:'Higienização interna',ppf:'PPF',pelicula:'Película térmica',estofados:'Estofados e residencial',adicionais:'Adicionais'};
+ var TIPO_MOTO={'Combos TZ':'Combos TZ',Polimentos:'Polimento','Vitrificação':'Vitrificação',PPF:'PPF'};
  var TAM={'Hatch e sedan':'Hatch/Sedan','SUV e caminhonete':'SUV/Utilitário','SUV':'SUV','Caminhonete':'Caminhonete'};
  var out=[];
  function preco(x){return typeof x==='number'?x:x&&x.min!=null?x.min:0}
@@ -723,23 +736,24 @@ function baseDoSite(){
    (s.lista||[]).forEach(function(i){
     var p=i.preco,d=info(c,i.nome)||s.desc||'';
     if(p&&p.min!=null)d=(d?d+' ':'')+'Valor a partir de '+brl(p.min)+', conforme avaliação.';
-    out.push({c:cat,n:i.nome,d:d,p:preco(p)});
+    out.push({c:cat,n:i.nome,d:d,p:preco(p),sid:i.id});
    });
    if(!s.p)return;
    var multi=s.p.length>1;
-   s.p.forEach(function(l){
+   s.p.forEach(function(l,ix){
     var rot=l[0]||'',suf=TAM[rot],n=s.nome+(c.veiculo==='moto'&&!/moto/i.test(s.nome)?' (moto)':'');
     if(multi&&suf)n+=' - '+suf;else if(rot==='O par')n+=' (par)';
     var d=txt(s),u=rot==='Por peça';
     if(u)n+=' (por peça)';
     if(l[1]&&l[1].min!=null)d+=' Valor a partir de '+brl(l[1].min)+', conforme avaliação.';
-    out.push({c:cat,n:n,d:d,p:preco(l[1]),u:u||undefined});
+    if(s.combo){var de=s.cheio&&s.cheio[ix];if(typeof l[1]==='number'&&de>l[1])d+=' Combo: de '+brl(de)+' por '+brl(l[1])+' (economia de '+brl(de-l[1])+').';d+=' Valores sujeitos a avaliação prévia do veículo.'+(/full/i.test(s.id)?' Não inclui PPF na carroceria inteira.':'')}
+    out.push({c:cat,n:n,d:d,p:preco(l[1]),u:u||undefined,sid:s.id,ja:s.combo?s.jaInclui:undefined});
    });
   });
  });
  return out;
 }
-var ORDEM=['Lavagem · Carros','Lavagem · Motos','Polimento','Vitrificação','PPF','Higienização interna','Estofados e residencial','Película térmica','Adicionais'];
+var ORDEM=['Combos TZ','Lavagem · Carros','Lavagem · Motos','Polimento','Vitrificação','PPF','Higienização interna','Estofados e residencial','Película térmica','Adicionais'];
 var BASE=baseDoSite().concat(EXTRAS).map(function(b,i){b._i=i;return b}).sort(function(a,b){var A=ORDEM.indexOf(a.c),Bb=ORDEM.indexOf(b.c);return (A<0?99:A)-(Bb<0?99:Bb)||a._i-b._i}).map(function(b){delete b._i;return b});
 var CATX={rem:[],ed:{},novo:[]},CF='',CED=null;
 try{var _c=JSON.parse(localStorage.getItem('orc_cat')||'null');if(_c&&_c.rem&&_c.ed)CATX={rem:_c.rem,ed:_c.ed,novo:_c.novo||[]}}catch(e){}
@@ -791,7 +805,18 @@ function totais(){
  $('t4r').style.display=(n>1&&t>0)?'':'none';$('t4').textContent=n+'x de '+brl(t/n)+' sem juros';
  return {s:s,d:d,t:t,n:n,di:di,bri:bri,base:base,eco:eco};
 }
+/* Serviço que um combo do orçamento já inclui: fica como incluso (sem cobrar). Tirando o combo, o preço volta. */
+function semDuplicar(){
+ var porNome={};BASE.forEach(function(b){if(b.sid&&!porNome[b.n])porNome[b.n]=b});
+ var combos=IT.map(function(x){return porNome[x.n]}).filter(function(b){return b&&b.ja&&b.ja.length});
+ IT.forEach(function(x){var b=porNome[x.n],dono=b&&combos.filter(function(c){return c.n!==x.n&&c.ja.indexOf(b.sid)>-1})[0];
+  if(dono&&!x.inc){x.inc=dono.n.replace(/ - .*/,'');x.p0=x.p;x.p=0;avisoCombo(x.n+' já vem no '+x.inc+'. Ficou como incluso, sem cobrar.')}
+  else if(!dono&&x.inc){x.p=x.p0||0;delete x.inc;delete x.p0}
+ });
+}
+function avisoCombo(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},4500)}
 function draw(){
+ try{semDuplicar()}catch(e){}
  $('itens').innerHTML=IT.map(function(it,i){
   return '<div class="item"><div class="top"><span>Item '+(i+1)+'</span><button class="rm" data-r="'+i+'">Remover</button></div>'+
   '<div class="f"><label>Serviço</label><input data-i="'+i+'" data-k="n" value=""></div>'+
@@ -1436,8 +1461,8 @@ async function gerar(){
   doc.setFont('helvetica','bold');doc.setFontSize(9);C(GOLD);doc.text(('0'+(i+1)).slice(-2),M,y);
   doc.setFontSize(10.3);C(INK);doc.text(nl,cN,y);
   var dsc=itDesc(it)>0;if(dsc)h=Math.max(h,9);
-  doc.setFont('helvetica','normal');doc.setFontSize(9.5);C(MUT);doc.text(String(it.q),cQ,y,{align:'right'});doc.text(it.p?brl(it.p):'a combinar',cU,y,{align:'right'});
-  doc.setFont('helvetica','bold');doc.setFontSize(10);if(it.b){C(GOLD);doc.text('Cortesia',cT,y,{align:'right'})}else{C(INK);doc.text(brl(itFin(it)),cT,y,{align:'right'})}
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);C(MUT);doc.text(String(it.q),cQ,y,{align:'right'});doc.text(it.inc?'incluso':it.p?brl(it.p):'a combinar',cU,y,{align:'right'});
+  doc.setFont('helvetica','bold');doc.setFontSize(10);if(it.b){C(GOLD);doc.text('Cortesia',cT,y,{align:'right'})}else if(it.inc){C(GOLD);doc.text('No combo',cT,y,{align:'right'})}else{C(INK);doc.text(brl(itFin(it)),cT,y,{align:'right'})}
   if(dsc){doc.setFont('helvetica','normal');doc.setFontSize(7.8);C(MUT);var ot=brl(itBr(it)),ow=doc.getTextWidth(ot);doc.text(ot,cT,y+4.3,{align:'right'});D(MUT);doc.setLineWidth(.3);doc.line(cT-ow,y+3.2,cT,y+3.2)}
   if(dl.length){doc.setFont('helvetica','normal');doc.setFontSize(8.4);C(MUT);doc.text(dl,cN,y+5+nh,{lineHeightFactor:1.3})}
   y+=h;D(LINE);doc.setLineWidth(.25);doc.line(M,y,W-M,y);y+=6.5;
@@ -2808,8 +2833,9 @@ var U=gesU,S=null,ERR='',ED=null,CF=null,NF=null,MSG='',CARREGANDO=false;
 var TP=['hs','suv','cam','moto'],TN={hs:'Hatch ou sedan',suv:'SUV',cam:'Caminhonete',moto:'Moto'};
 var ROT={hs:['Hatch e sedan'],suv:['SUV e caminhonete','SUV'],cam:['SUV e caminhonete','Caminhonete'],moto:[]};
 var FOTOS=typeof FOTOS_PROMO!=='undefined'?FOTOS_PROMO:[];
-var IT={},ORD=[],NATAL=[];
-CATEGORIAS.forEach(function(c){c.servicos.forEach(function(s){
+var IT={},ORD=[],NATAL=[],COMBOS=[],CE=null;
+CATEGORIAS.forEach(function(c){(c._todos||c.servicos).forEach(function(s){
+ if(s.combo){COMBOS.push(s);return}
  if(s.p){IT[s.id]={id:s.id,nome:s.nome,v:c.veiculo,l:s.p,ja:s.jaInclui||[],cat:c.menu};ORD.push(s.id)}
  (s.lista||[]).forEach(function(i){IT[i.id]={id:i.id,nome:i.nome,v:c.veiculo,l:[['',i.preco]],ja:[],cat:c.menu};ORD.push(i.id)});
  if(s.natal||(s.p||[]).some(function(l){return l[2]!=null}))NATAL.push(s);
@@ -2822,7 +2848,7 @@ function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1
 function br(t){return t?t.split('-').reverse().join('/'):''}
 function numero(t){var v=parseFloat(String(t==null?'':t).replace(/\./g,'').replace(',','.'));return v>0?Math.round(v*100)/100:0}
 function fotoSrc(f){return '../assets/fotos/'+f+'.jpg'}
-function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[]}}
+function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{}}}
 function fb(){try{return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length?firebase:null}catch(e){return null}}
 function uid(){var f=fb();try{return f&&f.auth().currentUser?f.auth().currentUser.uid:''}catch(e){return ''}}
 function ref(){return fb().firestore().collection('site').doc('publico')}
@@ -2831,17 +2857,55 @@ function carregar(){
  if(CARREGANDO)return;
  if(!uid()){ERR='login';S=S||norm({});return}
  CARREGANDO=true;
- ref().get().then(function(d){var o={};try{o=d.exists?JSON.parse(d.data().json||'{}'):{}}catch(e){}S=norm(o);ERR='';CARREGANDO=false;U.render()})
+ ref().get().then(function(d){var o={};try{o=d.exists?JSON.parse(d.data().json||'{}'):{}}catch(e){}S=norm(o);guardar();ERR='';CARREGANDO=false;U.render()})
   .catch(function(e){S=S||norm({});ERR=erro(e);CARREGANDO=false;U.render()});
 }
 function salvar(ok){
  if(!uid()){ERR='login';U.render();return Promise.resolve(false)}
  var json=JSON.stringify(S);
  if(json.length>=60000){U.toast('Ficou grande demais para o site. Apague pacotes antigos.');return Promise.resolve(false)}
- return ref().set({json:json,em:fb().firestore.FieldValue.serverTimestamp()}).then(function(){ERR='';U.toast(ok||'Salvo. O site já mostra.');U.render();return true})
+ return ref().set({json:json,em:fb().firestore.FieldValue.serverTimestamp()}).then(function(){guardar();ERR='';U.toast(ok||'Salvo. O site já mostra.');U.render();return true})
   .catch(function(e){ERR=erro(e);U.render();return false});
 }
 function regras(){return regrasTZ(uid())}
+/* Cópia local do que o site mostra: o gerador usa os ajustes dos combos dela. */
+function guardar(){try{localStorage.setItem('tz-pub',JSON.stringify(S))}catch(e){}}
+/* ---- combos TZ ---- */
+function cbBase(c){return c._base||{p:c.p,cheio:c.cheio||null,inclui:c.inclui||[]}}
+function cbAtual(c){var b=cbBase(c),o=S.combos[c.id]||{};return {
+ p:b.p.map(function(l,i){var v=o.preco&&+o.preco[i];return v>0?v:typeof l[1]==='number'?l[1]:l[1]&&l[1].min}),
+ cheio:b.p.map(function(l,i){return o.cheio&&o.cheio[i]!=null?(+o.cheio[i]||0):b.cheio?b.cheio[i]||0:0}),
+ inclui:o.inclui&&o.inclui.length?o.inclui:b.inclui,ativo:o.ativo!==false,mexido:!!S.combos[c.id]}}
+function comboItem(c){
+ var a=cbAtual(c),b=cbBase(c);
+ var pr=b.p.map(function(l,i){var v=a.p[i],de=a.cheio[i];return (l[0]?esc(l[0])+': ':'')+(de>v?'de '+r$(de)+' por ':c.aPartir?'a partir de ':'')+'<b>'+r$(v)+'</b>'+(de>v?' ('+(Math.round((de-v)/de*1000)/10+'').replace('.',',')+'% off)':'')}).join(' · ');
+ return '<div class="gsi stp"><div class="tx"><b>'+esc(c.nome)+'</b><small>'+pr+'</small><small>'+a.inclui.length+' serviços inclusos'+(a.mexido?' · ajustado por você':'')+'</small></div>'+
+  '<span class="v '+(a.ativo?'r':'')+'">'+(a.ativo?'No site':'Pausado')+'</span>'+
+  '<div class="ac"><button data-a="sce" data-id="'+esc(c.id)+'">Editar</button><button data-a="sca" data-id="'+esc(c.id)+'">'+(a.ativo?'Pausar':'Ativar')+'</button></div></div>'+
+  (CE&&CE.id===c.id?comboForm(c,a):'');
+}
+function comboForm(c,a){
+ var b=cbBase(c),h='<div class="gsf" id="gscb">';
+ h+='<label>Preços '+(c.aPartir?'<span class="opc">(valor inicial)</span>':'')+'</label><div class="stpr">'+b.p.map(function(l,i){return '<div><span>'+esc(l[0]||'Todos os portes')+'</span><input data-cp="'+i+'" inputmode="decimal" value="'+String(a.p[i]||'').replace('.',',')+'" placeholder="Preço do combo">'+
+  (c.aPartir?'':'<input data-cc="'+i+'" inputmode="decimal" value="'+(a.cheio[i]?String(a.cheio[i]).replace('.',','):'')+'" placeholder="Preço cheio (opcional)">')+'</div>'}).join('')+'</div>';
+ h+='<label>Serviços inclusos <span class="opc">(um por linha)</span></label><textarea id="gscbi" rows="8">'+esc(a.inclui.join('\n'))+'</textarea>';
+ h+='<label class="stck"><input type="checkbox" id="gscba"'+(a.ativo?' checked':'')+'> Mostrar no site</label>';
+ h+='<div class="gsadd"><button class="cta" data-a="scs" data-id="'+esc(c.id)+'">Salvar combo</button><button class="sec" data-a="scc">Cancelar</button>'+(a.mexido?'<button class="sec" data-a="scr" data-id="'+esc(c.id)+'">Voltar ao padrão</button>':'')+'</div><div class="msg" id="gscm"></div></div>';
+ return h;
+}
+function salvarCombo(c){
+ var b=cbBase(c),preco=[],cheio=[];
+ for(var i=0;i<b.p.length;i++){
+  var v=numero((document.querySelector('#gscb [data-cp="'+i+'"]')||{}).value),k=document.querySelector('#gscb [data-cc="'+i+'"]'),de=k?numero(k.value):0,rot=b.p[i][0]||'todos os portes';
+  if(!v)return 'Coloque o preço de '+rot+'.';
+  if(de&&de<=v)return 'O preço cheio de '+rot+' precisa ser maior que o do combo.';
+  preco.push(v);cheio.push(de)}
+ var inc=(document.getElementById('gscbi').value||'').split('\n').map(function(t){return t.trim().slice(0,80)}).filter(Boolean).slice(0,16);
+ if(inc.length<2)return 'Coloque pelo menos 2 serviços inclusos.';
+ S.combos[c.id]={ativo:document.getElementById('gscba').checked,preco:preco,cheio:cheio,inclui:inc};
+ CE=null;salvar('Combo salvo. O site já mostra.');return '';
+}
+function acharCombo(id){return COMBOS.filter(function(c){return c.id===id})[0]}
 /* ---- pacotes ---- */
 function estado(p){var h=hoje();if(!p.ativo)return ['Pausado',''];if(p.fim&&p.fim<h)return ['Vencido','neg'];if(p.ini&&p.ini>h)return ['Começa '+br(p.ini),''];return ['No site','pos']}
 function valores(p){return TP.map(function(t){var s=p.preco&&p.preco[t]!=null&&(p.cats||[]).indexOf(t)>-1?soma(p.itens||[],t):null;if(s==null)return null;var v=+p.preco[t];return v>0&&v<s?{t:t,s:s,v:v,eco:s-v,pct:Math.round((s-v)/s*100)}:null}).filter(Boolean)}
@@ -2921,6 +2985,8 @@ gesV.site=function(){
  else h+='<div class="gsadd"><button class="cta" data-a="spn">+ Novo pacote</button></div>';
  h+='<div class="gsl" style="margin-top:8px">'+(S.pacotes.length?S.pacotes.map(pacoteItem).join(''):'<div class="gsemp">Nenhum pacote ainda. Junte 2 ou mais serviços com um preço especial.</div>')+'</div>';
  h+='<div class="note" style="text-align:left">O site mostra o preço normal riscado, o preço do pacote, a economia e a porcentagem. O cliente pode montar o orçamento com o pacote e mandar pelo WhatsApp. Promoções não se somam: com pacote, o brinde de Natal do mesmo serviço não vale.</div></div>';
+ h+='<h2>Combos TZ</h2><div class="card"><div class="gsl">'+COMBOS.map(comboItem).join('')+'</div>';
+ h+='<div class="note" style="text-align:left">O site mostra o preço cheio riscado, o preço do combo, a porcentagem e a economia quando o preço cheio está preenchido. Serviços que o combo já inclui não são cobrados de novo no site nem no gerador. Combos não se somam às ofertas de Natal. Para mudar o que o combo inclui no cálculo (o que não é cobrado de novo), me peça.</div></div>';
  h+='<h2>Fotos das ofertas de Natal</h2><div class="card"><div class="gsl">'+NATAL.map(function(s){var f=S.fotosNatal[s.id]||s.fotoOferta||'';
   return '<div class="gsi"><img class="stmini" src="'+(f?fotoSrc(f):'')+'" alt="" loading="lazy"'+(f?'':' hidden')+'><div class="tx"><b>'+esc(s.natal?s.natal.titulo:s.titulo||s.nome)+'</b><small>'+(S.fotosNatal[s.id]?'Foto escolhida por você':'Foto padrão do site')+'</small></div><div class="ac"><button data-a="snf" data-id="'+s.id+'">Trocar foto</button></div></div>'+(NF===s.id?fotos('snp',f)+'<div class="gsadd"><button class="sec" data-a="snr" data-id="'+s.id+'">Voltar à foto padrão</button><button class="sec" data-a="snx">Fechar</button></div>':'')}).join('')+'</div></div>';
  h+='<h2>Meta Pixel</h2><div class="card"><div class="gsf" style="margin:0"><label>ID do Pixel</label><input id="stpx" inputmode="numeric" maxlength="20" value="'+esc(S.pixel)+'" placeholder="Ex.: 1234567890123456"><div class="gsadd"><button class="cta" data-a="stps">Salvar Pixel</button>'+(S.pixel?'<button class="sec" data-a="stpd">Desligar Pixel</button>':'')+'</div><div class="msg" id="stpm"></div></div>';
@@ -2948,6 +3014,11 @@ window.gesClique=function(a,id,b){
  else if(a==='sps'){MSG=salvarPacote();if(MSG)U.render()}
  else if(a==='spa'){var q=achar(id);if(!q)return;q.ativo=!q.ativo;salvar(q.ativo?'Pacote ativado.':'Pacote pausado.')}
  else if(a==='spx'){if(CF!==id){CF=id;U.render();return}CF=null;S.pacotes=S.pacotes.filter(function(p){return p.id!==id});if(ED&&ED.id===id)ED=null;salvar('Pacote apagado.')}
+ else if(a==='sce'){CE=CE&&CE.id===id?null:{id:id};U.render()}
+ else if(a==='scc'){CE=null;U.render()}
+ else if(a==='sca'){var cb=acharCombo(id);if(!cb)return;var at=cbAtual(cb),o=S.combos[id]||{};o.ativo=!at.ativo;S.combos[id]=o;salvar(o.ativo?'Combo no site.':'Combo pausado.')}
+ else if(a==='scs'){var cb2=acharCombo(id);if(!cb2)return;var m=salvarCombo(cb2);if(m){var el=document.getElementById('gscm');if(el)el.textContent=m}}
+ else if(a==='scr'){delete S.combos[id];CE=null;salvar('Combo voltou ao padrão.')}
  else if(a==='snf'){NF=NF===id?null:id;U.render()}
  else if(a==='snx'){NF=null;U.render()}
  else if(a==='snp'){if(!NF)return;S.fotosNatal[NF]=id;NF=null;salvar('Foto trocada.')}

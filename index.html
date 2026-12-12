@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212a">
+<link rel="stylesheet" href="estilo.css?v=20261212b">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -372,7 +372,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212a"></script>
+<script src="dados.js?v=20261212b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -452,8 +452,12 @@ function valorItem(item, tipo) {
     rot, emPromo, curto,
     cond: emPromo ? cond || '' : '',
     numero: emPromo ? promo : typeof preco === 'number' ? preco : null,
-    completo: emPromo ? `${curto} (oferta de Natal, de ${real(l.de != null ? l.de : preco)})` : curto,
+    completo: emPromo ? `${curto} (oferta de Natal, de ${real(l.de != null ? l.de : preco)})` : comboDe(item, l, preco) ? `${curto} (combo, de ${real(comboDe(item, l, preco))})` : curto,
   };
+}
+function comboDe(item, l, preco) {
+  const s = item.servico, de = s && s.combo && s.cheio ? s.cheio[item.linhas.indexOf(l)] : null;
+  return typeof preco === 'number' && de > preco ? de : null;
 }
 const exato = v => !!v && v.numero != null && !v.cond;
 const ehVeiculo = rot => ROTULOS_VEICULO.includes(rot);
@@ -581,12 +585,60 @@ document.addEventListener('click', e => {
   const faixa = b.closest('.midia-bloco').querySelector('.midia-cat');
   faixa.scrollBy({ left: Number(b.dataset.dir) * faixa.clientWidth * 0.8, behavior: ANIMA ? 'smooth' : 'auto' });
 });
+/* Combos TZ: card com foto, preço cheio riscado, preço do combo, % e economia (só quando o valor separado está confirmado). */
+function comboCardHTML(s) {
+  const linhas = s.p.map((l, i) => {
+    const preco = l[1], de = s.cheio && s.cheio[i], num = typeof preco === 'number' ? preco : null;
+    const temDe = num != null && de > num;
+    const valor = num != null ? `${temDe ? `<span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>` : ''}<b>${real(num)}</b>` : `<small>a partir de</small> <b>${real(preco.min)}</b>`;
+    const eco = temDe ? `<span class="cb-eco"><b>${Math.round((de - num) / de * 1000) / 10}% off</b> economia de ${real(de - num)}</span>`.replace(/(\d)\.(\d)%/, '$1,$2%') : '';
+    return `<div class="linha cb-linha${l[0] ? '' : ' unica'}">${l[0] ? `<span class="rot">${esc(l[0])}</span>` : ''}<span class="valor">${valor}</span>${eco}</div>`;
+  }).join('');
+  const inc = s.inclui || [], vis = inc.slice(0, 4), resto = inc.slice(4);
+  const li = t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`;
+  const msg = `${SAUDACAO} Quero o combo ${s.nome}.`;
+  return `<article class="card combo-card${s.destaque ? ' combo-top' : ''}" id="svc-${s.id}"${s.tipo ? ` data-tipo="${esc(s.tipo)}"` : ''}>
+    ${s.foto ? `<picture class="combo-foto"><source type="image/webp" srcset="assets/fotos/${s.foto}.webp"><img src="assets/fotos/${s.foto}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>` : ''}
+    ${s.destaque ? `<span class="combo-selo">${esc(s.destaque)}</span>` : ''}
+    <p class="kicker">Combo TZ</p>
+    <h3>${esc(s.nome)}</h3>
+    ${s.lema ? `<p class="desc">${esc(s.lema)}</p>` : ''}
+    <div class="precos combo-precos">${linhas}</div>
+    <ul class="combo-lista">${vis.map(li).join('')}</ul>
+    ${resto.length ? `<details class="combo-mais"><summary>Ver todos os ${inc.length} serviços</summary><ul class="combo-lista">${resto.map(li).join('')}</ul></details>` : ''}
+    ${(s.obs || []).map(o => `<p class="combo-obs">${esc(o)}</p>`).join('')}
+    <p class="combo-obs">Valores sujeitos a avaliação prévia do veículo.</p>
+    <div class="combo-acoes">
+      <button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">Simular orçamento<span class="sr">: ${esc(s.nome)}</span></button>
+      <a class="btn btn-p" data-msg="${esc(msg)}" href="${zap(msg)}" target="_blank" rel="noopener">${ICONE.chat}WhatsApp</a>
+    </div>
+  </article>`;
+}
+/* Ajustes dos combos feitos no painel (site/publico): preço, preço cheio, serviços e se aparece. */
+function aplicarCombos() {
+  for (const c of CATEGORIAS) {
+    if (!c._todos) c._todos = c.servicos.slice();
+    c.servicos = c._todos.filter(s => {
+      if (!s.combo) return true;
+      if (!s._base) s._base = { p: s.p.map(l => l.slice()), cheio: s.cheio ? s.cheio.slice() : null, inclui: (s.inclui || []).slice() };
+      const o = (PUB.combos || {})[s.id] || {};
+      s.p = s._base.p.map((l, i) => { const n = l.slice(); const v = o.preco && o.preco[i]; if (v > 0) n[1] = s.aPartir ? { min: v } : v; return n; });
+      s.cheio = s._base.p.map((l, i) => (o.cheio && o.cheio[i] != null ? o.cheio[i] || null : s._base.cheio ? s._base.cheio[i] : null));
+      s.inclui = o.inclui && o.inclui.length ? o.inclui : s._base.inclui;
+      return o.ativo !== false;
+    });
+  }
+}
+function comboBase(id) {
+  for (const c of CATEGORIAS) for (const s of c._todos || c.servicos) if (s.combo && s.id === id) return s;
+  return null;
+}
 function categoriaHTML(c) {
   return `<section class="secao" id="${c.id}" data-cat aria-labelledby="t-${c.id}">
     <div class="wrap">
       <header class="secao-cab"><h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}</header>
       ${midiaHTML(c.id)}
-      <div class="grade">${c.servicos.filter(s => !s.oculto).map(cardHTML).join('')}</div>
+      <div class="grade${c.combos ? ' combos-grade' : ''}">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s))).join('')}</div>
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
       ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
@@ -601,6 +653,7 @@ const DESENHO = {
   moto: '<svg aria-hidden="true" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="23" r="7"/><circle cx="53" cy="23" r="7"/><path d="M53 23 45 9M41 6.5h7M11 23l12-5M30 21l5 2"/><path d="M3 12.5 16 11l5-3.5h13.5L41 11l5 2.5-6 4.5-6.5 1.5H22l-5-3.5-8-1.5z"/><path d="M23 18h10v5H23z"/></svg>',
 };
 const CAT_ICONE = {
+  combos: '<path d="M12 3l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16.5l8 4 8-4"/>',
   lavagens: '<path d="M12 3c3.5 4.2 6 7.6 6 10.8a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/>',
   polimentos: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   vitrificacao: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -617,7 +670,7 @@ const normal = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 /* Busca tolerante a acento e plural: "farol" acha "faróis", "pneus" acha "pneu". */
 const raiz = t => normal(t).replace(/\b(\w{2,}?)(ois|oes|aes|ais|eis|ns|es|s)\b/g, (m, b, f) => b + ({ ois: 'ol', oes: 'ao', aes: 'ao', ais: 'al', eis: 'el', ns: 'm', es: '', s: '' })[f]);
 /* Tipos de serviço da moto usam os mesmos ícones das categorias do carro. */
-const TIPO_ICONE = { Lavagens: 'lavagens', Polimentos: 'polimentos', 'Vitrificação': 'vitrificacao', Higienização: 'higienizacao', PPF: 'ppf' };
+const TIPO_ICONE = { Lavagens: 'lavagens', Polimentos: 'polimentos', 'Vitrificação': 'vitrificacao', Higienização: 'higienizacao', PPF: 'ppf', 'Combos TZ': 'combos' };
 const ICO = d => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function catalogoHTML() {
   const doVeiculo = v => CATEGORIAS.filter(c => c.veiculo === v);
@@ -786,6 +839,8 @@ function natalHTML() {
 
 /* Página inteira (pode ser chamada de novo: o resultado só depende dos dados). */
 function montarPagina() {
+  aplicarCombos();
+  registrarItens();
   natal = natalLigado();
   $('pillNatal').hidden = !natal;
   const links = [];
@@ -869,6 +924,7 @@ function limparMais() {
   const ads = ADICIONAIS[veic(tipo)];
   MAIS = [...new Set(MAIS)].filter(id => id !== principal.id && ITENS[id] && !ads.includes(id) && doVeiculo(ITENS[id], tipo) && valorItem(ITENS[id], tipo));
   MAIS = MAIS.filter(id => ![principal.id, ...MAIS].some(o => o !== id && inclusosEm(ITENS[o], principal).has(id)));
+  MAIS = MAIS.filter(id => !((ITENS[id].servico && ITENS[id].servico.jaInclui) || []).includes(principal.id));
 }
 function montarMais() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
@@ -883,6 +939,7 @@ function montarMais() {
     return `<div class="mais-item"><span>${esc(it.nome)}${comp ? ` <small class="opc">(${esc(comp)})</small>` : ''}</span><b>${esc(v.curto)}</b><button type="button" class="mais-tira" data-tira="${id}" aria-label="Tirar ${esc(it.nome)} do orçamento">×</button></div>`;
   }).join('');
   const fora = new Set([...inclusosTodos().keys(), ...ADICIONAIS[veic(tipo)]]);
+  for (const it of Object.values(ITENS)) if (it.servico && (it.servico.jaInclui || []).includes(principal.id)) fora.add(it.id);
   $('servicoMais').innerHTML = '<option value="">Escolha um serviço para somar</option>' + opcoesServicos(tipo, fora);
   $('caixaMais').hidden = false;
 }
@@ -1148,6 +1205,11 @@ function colocarNoOrc(id) {
     if ([...$('servico').options].some(o => o.value === id)) { $('servico').value = id; PAC = null; atualizarTudo(); return ''; }
     return `Escolha primeiro o serviço principal para somar ${it.nome}.`;
   }
+  if (it.servico && it.servico.combo && (it.servico.jaInclui || []).includes(principal) && [...$('servico').options].some(o => o.value === id)) {
+    const antes = ITENS[principal].nome;
+    $('servico').value = id; PAC = null; atualizarTudo();
+    return `${it.nome} entrou no lugar de ${antes}, que já vem no combo.`;
+  }
   somarServico(id);
   return noOrc(id) ? '' : `${it.nome} já vem incluso no que você escolheu.`;
 }
@@ -1270,7 +1332,7 @@ function ligarFormulario() {
 /* Pacotes promocionais, fotos das ofertas e Meta Pixel: definidos no painel (documento público site/publico do Firestore).
    Só entram aqui pacotes válidos: serviços do catálogo com preço fechado, preço do pacote menor que a soma e fotos da lista FOTOS_PROMO. */
 const NUVEM = 'https://firestore.googleapis.com/v1/projects/tzautowash-1b286/databases/(default)/documents/site/publico?key=AIzaSyApfphPisRfmaA3gP_iw_lWDNh4lC9zCyc';
-let PUB = { pacotes: [], fotosNatal: {}, pixel: '' };
+let PUB = { pacotes: [], fotosNatal: {}, pixel: '', combos: {} };
 const dataOk = t => /^\d{4}-\d{2}-\d{2}$/.test(t || '');
 const fotoOk = f => typeof FOTOS_PROMO !== 'undefined' && FOTOS_PROMO.includes(f);
 const dataBR = t => t.split('-').reverse().join('/');
@@ -1279,14 +1341,24 @@ function hojeISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 function validarPublico(o) {
-  const r = { pacotes: [], fotosNatal: {}, pixel: '' };
+  const r = { pacotes: [], fotosNatal: {}, pixel: '', combos: {} };
   if (!o || typeof o !== 'object') return r;
+  if (o.combos && typeof o.combos === 'object') for (const [k, v] of Object.entries(o.combos)) {
+    const s = comboBase(k);
+    if (!s || !v || typeof v !== 'object') continue;
+    const n = (s._base || s).p.length, num = x => { const y = Number(x); return y > 0 && y < 100000 ? Math.round(y * 100) / 100 : 0; };
+    const x = { ativo: v.ativo !== false };
+    if (Array.isArray(v.preco)) x.preco = v.preco.slice(0, n).map(num);
+    if (Array.isArray(v.cheio)) x.cheio = v.cheio.slice(0, n).map(num);
+    if (Array.isArray(v.inclui)) x.inclui = v.inclui.filter(t => typeof t === 'string').map(t => t.trim().slice(0, 80)).filter(Boolean).slice(0, 16);
+    r.combos[k] = x;
+  }
   if (/^\d{8,20}$/.test(String(o.pixel || ''))) r.pixel = String(o.pixel);
   if (o.fotosNatal && typeof o.fotosNatal === 'object') for (const [k, f] of Object.entries(o.fotosNatal)) if (ITENS[k] && fotoOk(f)) r.fotosNatal[k] = f;
   for (const p of Array.isArray(o.pacotes) ? o.pacotes.slice(0, 30) : []) {
     if (!p || typeof p !== 'object' || !/^[a-z0-9-]{1,40}$/.test(String(p.id || ''))) continue;
     const nome = String(p.nome || '').trim().slice(0, 60);
-    const itens = [...new Set((Array.isArray(p.itens) ? p.itens : []).filter(id => typeof id === 'string' && ITENS[id]))].slice(0, 10);
+    const itens = [...new Set((Array.isArray(p.itens) ? p.itens : []).filter(id => typeof id === 'string' && ITENS[id] && !(ITENS[id].servico && ITENS[id].servico.combo)))].slice(0, 10);
     /* Um item que outro serviço do pacote já inclui não conta como item separado. */
     const jaTem = new Set(itens.flatMap(id => (ITENS[id].servico && ITENS[id].servico.jaInclui) || []));
     if (!nome || itens.length < 2 || itens.some(id => jaTem.has(id))) continue;

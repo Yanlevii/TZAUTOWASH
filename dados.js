@@ -44,6 +44,55 @@ const OBS_DURABILIDADE = 'A durabilidade das proteções depende do uso e da man
 const OBS_MOTO_POLIMENTO = ['Respeitamos as condições da pintura e dos componentes da motocicleta.', 'Motocicletas de grande porte sob avaliação.'];
 
 const CATEGORIAS = [
+  /* Combos TZ: pacotes com preço fechado. cheio = soma dos serviços separados, na mesma ordem de p (null quando não há valor separado confirmado).
+     jaInclui: serviços do catálogo que o combo já cobre (não são cobrados de novo). aPartir: valor inicial, sujeito a avaliação.
+     Preços, serviços e se o combo aparece podem ser trocados no painel (tela Site). */
+  {
+    id: 'combos', menu: 'Combos TZ', titulo: 'Combos TZ', veiculo: 'carro', combos: true,
+    intro: 'Pacotes completos com preço fechado, menor do que os serviços separados.',
+    notas: ['Valores sujeitos a avaliação prévia do veículo.', 'Os combos não se somam às ofertas de Natal: vale o desconto do combo ou o da oferta.', OBS_DURABILIDADE],
+    servicos: [
+      {
+        id: 'combo-brilho-plus', combo: true, nome: 'TZ Brilho Plus', lema: 'Brilho renovado, pintura protegida.', foto: 't/f101',
+        p: [[HS, 449], [SUV, 499], [CAM, 599]], cheio: [599, 699, 799],
+        inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Proteção com Fusso Coat'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso'],
+      },
+      {
+        id: 'combo-ceramic', combo: true, destaque: 'Destaque', nome: 'TZ Ceramic', lema: 'Brilho intenso e proteção cerâmica duradoura.', foto: 't/f117',
+        p: [[HS, 999], [SC, 1199]], cheio: [1249, 1449],
+        inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois'],
+      },
+      {
+        id: 'combo-ppf-plus', combo: true, destaque: 'Destaque', nome: 'TZ PPF Plus', lema: 'Proteção nas áreas mais vulneráveis do veículo.', foto: 't/f133',
+        p: [['', 580]], cheio: [800],
+        inclui: ['PPF nas soleiras', 'PPF nas conchas das maçanetas', 'PPF nas quinas das portas', 'PPF na tela da multimídia'],
+        jaInclui: ['ppf-kit-basico', 'ppf-multimidia'],
+        obs: ['Mesmo valor para todos os portes.'],
+      },
+      {
+        id: 'combo-full-protection', combo: true, destaque: 'Mais completo', nome: 'TZ Full Protection', lema: 'Proteção avançada para quem exige mais.', foto: 't/f121',
+        p: [[HS, 1399], [SC, 1599]], cheio: [2049, 2249],
+        inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'PPF nas soleiras', 'PPF nas conchas das maçanetas', 'PPF nas quinas das portas', 'PPF na tela da multimídia'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois', 'ppf-kit-basico', 'ppf-multimidia'],
+        obs: ['Não inclui PPF na carroceria inteira, só nas áreas listadas.'],
+      },
+      {
+        id: 'combo-novo-de-novo', combo: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
+        p: [[HS, 749], [SUV, 899], [CAM, 999]],
+        inclui: ['Higienização dos bancos', 'Higienização do teto', 'Higienização dos carpetes', 'Higienização do porta-malas', 'Limpeza dos acabamentos internos', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Proteção com Fusso Coat'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso', 'hig-tecido-sem', 'hig-couro', 'hig-banco', 'hig-teto'],
+      },
+      {
+        id: 'combo-comfort-protect', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
+        p: [[HS, { min: 1499 }], [SC, { min: 1699 }]],
+        inclui: ['Aplicação de película de proteção térmica', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois', 'pelicula-completo'],
+      },
+    ],
+  },
+
   {
     id: 'lavagens', menu: 'Lavagens', titulo: 'Lavagens automotivas', veiculo: 'carro',
     intro: 'Da manutenção periódica ao detalhamento mais criterioso, com proteção prolongada da pintura.',
@@ -433,6 +482,13 @@ const CATEGORIAS = [
         p: [['', 'Sob consulta']],
         desc: 'Película transparente no tanque, contra riscos de zíper, roupas e joelhos e o desgaste do uso diário.',
         inclui: ['Limpeza e preparação do tanque', 'Aplicação da película transparente', 'Acabamento nas bordas'],
+      },
+      {
+        id: 'combo-moto-shield', tipo: 'Combos TZ', combo: true, aPartir: true, nome: 'TZ Moto Shield', lema: 'Sua moto protegida em cada detalhe.', foto: 't/f125',
+        p: [['', { min: 699 }]],
+        inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos', 'Vitrificação dos aros', 'Proteção cerâmica do motor', 'Vitrificação do farol', 'PPF no velocímetro'],
+        jaInclui: ['moto-polimento-tecnico', 'moto-polimento-comercial', 'moto-vit-pintura', 'moto-vit-plasticos', 'moto-vit-motor'],
+        obs: ['Valores sujeitos a avaliação prévia da moto.'],
       },
       {
         id: 'corrente', oculto: true, nome: 'Limpeza e lubrificação da corrente', avulso: true,
