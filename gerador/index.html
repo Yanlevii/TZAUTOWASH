@@ -2097,7 +2097,18 @@ aplicarSnap=function(s,col){
  TIPOS.forEach(function(t){G[t]=d.filter(function(o){return o&&o.tipo===t})});
  var c=d.filter(function(o){return o&&o.tipo==='cfg'})[0];G.cfg=c||{id:'config',tipo:'cfg'};
  lsG();_as(s,col);render();
+ try{semear(s)}catch(e){}
 };
+/* Custos iniciais dos 4 serviços de lavagem (pedido do Yan, 12/12/2026). Roda uma vez, só com os dados da nuvem já carregados. */
+function semear(s){
+ if(!COL||G.cfg.cust1||(s&&s.metadata&&s.metadata.fromCache))return;
+ var k=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
+ [['TZ Manutenção','sc-tz-manutencao',1.75,10],['TZ Detail','sc-tz-detail',2.25,15],['TZ Detail Premium - Hatch/Sedan','sc-tz-premium-hs',3.25,30],['TZ Detail Premium - SUV/Utilitário','sc-tz-premium-suv',3.75,40]].forEach(function(x){
+  var e=G.svcc.filter(function(c){return k(c.nome)===k(x[0])})[0];
+  put(Object.assign({mats:[]},e||{},{tipo:'svcc',id:e?e.id:x[1],nome:e?e.nome:x[0],h:x[2],matv:x[3],desl:5,est:true}));
+ });
+ put(Object.assign({},G.cfg,{tipo:'cfg',id:'config',hora:35,cust1:Date.now()}));
+}
 var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{render()}catch(e){}return r};
 window.gesDocs=function(){return G.fin.concat(G.est,G.trf,G.svcc,G.foto||[],[G.cfg])};
 try{window.agwRender&&agwRender()}catch(e){}
@@ -2265,14 +2276,16 @@ function salvarForm(){
 function cfgForm(){
  var c=G.cfg,t=c.tx||{};
  function i(id,v,l){return '<div><label>'+l+'</label><input id="'+id+'" inputmode="decimal" value="'+(v!=null&&v!==''?String(v).replace('.',','):'')+'"></div>'}
- return '<details'+(ABRE?' open':'')+'><summary>Meta, taxas da maquininha e valor da sua hora</summary>'+
+ return '<details'+(ABRE?' open':'')+'><summary>Meta, taxas, valor da sua hora e custos da empresa</summary>'+
  '<div class="g2">'+i('gcmeta',c.meta,'Meta do mês (R$)')+i('gchora',c.hora,'Valor da sua hora (R$)')+'</div>'+
  '<div class="g2">'+i('gcdeb',t.debito,'Taxa débito (%)')+i('gccred',t.cred,'Crédito à vista (%)')+'</div>'+
  '<div class="g2">'+i('gcparc',t.parc,'Crédito parcelado (%)')+i('gcmarg',c.marg,'Margem mínima (%)')+'</div>'+
- '<button class="sec" data-a="cs">Salvar ajustes</button><div class="note" style="text-align:left">Pix e dinheiro ficam sem taxa. A margem mínima avisa quando um orçamento dá pouco lucro.</div></details>';
+ '<div class="g2">'+i('gcimp',c.imp,'Impostos (% do valor)')+i('gcdsg',c.desg,'Desgaste de equipamentos (R$ por hora)')+'</div>'+
+ '<div class="g2">'+i('gcdsp',c.desp,'Despesas adicionais (R$ por atendimento)')+'<div></div></div>'+
+ '<button class="sec" data-a="cs">Salvar ajustes</button><div class="note" style="text-align:left">Pix e dinheiro ficam sem taxa. A margem mínima avisa quando um orçamento dá pouco lucro. A sua hora é a sua remuneração e fica separada do resultado da empresa. Impostos, desgaste e despesas adicionais entram no custo de cada atendimento.</div></details>';
 }
 function salvarCfg(){
- var c=Object.assign({},G.cfg,{tipo:'cfg',id:'config',meta:n2(nv($('gcmeta').value)),hora:n2(nv($('gchora').value)),marg:n2(nv($('gcmarg').value)),tx:{debito:n2(nv($('gcdeb').value)),cred:n2(nv($('gccred').value)),parc:n2(nv($('gcparc').value)),pix:0,dinheiro:0}});
+ var c=Object.assign({},G.cfg,{tipo:'cfg',id:'config',meta:n2(nv($('gcmeta').value)),hora:n2(nv($('gchora').value)),marg:n2(nv($('gcmarg').value)),imp:n2(nv($('gcimp').value)),desg:n2(nv($('gcdsg').value)),desp:n2(nv($('gcdsp').value)),tx:{debito:n2(nv($('gcdeb').value)),cred:n2(nv($('gccred').value)),parc:n2(nv($('gcparc').value)),pix:0,dinheiro:0}});
  ABRE=false;put(c).then(function(){toast('Ajustes salvos.')});
 }
 window.gesCfg=function(){return G.cfg};
@@ -2381,11 +2394,32 @@ function salvarE(){
 function svcDe(nome){var k=nrm2(nome);return (G.svcc||[]).filter(function(x){return nrm2(x.nome)===k})[0]}
 window.gesSvc=svcDe;
 function custoMat(c){var t=0,falta=[];(c&&c.mats||[]).forEach(function(m){var p=prod(m.p);if(!p){falta.push('produto apagado');return}t+=(+m.q||0)*cu(p);if(!cu(p))falta.push(p.nome)});return {v:t,falta:falta}}
-function calc(c,preco){
- var cfg=gesCfg(),tx=c&&c.tx?(+((cfg.tx||{})[c.tx])||0):0,mat=custoMat(c).v,des=+(c&&c.desl)||0,out=+(c&&c.out)||0,hr=+(c&&c.h)||0,vh=+cfg.hora||0;
- var taxa=preco*tx/100,semMO=preco-mat-des-out-taxa,mo=hr*vh,luc=semMO-mo;
- return {mat:U.n2(mat),des:des,out:out,taxa:U.n2(taxa),mo:U.n2(mo),luc:U.n2(luc),marg:preco>0?luc/preco*100:0,gh:hr>0?U.n2(semMO/hr):0,h:hr};
+/* Custo de um atendimento. o (opcional) troca o estimado pelo real: h, mat, des, taxa (R$) ou txk (tipo de taxa). */
+function calc(c,preco,o){
+ o=o||{};preco=+preco||0;
+ var cfg=gesCfg(),txk=o.txk!=null?o.txk:(c&&c.tx||''),pct=txk?(+((cfg.tx||{})[txk])||0):0;
+ var mat=o.mat!=null?+o.mat:custoMat(c).v+(+(c&&c.matv)||0),des=o.des!=null?+o.des:(+(c&&c.desl)||0),out=+(c&&c.out)||0,hr=o.h!=null?+o.h:(+(c&&c.h)||0),vh=+cfg.hora||0;
+ var taxa=o.taxa!=null?+o.taxa:preco*pct/100,imp=preco*(+cfg.imp||0)/100,desg=hr*(+cfg.desg||0),desp=+cfg.desp||0;
+ var emp=mat+des+out+taxa+imp+desg+desp,mo=hr*vh,custo=emp+mo,luc=preco-custo;
+ return {mat:U.n2(mat),des:U.n2(des),out:U.n2(out),taxa:U.n2(taxa),imp:U.n2(imp),desg:U.n2(desg),desp:U.n2(desp),emp:U.n2(emp),mo:U.n2(mo),custo:U.n2(custo),luc:U.n2(luc),marg:preco>0?luc/preco*100:0,gh:hr>0?U.n2((preco-emp)/hr):0,h:hr,est:!!(c&&c.est)};
 }
+/* Vários serviços num atendimento: horas e materiais somam, deslocamento conta uma vez. */
+function rent(itens,total,ex){
+ ex=ex||{};var h=0,mat=0,des=0,out=0,sem=[],tem=0,est=false,txk='';
+ (itens||[]).forEach(function(x){var c=svcDe(x.n);if(!c){if(x.n)sem.push(x.n);return}tem++;var q=+x.q||1;h+=(+c.h||0)*q;mat+=(custoMat(c).v+(+c.matv||0))*q;out+=(+c.out||0)*q;des=Math.max(des,+c.desl||0);if(c.est)est=true;if(c.tx&&!txk)txk=c.tx});
+ if(!tem)return null;
+ var o={h:ex.h!=null?ex.h:h,mat:ex.mat!=null?ex.mat:mat,des:ex.des!=null?ex.des:des};
+ if(ex.taxa!=null)o.taxa=ex.taxa;else o.txk=(+ex.n>1)?'parc':txk;
+ var r=calc({out:out},total,o);r.sem=sem;r.est=est;r.hEst=U.n2(h);r.matEst=U.n2(mat);r.desEst=U.n2(des);return r;
+}
+/* Atendimento salvo: usa o tempo, materiais e deslocamento da ordem de serviço e a taxa dos pagamentos recebidos. */
+function rentOrc(o){
+ var os=o.os||{},rc=(G.fin||[]).filter(function(f){return f.k==='r'&&f.orc===o.id}),ex={n:parseInt(o.parc,10)||1};
+ if(rc.length)ex.taxa=rc.reduce(function(a,f){return a+(+f.valor||0)*U.taxa(f)/100},0);
+ if(+os.min>0)ex.h=os.min/60;if(os.cmat!=null&&os.cmat!=='')ex.mat=+os.cmat;if(os.cdes!=null&&os.cdes!=='')ex.des=+os.cdes;
+ return rent(o.itens,+o.total||0,ex);
+}
+window.gesRentOrc=rentOrc;
 window.gesCalc=calc;
 function catalogo(){return (typeof PRE!=='undefined'?PRE:[]).filter(function(p){return p.id!=='personalizado'})}
 gesV.ren=function(){
@@ -2398,7 +2432,7 @@ gesV.ren=function(){
   if(q&&nrm2(p.c+' '+p.n).indexOf(q)<0)return;
   if(p.c!==cat){cat=p.c;rows+='<div class="note" style="text-align:left;margin:8px 0 0;color:var(--gold)">'+esc(cat)+'</div>'}
   var c=svcDe(p.n),r=c?calc(c,+p.p||0):null,bad=r&&mg>0&&r.marg<mg;
-  rows+='<div class="gsi'+(bad?' al r':'')+'"><div class="tx"><b>'+esc(p.n)+'</b><small>'+(r?'Lucro '+brl(r.luc)+' · margem '+Math.round(r.marg)+'%'+(r.h?' · '+brl(r.gh)+' por hora':''):'Custos ainda não informados')+'</small></div><span class="v">'+(p.p?brl(+p.p):'')+'</span><div class="ac"><button'+(c?'':' class="ok"')+' data-a="re" data-n="'+esc(p.n)+'">'+(c?'Editar':'Informar custos')+'</button></div></div>';
+  rows+='<div class="gsi'+(bad?' al r':'')+'"><div class="tx"><b>'+esc(p.n)+'</b><small>'+(r?'Custo '+brl(r.custo)+' · saldo '+brl(r.luc)+' · margem '+Math.round(r.marg)+'%'+(r.est?' · estimativa inicial':''):'Custos ainda não informados')+'</small></div><span class="v">'+(p.p?brl(+p.p):'')+'</span><div class="ac"><button'+(c?'':' class="ok"')+' data-a="re" data-n="'+esc(p.n)+'">'+(c?'Editar':'Informar custos')+'</button></div></div>';
  });
  h+='<div class="card"><div class="gsl">'+(rows||'<div class="gsemp">Nenhum serviço encontrado.</div>')+'</div></div>';
  h+='<div class="note">Só você vê estes números. O cliente não vê custos nem margem.</div>';
@@ -2420,24 +2454,25 @@ function rForm(){
  return '<div class="gsf" id="gsform"><b style="color:var(--g2)">'+esc(c.nome)+(p.p?' · '+brl(+p.p):'')+'</b>'+
  '<label>Materiais por serviço</label><div class="gsl">'+(mats||'<div class="gsemp" style="padding:4px 0">Nenhum material ligado.</div>')+'</div>'+
  (pr.length?'<div class="g2" style="grid-template-columns:2fr 1fr 1fr"><select id="grmp">'+U.opt(pr.map(function(x){return [x.id,x.nome]}),'')+'</select><input id="grmq" inputmode="decimal" placeholder="Qtd"><select id="grmu"></select></div><button class="btn sm" data-a="rma">+ Ligar material</button>':'<div class="note" style="text-align:left">Cadastre produtos no Estoque para ligar aqui.</div>')+
+ '<div class="g2"><div><label>Materiais estimados (R$)</label><input id="grmv" inputmode="decimal" value="'+(c.matv?String(c.matv).replace('.',','):'')+'" placeholder="Soma com os produtos acima"></div><div></div></div>'+
  '<div class="g2"><div><label>Horas de trabalho</label><input id="grh" inputmode="decimal" value="'+(c.h?String(c.h).replace('.',','):'')+'" placeholder="Ex.: 2,5"></div><div><label>Deslocamento (R$)</label><input id="grd" inputmode="decimal" value="'+(c.desl?String(c.desl).replace('.',','):'')+'"></div></div>'+
  '<div class="g2"><div><label>Outros custos (R$)</label><input id="gro" inputmode="decimal" value="'+(c.out?String(c.out).replace('.',','):'')+'"></div><div><label>Taxa de cartão</label><select id="grt">'+U.opt([['','Sem taxa (Pix)'],['debito','Débito'],['cred','Crédito à vista'],['parc','Crédito parcelado']],c.tx||'')+'</select></div></div>'+
- '<div class="gsk" style="margin-top:4px">'+U.kpi('Lucro',brl(r.luc),r.luc<0?'neg':'pos','materiais '+brl(r.mat)+(r.mo?' · mão de obra '+brl(r.mo):''))+U.kpi('Margem',Math.round(r.marg)+'%',(+cfg.marg>0&&r.marg<+cfg.marg)?'neg':'')+U.kpi('Ganho por hora',r.h?brl(r.gh):'-','','antes da mão de obra')+'</div>'+
+ '<label class="gsck" style="margin-top:6px"><input type="checkbox" id="grest"'+(c.est?' checked':'')+'>Valores são estimativa inicial</label>'+
+ '<div class="gsk" style="margin-top:4px">'+U.kpi('Custo total',brl(r.custo),'','materiais '+brl(r.mat)+' · deslocamento '+brl(r.des)+(r.taxa+r.imp+r.desg+r.desp+r.out>0?' · outros '+brl(U.n2(r.taxa+r.imp+r.desg+r.desp+r.out)):''))+U.kpi('Sua mão de obra',brl(r.mo),'',r.h?String(r.h).replace('.',',')+' h × '+brl(+cfg.hora||0):'informe as horas')+U.kpi('Saldo da empresa',brl(r.luc),r.luc<0?'neg':'pos','venda '+brl(+p.p||0)+' menos o custo total')+U.kpi('Margem',Math.round(r.marg)+'%',(+cfg.marg>0&&r.marg<+cfg.marg)?'neg':'')+'</div>'+
  '<div><label>Checklist do serviço (um passo por linha)</label><textarea id="grc" rows="6">'+esc((c.chk&&c.chk.length?c.chk:chkPadrao(c.nome,p.c||'')).join('\n'))+'</textarea></div>'+
  '<div class="bt"><button class="cta" data-a="rs" style="margin:0">Salvar</button><button class="sec" data-a="rx">Fechar</button></div><div class="msg" id="grm"></div></div>';
 }
-function rLer(){if(!RS||!$('grh'))return;RS.h=U.n2(U.nv($('grh').value));RS.desl=U.n2(U.nv($('grd').value));RS.out=U.n2(U.nv($('gro').value));RS.tx=$('grt').value;RS.chk=$('grc').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}
+function rLer(){if(!RS||!$('grh'))return;RS.h=U.n2(U.nv($('grh').value));RS.desl=U.n2(U.nv($('grd').value));RS.out=U.n2(U.nv($('gro').value));RS.tx=$('grt').value;RS.matv=U.n2(U.nv($('grmv').value));RS.est=$('grest').checked;RS.chk=$('grc').value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}
 function unSel(){var s=$('grmp'),u=$('grmu');if(!s||!u)return;var p=prod(s.value);u.innerHTML=U.opt(compat(p&&p.un),p&&p.un)}
 /* ---------- margem no orçamento ---------- */
 var _tot=totais;
 totais=function(){var T=_tot.apply(this,arguments);try{margem(T)}catch(e){}return T};
 function margem(T){
  var el=$('gsmg');if(!el){var t3=$('t3');if(!t3)return;el=document.createElement('div');el.id='gsmg';el.className='note';el.style.textAlign='left';t3.parentNode.parentNode.insertBefore(el,t3.parentNode.nextSibling)}
- var cfg=gesCfg(),custo=0,mo=0,sem=[],tem=0;
- (IT||[]).forEach(function(x){var c=svcDe(x.n);if(!c){if(x.n)sem.push(x.n);return}tem++;var r=calc(c,0);custo+=(r.mat+r.des+r.out)*(+x.q||1);mo+=r.mo*(+x.q||1)});
- if(!tem){el.innerHTML='';return}
- var luc=T.t-custo-mo,mg=T.t>0?luc/T.t*100:0,min=+cfg.marg||0,bad=min>0&&mg<min;
- el.innerHTML='<span style="color:'+(bad?'#ff9c8a':'var(--muted)')+'">'+(bad?'Margem baixa: ':'Só para você: ')+'custo estimado '+brl(U.n2(custo+mo))+', lucro '+brl(U.n2(luc))+' ('+Math.round(mg)+'%'+(min?', mínimo '+min+'%':'')+')'+(sem.length?'. Sem custo cadastrado: '+esc(sem.join(', ')):'')+'.</span>';
+ var cfg=gesCfg(),r=rent(IT,T.t,{n:T.n});
+ if(!r){el.innerHTML='';return}
+ var min=+cfg.marg||0,bad=min>0&&r.marg<min;
+ el.innerHTML='<span style="color:'+(bad?'#ff9c8a':'var(--muted)')+'">'+(bad?'Margem baixa: ':'Só para você: ')+'custo '+brl(r.custo)+' (sua mão de obra '+brl(r.mo)+'), saldo da empresa '+brl(r.luc)+' ('+Math.round(r.marg)+'%'+(min?', mínimo '+min+'%':'')+')'+(r.taxa>0?', já com a taxa do parcelado':'')+(r.est?'. Custos são estimativa inicial':'')+(r.sem.length?'. Sem custo cadastrado: '+esc(r.sem.join(', ')):'')+'.</span>';
 }
 /* ---------- ordem de serviço ---------- */
 var OS=null;
@@ -2461,6 +2496,10 @@ function osRender(){
  if(os.ini&&!os.fim)h+='<div class="note" style="text-align:left">Começou às '+new Date(os.ini).toTimeString().slice(0,5)+'.</div><button class="sec" data-o="fim">Terminar agora</button>';
  else if(!os.ini)h+='<button class="sec" data-o="ini">Começar agora</button>';
  h+='<div class="g2" style="margin-top:8px"><div><label>Minutos trabalhados</label><input id="gomin" inputmode="numeric" value="'+(min||'')+'"></div><div></div></div>';
+ var rr=rentOrc(Object.assign({},o,{os:os}));
+ if(rr){var vv=function(v){return v!=null&&v!==''?String(v).replace('.',','):''};
+  h+='<label class="gsovt">Custos deste atendimento</label><div class="g2"><div><label>Materiais (R$)</label><input id="gocm" inputmode="decimal" value="'+vv(os.cmat)+'" placeholder="Estimado '+brl(rr.matEst)+'"></div><div><label>Deslocamento (R$)</label><input id="gocd" inputmode="decimal" value="'+vv(os.cdes)+'" placeholder="Estimado '+brl(rr.desEst)+'"></div></div>'+
+  '<div class="gsk" id="gorent">'+rentKpis(rr,+o.total||0)+'</div><div class="note" style="text-align:left">Em branco usa o estimado do serviço. O tempo vem dos minutos trabalhados'+(rr.hEst?' (estimado '+String(rr.hEst).replace('.',',')+' h)':'')+'. A taxa vem dos pagamentos recebidos.</div>'}
  h+='<label class="gsovt">Materiais usados</label>';
  var bx=!!os.baixa;
  h+=(os.mats.length?os.mats.map(function(m,i){var p=prod(m.p);return '<div class="g2" style="grid-template-columns:2fr 1fr;align-items:center;margin-bottom:6px"><span>'+esc(p?p.nome:'Produto apagado')+(p?' <small style="color:var(--muted)">('+esc(p.un)+')</small>':'')+'</span><input data-m="'+i+'" inputmode="decimal" value="'+String(m.q).replace('.',',')+'"'+(bx?' disabled':'')+'></div>'}).join(''):'<div class="note" style="text-align:left">Nenhum material ligado a esses serviços. Ligue em Gestão, Lucro por serviço, ou adicione abaixo.</div>');
@@ -2472,8 +2511,10 @@ function osRender(){
  h+='<button class="cta" data-o="s">Salvar ordem de serviço</button>'+(o.status!=='Executado'?'<button class="sec" data-o="conc">Salvar e marcar como feito</button>':'')+'<div class="msg" id="gom"></div></div>';
  ov.innerHTML=h;
 }
+document.addEventListener('input',function(e){var id=e.target&&e.target.id;if(!OS||['gomin','gocm','gocd'].indexOf(id)<0)return;osLer();var o=osOrc(),el=$('gorent');if(!o||!el)return;var r=rentOrc(Object.assign({},o,{os:OS.os}));if(r)el.innerHTML=rentKpis(r,+o.total||0)});
+function rentKpis(r,t){return U.kpi('Custo total',brl(r.custo),'','de '+brl(t)+(r.taxa>0?' · taxa '+brl(r.taxa):''))+U.kpi('Sua mão de obra',brl(r.mo),'',String(U.n2(r.h)).replace('.',',')+' h')+U.kpi('Saldo da empresa',brl(r.luc),r.luc<0?'neg':'pos',Math.round(r.marg)+'% de margem'+(r.est?' · estimativa':''))}
 window.gesOsRender=function(){if(!OS||!$('gsov'))return;osLer();osRender()};
-function osLer(){var os=OS.os;var mi=$('gomin');if(mi)os.min=parseInt(mi.value,10)||0;var ob=$('goobs');if(ob)os.obs=ob.value;[].forEach.call(document.querySelectorAll('#gsov [data-m]'),function(e){os.mats[+e.dataset.m].q=U.n2(U.nv(e.value))})}
+function osLer(){var os=OS.os;var mi=$('gomin');if(mi)os.min=parseInt(mi.value,10)||0;var ob=$('goobs');if(ob)os.obs=ob.value;['cmat:gocm','cdes:gocd'].forEach(function(x){var q=x.split(':'),e=$(q[1]);if(!e)return;if(e.value.trim()==='')delete os[q[0]];else os[q[0]]=U.n2(U.nv(e.value))});[].forEach.call(document.querySelectorAll('#gsov [data-m]'),function(e){os.mats[+e.dataset.m].q=U.n2(U.nv(e.value))})}
 function osSalvar(extra){
  var o=osOrc();if(!o)return Promise.resolve();osLer();var os=JSON.parse(JSON.stringify(OS.os)),up={os:os,atualizado:Date.now()};Object.assign(up,extra||{});
  Object.assign(o,up);
@@ -2749,11 +2790,12 @@ function cliDe(tel){var d=dg(tel);return (window.CLI||[]).filter(function(c){ret
 function origem(o){var c=cliDe(o.tel);return (c&&c.origem)||''}
 function calcular(){
  var p=per(),feitos=ORC.filter(function(o){return dentro(o.dt,p)}),fech=feitos.filter(function(o){return FEC.indexOf(o.status)>-1}),rec=feitos.filter(function(o){return o.status==='Recusado'});
- var exe=ORC.filter(function(o){return o.status==='Executado'&&dentro(o.agd||o.dt,p)}),sv={},desc={di:0,bri:0,d:0,n:0},og={};
+ var exe=ORC.filter(function(o){return o.status==='Executado'&&dentro(o.agd||o.dt,p)}),sep={n:0,mo:0,emp:0,est:false},sv={},desc={di:0,bri:0,d:0,n:0},og={};
  exe.forEach(function(o){(o.itens||[]).forEach(function(x){var k=nr(x.n);if(!k||x.b)return;var r=sv[k]||(sv[k]={n:x.n,q:0,fat:0,luc:0,semCusto:false});var q=+x.q||1,f=x.b?0:itFin(x);r.q+=q;r.fat+=f;
   var c=window.gesSvc&&gesSvc(x.n);if(c&&window.gesCalc){var cc=gesCalc(c,q>0?f/q:0);r.luc+=cc.luc*q}else r.semCusto=true});
   var ds=descOrc(o);if(ds.t>0.009){desc.n++;desc.di+=ds.di;desc.bri+=ds.bri;desc.d+=ds.d}
-  var or=origem(o)||'Não informado';var g=og[or]||(og[or]={n:0,fat:0});g.n++;g.fat+=+o.total||0});
+  var or=origem(o)||'Não informado';var g=og[or]||(og[or]={n:0,fat:0});g.n++;g.fat+=+o.total||0;
+  var rr=window.gesRentOrc&&gesRentOrc(o);if(rr){sep.n++;sep.mo+=rr.mo;sep.emp+=rr.luc;if(rr.est)sep.est=true}});
  var l=Object.keys(sv).map(function(k){return sv[k]});
  /* tráfego pago */
  var inv=(G.fin||[]).filter(function(f){return f.k==='d'&&f.cat==='Tráfego pago'&&dentro(f.dt,p)}).reduce(function(a,f){return a+(+f.valor||0)},0);
@@ -2761,7 +2803,7 @@ function calcular(){
  var ads=exe.filter(function(o){return origem(o)==='Anúncio pago'}),vads=ads.reduce(function(a,o){return a+(+o.total||0)},0);
  return {p:p,feitos:feitos.length,fech:fech.length,rec:rec.length,conv:feitos.length?fech.length/feitos.length*100:0,exe:exe.length,fat:exe.reduce(function(a,o){return a+(+o.total||0)},0),
   vend:l.slice().sort(function(a,b){return b.q-a.q||b.fat-a.fat}),luc:l.filter(function(r){return !r.semCusto}).sort(function(a,b){return b.luc-a.luc}),sem:l.filter(function(r){return r.semCusto}).length,
-  desc:desc,og:og,inv:inv,leads:leads,vads:vads,nads:ads.length};
+  desc:desc,og:og,sep:sep,inv:inv,leads:leads,vads:vads,nads:ads.length};
 }
 window.gesRel=calcular;
 function pct(v){return (Math.round(v*10)/10).toString().replace('.',',')+'%'}
@@ -2769,6 +2811,7 @@ gesV.rel=function(){
  var r=calcular(),h='',ps=[['mes','Este mês'],['3m','3 meses'],['12m','12 meses'],['tudo','Tudo']];
  h+='<div class="gstb" style="margin-bottom:12px">'+ps.map(function(x){return '<button data-a="rlp" data-id="'+x[0]+'"'+(RP===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
  h+='<div class="gsk">'+U.kpi('Orçamentos feitos',String(r.feitos))+U.kpi('Fechados',String(r.fech),'pos',r.rec?r.rec+' recusados':'')+U.kpi('Conversão',r.feitos?pct(r.conv):'sem dados','','fechados ÷ feitos')+U.kpi('Faturado',brl(U.n2(r.fat)),'',r.exe+(r.exe===1?' serviço feito':' serviços feitos'))+'</div>';
+ if(r.sep.n)h+='<h2>Sua remuneração e a empresa</h2><div class="card"><div class="gsk">'+U.kpi('Sua mão de obra',brl(U.n2(r.sep.mo)),'pos','pelas horas trabalhadas')+U.kpi('Resultado da empresa',brl(U.n2(r.sep.emp)),r.sep.emp<0?'neg':'pos','depois dos custos e da sua mão de obra')+'</div><div class="note" style="text-align:left">'+r.sep.n+(r.sep.n===1?' serviço feito com custo cadastrado':' serviços feitos com custo cadastrado')+(r.sep.est?'. Parte dos custos ainda é estimativa inicial':'')+'.</div></div>';
  h+='<h2>Serviços mais vendidos</h2><div class="card"><div class="gsl">'+(r.vend.length?r.vend.slice(0,8).map(function(s,i){return '<div class="gsi"><div class="tx"><b>'+(i+1)+'. '+esc(s.n)+'</b><small>'+String(s.q).replace('.',',')+(s.q===1?' vez':' vezes')+'</small></div><span class="v">'+brl(U.n2(s.fat))+'</span></div>'}).join(''):'<div class="gsemp">Nenhum serviço feito nesse período.</div>')+'</div></div>';
  h+='<h2>Serviços mais lucrativos</h2><div class="card"><div class="gsl">'+(r.luc.length?r.luc.slice(0,8).map(function(s,i){return '<div class="gsi"><div class="tx"><b>'+(i+1)+'. '+esc(s.n)+'</b><small>lucro de '+brl(U.n2(s.fat>0?s.luc:0))+' em '+brl(U.n2(s.fat))+(s.fat>0?' · margem '+pct(s.luc/s.fat*100):'')+'</small></div><span class="v'+(s.luc<0?' neg':'')+'">'+brl(U.n2(s.luc))+'</span></div>'}).join(''):'<div class="gsemp">Cadastre os custos em Lucro por serviço para ver o lucro de cada um.</div>')+
   (r.sem?'<div class="note" style="text-align:left">'+r.sem+(r.sem===1?' serviço vendido ainda não tem':' serviços vendidos ainda não têm')+' custo cadastrado. <button class="btn sm" data-a="vren">Cadastrar</button></div>':'')+'</div></div>';
