@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=20261212a">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -372,7 +372,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js"></script>
+<script src="dados.js?v=20261212a"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -535,7 +535,7 @@ const MIDIA_CAT = {
   polimentos: [['v','t/v16','Corte com máquina, painel por painel'], ['ab',[['v','t/n03'],['v','t/n04']],'Colunas black piano: riscadas e depois do polimento'], ['v','t/v14','A fita mostra o antes e o depois','ad'], ['f','t/f077','Resultado do polimento'], ['ab',[['v','t/v10'],['v','t/n01']],'Para-choque com manchas pretas: antes e depois'], ['p',['t/f127','t/f086'],'Risco na pintura: antes e depois','ad'], ['v','t/v04','Brilho voltando ao para-choque'], ['f','t/f107','Fosco que voltou a brilhar','ad'], ['f','t/f034','Área isolada por fita'], ['f','t/f101','Brilho de volta ao capô']],
   vitrificacao: [['v','t/v01','Vitrificação de aros'], ['f','t/f130','Plástico externo: metade vitrificada','ad'], ['f','t/f131','Para-choque de plástico: metade vitrificada','ad'], ['f','t/f124','Plásticos externos renovados'], ['f','t/f128','Vidros com proteção contra chuva'], ['f','t/f117','Brilho vitrificado'], ['f','t/f121','Proteção que dura'], ['f','t/f014','Pronto no estúdio'], ['f','t/f118','Pintura protegida'], ['f','t/f120','Detalhe do acabamento'], ['f','t/f122','Entrega no estúdio']],
   higienizacao: [['v','t/v07','Escovação do estofado'], ['v','t/n02','Limpeza do cinto de segurança'], ['f','t/h01','Volante: metade limpa, metade não','ad'], ['f','t/h02','Couro claro: a sujeira saindo','ad'], ['f','t/h03','Banco de couro recuperado','ad'], ['f','t/h04','Encostos de cabeça lado a lado','ad'], ['f','t/h05','Bancos de tecido lado a lado','ad'], ['f','t/f129','Bancos de couro: um limpo, o outro ainda não','ad'], ['p',['t/h06','t/h07'],'Banco traseiro: antes e depois','ad'], ['f','t/f050','Entrega depois do serviço']],
-  ppf: [['f','t/f010','Película posicionada antes do corte'], ['v','t/v09','Aplicação na porta'], ['f','t/f011','PPF sobre o capô'], ['v','t/v02','Acabamento do PPF'], ['f','t/f053','Pronto no estúdio']],
+  ppf: [['f','t/f010','Película posicionada antes do corte'], ['v','t/v09','Aplicação na porta'], ['f','t/f011','PPF sobre o capô'], ['v','t/v02','Acabamento do PPF'], ['f','t/f053','Pronto no estúdio'], ['f','t/f132','PPF na soleira da porta'], ['f','t/f133','PPF na tela da central multimídia']],
   adicionais: [['v','t/v19','Farol: antes e depois','ad'], ['v','t/v20','Farol restaurado','ad'], ['p',['t/f058','t/f057'],'Farol amarelado que ficou transparente','ad'], ['p',['t/f015','t/f013'],'Farol fosco que voltou a brilhar','ad'], ['f','t/f056','Faróis prontos']],
   motos: [['v','t/v13','Brilho na moto'], ['f','t/f125','Moto vitrificada'], ['v','t/v12','Cuidado em cada detalhe'], ['v','t/v03','Moto pronta'], ['v','t/v17','Moto no estúdio'], ['v','t/v15','Limpeza do motor e aros'], ['f','t/f004','Esportiva no estúdio'], ['f','t/f002','Big trail pronta'], ['f','t/f005','Clássica no estúdio'], ['f','t/f008','Pronta para rodar'], ['f','t/f083','Moto finalizada']],
 };

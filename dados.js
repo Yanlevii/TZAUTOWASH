@@ -101,7 +101,7 @@ const CATEGORIAS = [
     notas: [OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'polimento-comercial', fotoOferta: 't/f061',
+        id: 'polimento-comercial', fotoOferta: 't/f025',
         oferta: 'Devolve o brilho e deixa a pintura mais bonita, em uma etapa só. Não é para tirar riscos: para riscos, o indicado é o Polimento Técnico.', nome: 'Polimento Comercial', nivel: 'Essencial',
         p: [[HS, 249, 199], [SC, 349, 299]],
         desc: 'Também conhecido como polimento cristalizado, tem como objetivo recuperar o brilho e melhorar o acabamento visual da pintura.',
@@ -258,7 +258,7 @@ const CATEGORIAS = [
     notas: ['A aplicação não inclui restauração ou correção de danos preexistentes.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'ppf-kit-basico', fotoOferta: 't/f053',
+        id: 'ppf-kit-basico', fotoOferta: 't/f132',
         oferta: 'Película transparente nos pontos que mais riscam no dia a dia: soleiras, conchas das maçanetas e quinas das portas.', nome: 'PPF Kit Básico',
         p: [['', 550, 349, 'no Pix']],
         destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
@@ -491,7 +491,7 @@ const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3 };
   fotoOferta em um serviço escolhe a foto do card dele nas ofertas de Natal.
   oferta é a frase que explica o serviço no card da oferta; natal.nota explica o brinde.
 */
-const FOTOS_PROMO = ['t/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005'];
+const FOTOS_PROMO = ['t/f025', 't/f132', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005'];
 
 /*
   Simulador de orçamento: serviços que combinam com cada serviço escolhido.
