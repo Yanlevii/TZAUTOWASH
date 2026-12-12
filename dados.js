@@ -113,9 +113,9 @@ const CATEGORIAS = [
       {
         id: 'combo-comfort-protect', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
         p: [[HS, { min: 1499 }], [SC, { min: 1699 }]],
-        cheio: [1899, 2099], /* TZ Protection 899/1099 + plásticos externos 250 + faróis 100 + película térmica no carro todo 650 */
+        cheio: [1899, 2199], /* TZ Protection 899/1099 + plásticos externos 250 + faróis 100 + película no carro todo (650 hatch/sedan, 750 SUV grande e caminhonete) */
         inclui: ['Aplicação de película de proteção térmica', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
-        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois', 'pelicula-completo'],
+        jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'tz-protection', 'vit-plasticos-ext', 'vit-farois', 'pelicula-completo', 'pelicula-completo-grande'],
       },
     ],
   },
@@ -390,7 +390,8 @@ const CATEGORIAS = [
         id: 'pelicula-termica', nome: 'Película térmica', zap: 'película térmica', novo: true,
         desc: 'Instalação com limpeza dos vidros e acabamento sem bolhas.',
         lista: [
-          { id: 'pelicula-completo', curto: 'Carro completo', nome: 'Película térmica no carro completo', preco: 'Sob consulta' },
+          { id: 'pelicula-completo', curto: 'Carro completo: hatch, sedan e SUV pequeno', nome: 'Película térmica no carro completo (hatch, sedan e SUV pequeno)', preco: 650 },
+          { id: 'pelicula-completo-grande', curto: 'Carro completo: SUV grande e caminhonete', nome: 'Película térmica no carro completo (SUV grande e caminhonete)', preco: 750 },
           { id: 'pelicula-parabrisa', curto: 'Para-brisa', nome: 'Película térmica no para-brisa', preco: 'Sob consulta' },
           { id: 'pelicula-vidro', curto: 'Vidro avulso, unidade', nome: 'Película térmica em vidro avulso (unidade)', preco: 'Sob consulta' },
         ],
