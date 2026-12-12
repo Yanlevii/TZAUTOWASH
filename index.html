@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212j">
+<link rel="stylesheet" href="estilo.css?v=20261212k">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -53,6 +53,7 @@
   </div>
   <div class="progresso" aria-hidden="true"></div>
 </nav>
+<nav class="barra-cat" id="barraCat" aria-label="Categorias de serviço"><div class="wrap"><div class="cat-lista"></div></div></nav>
 
 <header class="hero" id="inicio">
   <!-- Foto fixa do topo (assets/hero-1). --pos e --pos-m enquadram a foto no computador e no celular. A faixa de luz (.hero-luz) passa de tempos em tempos sobre o carro. -->
@@ -71,6 +72,7 @@
         <a class="btn btn-ouro" href="#orcamento">Monte seu orçamento <svg class="seta" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="btn" href="#servicos">Ver serviços e preços</a>
       </div>
+      <nav class="atalhos-cat" id="atalhosCat" aria-label="Qual serviço você está procurando?"><p class="atalhos-tit">Qual serviço você está procurando?</p><div class="cat-lista"></div></nav>
       <dl class="numeros" id="numeros">
         <div><dt class="sr">Serviços no catálogo</dt><dd style="margin:0"><b data-conta="servicos">26</b><span>Serviços no catálogo</span></dd></div>
         <div><dt class="sr">Proteção</dt><dd style="margin:0"><b>até <em data-conta="3">3</em> anos</b><span>Proteção com vitrificação</span></dd></div>
@@ -384,7 +386,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212j"></script>
+<script src="dados.js?v=20261212k"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -680,6 +682,7 @@ const CAT_ICONE = {
   pelicula: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   estofados: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 18v2M19 18v2"/>',
 };
+CAT_ICONE.motos = '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16l4-6h5l4 6M9.5 10 8.5 7H6.5M14.5 10l1.5-3h2"/>';
 const VEICULOS = [['carro', 'Carro'], ['moto', 'Moto']];
 /* Catálogo: veículo, busca e filtro por tipo de serviço. Com "Todos", aparecem todas as categorias do veículo, uma após a outra. */
 const filtro = { veiculo: 'carro', cat: 'todos', q: '' };
@@ -771,7 +774,7 @@ function ligarCatalogo() {
   /* Links para uma categoria ou serviço: tira filtro e busca para o destino estar visível antes da rolagem. */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
-    const id = a && categoriaDoAlvo(a.hash);
+    const id = a && !a.dataset.ir && categoriaDoAlvo(a.hash);
     if (!id) return;
     const sec = $(id);
     if (sec.hidden || filtro.q || filtro.cat !== 'todos') mostrarCategoria(id);
@@ -878,6 +881,8 @@ function montarPagina() {
   for (const c of CATEGORIAS) links.push(`<a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : '#' + c.id}">${esc(c.menu)}</a>`);
   links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
   $('menu').innerHTML = links.join('');
+  const atalhos = atalhosHTML();
+  document.querySelectorAll('.cat-lista').forEach(el => { el.innerHTML = atalhos; });
   $('natal').hidden = !natal;
   $('natal').innerHTML = natal ? natalHTML() : '';
   $('pacotes').hidden = !pacotes.length;
@@ -2057,11 +2062,60 @@ function iniciar() {
   ligarIndicacao();
   prepararEntradas();
   ligarCatalogo();
+  ligarAtalhos();
   ligarMenu();
   ligarFormulario();
   ligarMedicao();
   prepararMedicao();
   if (PAGINA) ligarPaginaServico();
+}
+/* Atalhos de categoria: no topo da página e na barra fixa que aparece ao rolar. Na página inicial, filtram o catálogo
+   e rolam até a categoria; nas páginas de serviço, levam ao catálogo da página inicial (ou aos preços da própria página). */
+const ATALHO_ORDEM = ['lavagens', 'polimentos', 'vitrificacao', 'ppf', 'higienizacao', 'combos', 'estofados', 'pelicula', 'motos'];
+const ATALHO_NOME = { lavagens: 'Lavagem', polimentos: 'Polimento', combos: 'Combos', estofados: 'Sofá', pelicula: 'Película', motos: 'Motos' };
+function atalhosHTML() {
+  return ATALHO_ORDEM.map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean).map((c, i) =>
+    `<a class="cat-at" style="--i:${i}" href="${PAGINA && c.id === PAGINA ? '#servicos' : '#' + c.id}" data-ir="${c.id}">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}<span>${esc(ATALHO_NOME[c.id] || c.menu)}</span></a>`).join('');
+}
+function marcarAtalhos() {
+  const atual = filtro.veiculo === 'moto' ? 'motos' : filtro.cat;
+  document.querySelectorAll('.barra-cat .cat-at').forEach(a => a.classList.toggle('ativo', !PAGINA && a.dataset.ir === atual));
+}
+function ligarAtalhos() {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-ir]');
+    if (!a || PAGINA || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const c = CATEGORIAS.find(k => k.id === a.dataset.ir), srv = $('servicos'), cab = srv && srv.querySelector('.catalogo');
+    if (!c || !cab) return;
+    e.preventDefault();
+    const b = $('buscaServico');
+    if (b) b.value = '';
+    Object.assign(filtro, { veiculo: c.veiculo, cat: c.veiculo === 'moto' ? 'todos' : c.id, q: '' });
+    aplicarFiltro();
+    marcarAtalhos();
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + c.id); } catch (er) {}
+    /* Para logo abaixo do cabeçalho do catálogo: a barra de filtros gruda no topo e a categoria aparece em seguida. */
+    const topo = document.querySelector('.topo').offsetHeight;
+    scrollTo({ top: cab.getBoundingClientRect().bottom + scrollY - topo, behavior: ANIMA && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'auto' });
+  });
+  const barra = $('barraCat'), srv = $('servicos'), topo = document.querySelector('.topo');
+  if (!barra || !srv) return;
+  let raf = 0, ligada = null;
+  const atualizar = () => {
+    raf = 0;
+    const ref = $('atalhosCat') && $('atalhosCat').offsetParent ? $('atalhosCat') : document.querySelector('.hero');
+    const th = topo.offsetHeight, s = srv.getBoundingClientRect();
+    /* Aparece depois dos atalhos do topo e some enquanto o catálogo (que tem os próprios filtros fixos) está na tela. */
+    const on = ref.getBoundingClientRect().bottom < th && !(s.top < th + 90 && s.bottom > th + 140);
+    if (on === ligada) return;
+    ligada = on;
+    if (on) marcarAtalhos();
+    barra.classList.toggle('on', on);
+    barra.toggleAttribute('inert', !on);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(atualizar); }, { passive: true });
+  addEventListener('resize', atualizar);
+  atualizar();
 }
 /* Com <base href="../">, um link "#algo" iria para a página inicial. Se o destino existe nesta página, rola até ele aqui;
    se não existe (ex.: #trabalhos), segue para a página inicial. */
