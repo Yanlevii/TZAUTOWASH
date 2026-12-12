@@ -1440,7 +1440,7 @@ async function gerar(){
  function chk(h){if(y+h>276){doc.addPage();head2();y=34;if(TAB)tHead()}}
  head();y=60;
  // cartões: cliente + investimento
- var AG=v('agd')&&$('ost').value!=='Recusado',g=5,lw=Wc*.6,rw=Wc-lw-g,ch=AG?37:30;
+ var AG=v('agd')&&$('ost').value!=='Recusado',g=5,lw=Wc,rw=Wc-lw-g,ch=AG?37:30;
  F(TINT);doc.roundedRect(M,y,lw,ch,2.5,2.5,'F');
  lab('CLIENTE',M+6,y+8);
  doc.setFont('helvetica','bold');doc.setFontSize(13);C(INK);doc.text(doc.splitTextToSize(v('cli')||'-',lw-12)[0],M+6,y+15.5);
@@ -1448,11 +1448,6 @@ async function gerar(){
  var cl2=[];if(v('vei'))cl2.push(v('vei'));if(v('tel'))cl2.push(v('tel'));
  doc.text(doc.splitTextToSize(cl2.join('   ·   ')||' ',lw-12).slice(0,AG?1:2),M+6,y+21.5);
  if(AG){D(LINE);doc.setLineWidth(.25);doc.line(M+6,y+25.5,M+lw-6,y+25.5);doc.setFont('helvetica','bold');doc.setFontSize(8.5);C(GOLDD);doc.text(($('ost').value==='Confirmado'?'Agendamento confirmado: ':'Serviço agendado: ')+fdia(v('agd'),v('agh'),true),M+6,y+31.5)}
- var rx=M+lw+g;F(BLK);doc.roundedRect(rx,y,rw,ch,2.5,2.5,'F');
- doc.setFont('helvetica','bold');doc.setFontSize(7);C(GOLD);doc.text('INVESTIMENTO',rx+6,y+8,{charSpace:.55});
- doc.setFont('helvetica','bold');doc.setFontSize(17);C(GOLD2);doc.text(brl(T.t),rx+6,y+17.5);
- doc.setFont('helvetica','normal');doc.setFontSize(8);C([170,170,170]);
- doc.text(T.n>1&&T.t>0?'ou '+T.n+'x de '+brl(T.t/T.n)+' sem juros':(T.eco>0.009?'você economiza '+brl(T.eco):'à vista'),rx+6,y+24);
  y+=ch+13;
  // tabela
  TAB=true;tHead();
