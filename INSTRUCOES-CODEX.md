@@ -8,6 +8,7 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
 - `gerenciar.html`: área da equipe com o gerador de orçamento em PDF (seção abaixo).
 - `assets/`: imagens, fontes (`fonts/`, licença OFL) e o jsPDF (`js/`, licença MIT).
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `.nojekyll`: arquivos de publicação.
+- `polimento/`, `vitrificacao/`, `ppf/`, `higienizacao/`: páginas próprias de cada serviço, geradas a partir do `index.html` por `tools/paginas.js`. Não edite essas cópias: depois de mudar o `index.html`, rode `node tools/paginas.js` (também atualiza o `sitemap.xml`).
 
 ## Tarefa
 

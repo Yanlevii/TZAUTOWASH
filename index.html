@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212c">
+<link rel="stylesheet" href="estilo.css?v=20261212d">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -45,7 +45,7 @@
 <nav class="topo" aria-label="Navegação principal">
   <div class="wrap topo-in">
     <a class="marca" href="#inicio" aria-label="TZ Auto Wash, início"><svg class="marca-tz" viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg><span class="marca-txt" aria-hidden="true">AUTO WASH</span></a>
-    <div class="topo-atalhos"><a href="#servicos">Serviços</a><a href="#teste">Polimento</a><a href="#trabalhos">Trabalhos</a><a href="#duvidas">Dúvidas</a></div>
+    <div class="topo-atalhos"><a href="#servicos">Serviços</a><a href="polimento/">Polimento</a><a href="#trabalhos">Trabalhos</a><a href="#duvidas">Dúvidas</a></div>
     <a class="minha-area" href="gerenciar.html" hidden aria-label="Minha área"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg><span>Minha área</span></a>
     <a class="btn btn-ouro btn-p topo-cta" href="#orcamento">Orçamento</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" hidden><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
@@ -373,10 +373,14 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212c"></script>
+<script src="dados.js?v=20261212d"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+/* Páginas próprias de serviço (polimento/, vitrificacao/, ppf/, higienizacao/). São cópias desta página feitas por tools/paginas.js,
+   com <html data-pagina="categoria"> e <base href="../">. Nelas, o catálogo mostra só a categoria da página. */
+const PAGINA = document.documentElement.dataset.pagina || '';
+const PAGINAS = { polimentos: 'polimento/', vitrificacao: 'vitrificacao/', ppf: 'ppf/', higienizacao: 'higienizacao/' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const real = v => 'R$ ' + v.toLocaleString('pt-BR');
 const zap = msg => 'https://wa.me/' + EMPRESA.whatsapp + '?text=' + encodeURIComponent(msg);
@@ -468,7 +472,7 @@ function brindeNatal(item) {
 }
 
 /* Catálogo */
-function cardHTML(s) {
+function cardHTML(s, cid) {
   const temPromo = (s.p || []).some(l => l[2] != null);
   const natalAqui = natal && (temPromo || !!s.natal);
   const selos = (s.nivel ? `<span class="selo${s.nivel === 'Premium' ? ' selo-premium' : ''}">${esc(s.nivel)}</span>` : '')
@@ -498,6 +502,7 @@ function cardHTML(s) {
     ${opcionalHTML(s)}
     ${s.p ? `<button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">+ Adicionar ao orçamento<span class="sr">: ${esc(s.nome)}</span></button>` : ''}
     <a class="btn btn-p" data-msg="${esc(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" href="${zap(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" target="_blank" rel="noopener">${ICONE.chat}Pedir orçamento</a>
+    ${!PAGINA && PAGINAS[cid] ? `<a class="card-pagina" href="${PAGINAS[cid]}#svc-${s.id}">Ver página completa<span class="sr">: ${esc(s.nome)}</span> <span aria-hidden="true">→</span></a>` : ''}
   </article>`;
 }
 /* Adicional opcional no card (ex.: corrente na lavagem de moto): marcado, entra na mensagem do WhatsApp. */
@@ -637,13 +642,13 @@ function comboBase(id) {
 function categoriaHTML(c) {
   return `<section class="secao" id="${c.id}" data-cat aria-labelledby="t-${c.id}">
     <div class="wrap">
-      <header class="secao-cab"><h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}</header>
+      <header class="secao-cab">${PAGINA === c.id ? '<p class="eyebrow">Serviços e preços</p>' : ''}<h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}${!PAGINA && PAGINAS[c.id] ? `<p class="cat-pagina"><a href="${PAGINAS[c.id]}">Página completa de ${esc(c.menu)} <span aria-hidden="true">→</span></a></p>` : ''}</header>
       ${midiaHTML(c.id)}
-      <div class="grade${c.combos ? ' combos-grade' : ''}">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s))).join('')}</div>
+      <div class="grade${c.combos ? ' combos-grade' : ''}">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s, c.id))).join('')}</div>
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
       ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
-      <p class="cat-volta"><a class="btn btn-p" href="#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar aos filtros</a></p>
+      ${PAGINA ? `<p class="cat-volta"><a class="btn btn-p" href="./#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver todos os serviços</a></p>` : `<p class="cat-volta"><a class="btn btn-p" href="#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar aos filtros</a></p>`}
     </div>
   </section>`;
 }
@@ -704,6 +709,7 @@ function catalogoHTML() {
 }
 /* Mostra o que combina com o veículo, o tipo e a busca. */
 function aplicarFiltro() {
+  if (PAGINA) return;
   const termos = raiz(filtro.q).split(/\s+/).filter(Boolean);
   let achados = 0;
   for (const sec of document.querySelectorAll('#servicos .secao[data-cat]')) {
@@ -734,6 +740,7 @@ function aplicarFiltro() {
 }
 /* Mantido para os links do menu, do Natal e do rodapé: abre o catálogo do veículo certo, sem filtro, para o destino aparecer. */
 function mostrarCategoria(id) {
+  if (PAGINA) return;
   const c = CATEGORIAS.find(k => k.id === id);
   if (!c) return;
   const busca = $('buscaServico');
@@ -838,6 +845,13 @@ function natalHTML() {
   </div>`;
 }
 
+/* Nas páginas de serviço, pergunta sobre polimento só na de polimento; sobre a duração da proteção, só em vitrificação e PPF. */
+function faqNaPagina(q) {
+  if (!PAGINA) return true;
+  if (/polimento/i.test(q)) return PAGINA === 'polimentos';
+  if (/prote[çc][ãa]o/i.test(q)) return PAGINA === 'vitrificacao' || PAGINA === 'ppf';
+  return true;
+}
 /* Página inteira (pode ser chamada de novo: o resultado só depende dos dados). */
 function montarPagina() {
   aplicarCombos();
@@ -849,16 +863,21 @@ function montarPagina() {
   if (natal) links.push('<a class="natal-link" href="#natal">Natal</a>');
   const pacotes = pacotesDoSite();
   if (pacotes.length) links.push('<a href="#pacotes">Pacotes</a>');
-  for (const c of CATEGORIAS) links.push(`<a href="#${c.id}">${esc(c.menu)}</a>`);
+  if (PAGINA) links.unshift('<a href="./">Início</a>');
+  for (const c of CATEGORIAS) links.push(`<a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : '#' + c.id}">${esc(c.menu)}</a>`);
   links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
   $('menu').innerHTML = links.join('');
   $('natal').hidden = !natal;
   $('natal').innerHTML = natal ? natalHTML() : '';
   $('pacotes').hidden = !pacotes.length;
   $('pacotes').innerHTML = pacotes.length ? pacotesHTML(pacotes) : '';
-  $('servicos').innerHTML = catalogoHTML() + CATEGORIAS.map(categoriaHTML).join('');
-  { const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); else { const b = $('buscaServico'); if (b) b.value = filtro.q; aplicarFiltro(); } }
-  $('faq').innerHTML = PERGUNTAS.filter(q => q[2] !== 'natal' || natal)
+  const catPagina = PAGINA && CATEGORIAS.find(c => c.id === PAGINA);
+  if (catPagina) $('servicos').innerHTML = categoriaHTML(catPagina);
+  else {
+    $('servicos').innerHTML = catalogoHTML() + CATEGORIAS.map(categoriaHTML).join('');
+    const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); else { const b = $('buscaServico'); if (b) b.value = filtro.q; aplicarFiltro(); }
+  }
+  $('faq').innerHTML = PERGUNTAS.filter(q => (q[2] !== 'natal' || natal) && faqNaPagina(q[0]))
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
   montarSelect();
   atualizarTudo();
@@ -1854,10 +1873,10 @@ function ligarRiscos() {
 }
 
 function montarExtras() {
-  if (typeof ETAPAS_POLIMENTO !== 'undefined')
+  if (typeof ETAPAS_POLIMENTO !== 'undefined' && $('listaEtapas'))
     $('listaEtapas').innerHTML = ETAPAS_POLIMENTO.map(([t, d], i) => `<li class="etapa"><span class="fita-n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
-  else $('etapas').hidden = true;
-  $('rodapeServicos').innerHTML = CATEGORIAS.map(c => `<li><a href="#${c.id}">${esc(c.menu)}</a></li>`).join('');
+  else if ($('etapas')) $('etapas').hidden = true;
+  $('rodapeServicos').innerHTML = CATEGORIAS.map(c => `<li><a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : (PAGINA ? './' : '') + '#' + c.id}">${esc(c.menu)}</a></li>`).join('');
   for (const e of document.querySelectorAll('[data-cidade-curta]')) e.textContent = EMPRESA.cidade.split(' - ')[0];
   ligarRiscos();
   ligarNumeros();
@@ -1941,6 +1960,28 @@ function iniciar() {
   ligarFormulario();
   ligarMedicao();
   prepararMedicao();
+  if (PAGINA) ligarPaginaServico();
+}
+/* Com <base href="../">, um link "#algo" iria para a página inicial. Se o destino existe nesta página, rola até ele aqui;
+   se não existe (ex.: #trabalhos), segue para a página inicial. */
+function ligarPaginaServico() {
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    let alvo = null;
+    try { alvo = h.length > 1 ? document.getElementById(decodeURIComponent(h.slice(1))) : document.body; } catch (er) { return; }
+    if (!alvo) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', location.pathname + location.search + (h.length > 1 ? h : '')); } catch (er) {}
+    rolar(alvo);
+  });
+  if (location.hash.length > 1) {
+    let alvo = null;
+    try { alvo = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (er) {}
+    if (alvo) setTimeout(() => alvo.scrollIntoView({ block: 'start' }), 60);
+  }
 }
 
 montarFitas();
