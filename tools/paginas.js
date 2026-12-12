@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), SITE = 'https://yanlevii.github.io/TZAUTOWASH/';
 const PAGINAS = [
-  { pasta: 'polimento', cat: 'polimentos', nome: 'Polimento', foto: 't/f065', pos: '50% 55%',
+  { pasta: 'polimento', cat: 'polimentos', nome: 'Polimento', foto: 't/f135', pos: '35% 62%',
     titulo: 'Polimento automotivo a domicílio em Fortaleza | TZ Auto Wash',
     desc: 'Polimento comercial e técnico, restauração de faróis e lixamento de peça em Fortaleza, a domicílio ou no nosso espaço. Veja o que cada um inclui e os preços.',
     h1: ['Polimento', 'com a pintura', 'medida antes.'],
