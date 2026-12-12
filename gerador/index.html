@@ -706,7 +706,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212l"></script>
+<script src="../dados.js?v=20261212m"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -719,7 +719,7 @@ function combosDoPainel(){
   if(!s._base)s._base={p:s.p.map(function(l){return l.slice()}),cheio:s.cheio?s.cheio.slice():null,inclui:(s.inclui||[]).slice()};
   var x=o[s.id]||{};
   s.p=s._base.p.map(function(l,i){var n=l.slice(),v=x.preco&&+x.preco[i];if(v>0)n[1]=s.aPartir?{min:v}:v;return n});
-  s.cheio=s._base.p.map(function(l,i){return x.cheio&&x.cheio[i]!=null?(+x.cheio[i]||null):s._base.cheio?s._base.cheio[i]:null});
+  s.cheio=s._base.p.map(function(l,i){return x.cheio&&+x.cheio[i]?+x.cheio[i]:s._base.cheio?s._base.cheio[i]:null});
   s.inclui=x.inclui&&x.inclui.length?x.inclui:s._base.inclui;
   return x.ativo!==false})});
 }

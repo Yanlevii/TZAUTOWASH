@@ -48,6 +48,16 @@ const OBS_MOTO_POLIMENTO = ['Respeitamos as condições da pintura e dos compone
   Quem vê primeiro o mais completo percebe melhor o valor dos outros. Não muda nenhum preço.
   Serviço fora da lista aparece depois dos listados, na ordem do catálogo abaixo.
 */
+/* Taxa de sujeira: aparece em destaque nos cards das lavagens (campo aviso). */
+const TAXA_SUJEIRA = {
+  titulo: 'Taxa de sujeira',
+  linhas: [
+    ['+ R$ 30', 'Sujeira pesada: lama grossa, barro seco, areia de praia, muito pelo, comida ou bebida derramada.'],
+    ['+ R$ 60', 'Sujeira extrema: pelo de pet, lama no interior.'],
+  ],
+  nota: 'Avaliamos pela foto e avisamos antes do serviço. Poeira normal não tem taxa.',
+};
+
 const ANCORA = {
   combos: ['combo-full-protection', 'combo-comfort-protect', 'combo-ceramic', 'combo-novo-de-novo', 'combo-brilho-plus', 'combo-ppf-plus'],
   lavagens: ['tz-detail-premium', 'tz-detail', 'tz-manutencao'],
@@ -95,7 +105,8 @@ const CATEGORIAS = [
       },
       {
         id: 'combo-novo-de-novo', combo: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
-        p: [[HS, 749], [SUV, 899], [CAM, 999]],
+        /* cheio: higienização completa (a partir de 300) + teto (a partir de 100) + polimento técnico (499/599/699) + Fusso Coat (100). */
+        p: [[HS, 749], [SUV, 899], [CAM, 999]], cheio: [999, 1099, 1199],
         inclui: ['Higienização dos bancos', 'Higienização do teto', 'Higienização dos carpetes', 'Higienização do porta-malas', 'Limpeza dos acabamentos internos', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Proteção com Fusso Coat'],
         jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso', 'hig-tecido-sem', 'hig-couro', 'hig-banco', 'hig-teto'],
       },
@@ -114,7 +125,7 @@ const CATEGORIAS = [
     notas: [OBS_CONDICOES, OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'tz-manutencao', nome: 'TZ Manutenção', nivel: 'Essencial',
+        id: 'tz-manutencao', aviso: TAXA_SUJEIRA, nome: 'TZ Manutenção', nivel: 'Essencial',
         p: [['Valor de referência', 99]],
         desc: 'Indicada para veículos que recebem cuidados regularmente e precisam de uma manutenção periódica.',
         destaques: ['Lavagem externa com técnica segura', 'Proteção de pintura de até 30 dias'],
@@ -122,7 +133,7 @@ const CATEGORIAS = [
         obs: ['A limpeza das rodas e caixas de rodas é superficial, utilizando produtos apropriados e enxágue, sem detalhamento profundo.', 'Não inclui descontaminação, higienização profunda ou remoção de sujeiras severas.'],
       },
       {
-        id: 'tz-detail', nome: 'TZ Detail', nivel: 'Completo',
+        id: 'tz-detail', aviso: TAXA_SUJEIRA, nome: 'TZ Detail', nivel: 'Completo',
         p: [['Valor de referência', 169]],
         desc: 'Indicada para clientes que desejam uma limpeza mais completa, com renovação do acabamento interno e externo.',
         destaques: ['Condicionamento dos plásticos internos e externos', 'Sanitização interna'],
@@ -131,7 +142,7 @@ const CATEGORIAS = [
         jaInclui: ['sanitizacao', 'cond-plasticos', 'cond-couro'],
       },
       {
-        id: 'tz-detail-premium', nome: 'TZ Detail Premium', nivel: 'Premium',
+        id: 'tz-detail-premium', aviso: TAXA_SUJEIRA, nome: 'TZ Detail Premium', nivel: 'Premium',
         p: [[HS, 299], [SC, 349]],
         desc: 'Indicada para clientes que desejam um detalhamento mais criterioso, associado à proteção prolongada da pintura.',
         destaques: ['Descontaminação leve da pintura', 'Proteção de pintura de até 4 meses'],

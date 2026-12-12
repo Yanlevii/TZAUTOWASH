@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212l">
+<link rel="stylesheet" href="estilo.css?v=20261212m">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Polimento","serviceType":"Polimento","url":"https://yanlevii.github.io/TZAUTOWASH/polimento/","description":"Polimento comercial e técnico, restauração de faróis e lixamento de peça em Fortaleza, a domicílio ou no nosso espaço. Veja o que cada um inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"Polimento","item":"https://yanlevii.github.io/TZAUTOWASH/polimento/"}]}]}</script>
 </head>
 <body>
@@ -399,7 +399,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212l"></script>
+<script src="dados.js?v=20261212m"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -509,6 +509,7 @@ function brindeNatal(item) {
 }
 
 /* Catálogo */
+const avisoHTML = a => (a && a.linhas ? `<div class="aviso-card"><strong>${esc(a.titulo || '')}</strong>${a.linhas.map(([v, t]) => `<p><b>${esc(v)}</b> ${esc(t)}</p>`).join('')}${a.nota ? `<p class="aviso-nota">${esc(a.nota)}</p>` : ''}</div>` : '');
 function cardHTML(s, cid) {
   const temPromo = (s.p || []).some(l => l[2] != null);
   const natalAqui = natal && (temPromo || !!s.natal);
@@ -534,6 +535,7 @@ function cardHTML(s, cid) {
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
     <div class="precos">${s.p ? s.p.map(l => linhaHTML(l)).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
     ${brinde}
+    ${avisoHTML(s.aviso)}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
     ${partes.length ? `<details class="mais"><summary>${resumo}</summary>${partes.join('')}</details>` : ''}
     ${opcionalHTML(s)}
@@ -666,7 +668,7 @@ function aplicarCombos() {
       if (!s._base) s._base = { p: s.p.map(l => l.slice()), cheio: s.cheio ? s.cheio.slice() : null, inclui: (s.inclui || []).slice() };
       const o = (PUB.combos || {})[s.id] || {};
       s.p = s._base.p.map((l, i) => { const n = l.slice(); const v = o.preco && o.preco[i]; if (v > 0) n[1] = s.aPartir ? { min: v } : v; return n; });
-      s.cheio = s._base.p.map((l, i) => (o.cheio && o.cheio[i] != null ? o.cheio[i] || null : s._base.cheio ? s._base.cheio[i] : null));
+      s.cheio = s._base.p.map((l, i) => (o.cheio && o.cheio[i] ? o.cheio[i] : s._base.cheio ? s._base.cheio[i] : null));
       s.inclui = o.inclui && o.inclui.length ? o.inclui : s._base.inclui;
       return o.ativo !== false;
     });

@@ -945,3 +945,10 @@ html.orc-aberto { overflow: hidden; }
 .pausado .revelar .valor s { background-size: 100% 1.5px; transition: none; }
 .pausado .revelar .valor s ~ b { animation: none; }
 @media (prefers-reduced-motion: reduce) { .midia::before, .card::after, .oferta::after { display: none; } }
+
+/* Taxa de sujeira nos cards das lavagens */
+.aviso-card { padding: 12px 14px; border-radius: 12px; background: rgba(216,176,98,.06); border: 1px dashed rgba(216,176,98,.35); font-size: 13px; line-height: 1.45; color: var(--mut); }
+.aviso-card strong { display: block; font: 600 11px/1.2 var(--f-txt); letter-spacing: .16em; text-transform: uppercase; color: var(--ouro); margin-bottom: 6px; }
+.aviso-card p { margin: 0 0 4px; }
+.aviso-card p b { color: var(--txt); white-space: nowrap; }
+.aviso-card .aviso-nota { margin: 6px 0 0; font-size: 12px; color: var(--mut2); }
