@@ -853,3 +853,20 @@ html.orc-aberto { overflow: hidden; }
 /* Código de indicação no orçamento */
 .nota-cod { font-size: 12.5px; line-height: 1.45; color: var(--mut); }
 #codInd { text-transform: uppercase; letter-spacing: .04em; }
+
+/* Páginas de serviço (landing): blocos exclusivos gerados por tools/paginas.js; ofertas e passos gerais ficam só na página inicial. */
+[data-pagina] #natal, [data-pagina] #pacotes, [data-pagina] #como-funciona, [data-pagina] .pill-natal { display: none !important; }
+.lp-sobre-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 5vw, 70px); align-items: center; }
+.lp-texto p { color: var(--mut); font-size: 16px; line-height: 1.65; margin: 0 0 14px; max-width: 60ch; }
+.lp-lista { list-style: none; margin: 0; padding: clamp(20px, 3vw, 30px); display: grid; gap: 14px; border-radius: var(--r); border: 1px solid rgba(216,176,98,.28); background: linear-gradient(160deg, rgba(216,176,98,.09), var(--card) 55%); }
+.lp-lista li { display: flex; gap: 12px; align-items: flex-start; font-weight: 600; font-size: 15px; line-height: 1.4; }
+.lp-lista svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--grad-ouro); color: #17130a; }
+.lp-opcoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.lp-op { padding: 24px 22px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); transition: border-color .3s, transform .3s var(--ease); }
+.lp-op:hover { border-color: rgba(216,176,98,.45); transform: translateY(-3px); }
+.lp-op-tag { display: inline-block; font: 700 11px/1 var(--f-txt); letter-spacing: .14em; text-transform: uppercase; color: var(--ouro); padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(216,176,98,.35); margin-bottom: 14px; }
+.lp-op h3 { font: 700 24px/1.05 var(--f-disp); text-transform: uppercase; margin: 0 0 8px; }
+.lp-op p { color: var(--mut); font-size: 14.5px; line-height: 1.55; margin: 0; }
+.lp-mais { margin: 22px 0 0; }
+@media (max-width: 900px) { .lp-sobre-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .lp-op { transition: none; } .lp-op:hover { transform: none; } }

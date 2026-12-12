@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261212f">
+<link rel="stylesheet" href="estilo.css?v=20261212g">
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -380,7 +380,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261212f"></script>
+<script src="dados.js?v=20261212g"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -650,7 +650,7 @@ function categoriaHTML(c) {
   return `<section class="secao" id="${c.id}" data-cat aria-labelledby="t-${c.id}">
     <div class="wrap">
       <header class="secao-cab">${PAGINA === c.id ? '<p class="eyebrow">Serviços e preços</p>' : ''}<h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}${!PAGINA && PAGINAS[c.id] ? `<p class="cat-pagina"><a href="${PAGINAS[c.id]}">Página completa de ${esc(c.menu)} <span aria-hidden="true">→</span></a></p>` : ''}</header>
-      ${midiaHTML(c.id)}
+      ${PAGINA === c.id && document.getElementById('midiaLP') ? '' : midiaHTML(c.id)}
       <div class="grade${c.combos ? ' combos-grade' : ''}">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s, c.id))).join('')}</div>
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
@@ -880,6 +880,7 @@ function montarPagina() {
   $('pacotes').innerHTML = pacotes.length ? pacotesHTML(pacotes) : '';
   const catPagina = PAGINA && CATEGORIAS.find(c => c.id === PAGINA);
   if (catPagina) $('servicos').innerHTML = categoriaHTML(catPagina);
+  if (catPagina && $('midiaLP')) $('midiaLP').innerHTML = midiaHTML(catPagina.id);
   else {
     $('servicos').innerHTML = catalogoHTML() + CATEGORIAS.map(categoriaHTML).join('');
     const id = categoriaDoAlvo(location.hash); if (id) mostrarCategoria(id); else { const b = $('buscaServico'); if (b) b.value = filtro.q; aplicarFiltro(); }
@@ -1711,7 +1712,7 @@ function dadosEstruturados() {
 }
 /* Animações. Com html.anima desligado (menos movimento pedido no sistema), nada aqui se move e a página fica estática. */
 const ANIMA = document.documentElement.classList.contains('anima');
-const REVELAR = '.fb, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
+const REVELAR = '.fb, .lp-op, .lp-lista, .lp-texto, .lp-mais, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
 let revelador = null;
 /* Blocos aparecem ao entrar na tela; os que entram juntos vêm em sequência. */
 function prepararEntradas() {
