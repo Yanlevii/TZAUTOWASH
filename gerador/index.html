@@ -202,6 +202,7 @@ html.bloq #lgn{display:none!important}
 .agw-card.st-Em .agw-st{border-color:#3a6f99;background:rgba(90,169,230,.12);color:#9fd0f5}
 .agw-card.st-Aguardando{border-left-color:#555}
 .agw-card.st-Executado{opacity:.55}
+.agw-card.st-uber{border-left-color:#8a8a8a;background:#121212}.agw-card.st-uber .agw-it{cursor:default}.agw-card.st-uber .agw-it span{white-space:normal}
 .agw-it{all:unset;box-sizing:border-box;cursor:pointer;display:block;flex:1;min-width:0;font-size:.82rem;line-height:1.35}
 .agw-it b{display:block;color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .agw-it span{display:block;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -445,7 +446,10 @@ header{position:relative}
 .gsi .ac button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:6px 10px;font:inherit;font-size:.78rem;cursor:pointer}
 .gsi .ac button.ok{border-color:var(--gold);color:var(--g2)}
 .gsi.al{border-left:3px solid #d6b05e}.gsi.al.r{border-left-color:#c0604f}
-.gsi.wrap{flex-wrap:wrap}
+.gsi.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:8px}
+.gsi.wrap .tx b{white-space:normal;overflow:visible}
+.gsi.wrap .ac{grid-column:1/-1}
+.gsl>.gsi{flex:0 0 auto}
 .gsbad{font-size:.68rem;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted);white-space:nowrap}
 .gsbad.c{border-color:#4f7a3a;color:#b9e29b}.gsbad.a{border-color:#7a6a3a;color:#ecd08c}
 .gsf{display:grid;gap:10px;background:#0d0d0d;border:1px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -1540,8 +1544,9 @@ async function gerar(){
   for(var k=0;k<7;k++){
    var d=new Date(ini);d.setDate(ini.getDate()+k);var di=isoD(d);
    var doDia=lista.filter(function(o){return o.agd<=di&&di<=(o.agf&&o.agf>o.agd?o.agf:o.agd)}).sort(function(a,b){return (a.agh||'').localeCompare(b.agh||'')});
-   html+='<div class="agw-dia'+(di===hoje?' hoje':'')+(doDia.length?'':' vazio')+'"><h5><span>'+DIAS[d.getDay()]+' '+curta(d)+'</span>'+(di===hoje?'<span>hoje</span>':'')+'</h5>'+
-    doDia.map(function(o){return '<div class="agw-card st-'+esc(o.status.split(' ')[0])+'"><button class="agw-it" data-ag="'+esc(o.id)+'"><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||svcs(o))+'</span><span class="agw-v">'+esc(brl(+o.total||0))+'</span></button><div class="agw-ac"><select class="agw-st" data-ast="'+esc(o.id)+'" aria-label="Situação: '+esc(o.cli||'serviço')+'">'+['Agendado','Confirmado','Em execução','Aguardando autorização','Executado','Recusado'].map(function(k){return '<option value="'+esc(k)+'"'+(k===o.status?' selected':'')+'>'+esc(ROT[k])+'</option>'}).join('')+'</select>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar</button>':'')+'</div></div>'}).join('')+(doDia.length?'':'<span class="agw-livre">Livre</span>')+'</div>';
+   var ub=(window.gesDocs?gesDocs():[]).filter(function(f){return f&&f.tipo==='fin'&&f.k==='r'&&f.cat==='Uber'&&f.dt===di});
+   html+='<div class="agw-dia'+(di===hoje?' hoje':'')+(doDia.length||ub.length?'':' vazio')+'"><h5><span>'+DIAS[d.getDay()]+' '+curta(d)+'</span>'+(di===hoje?'<span>hoje</span>':'')+'</h5>'+
+    doDia.map(function(o){return '<div class="agw-card st-'+esc(o.status.split(' ')[0])+'"><button class="agw-it" data-ag="'+esc(o.id)+'"><b>'+esc((o.agh?o.agh+' · ':'')+(o.cli||'Sem nome'))+'</b><span>'+esc(o.vei||svcs(o))+'</span><span class="agw-v">'+esc(brl(+o.total||0))+'</span></button><div class="agw-ac"><select class="agw-st" data-ast="'+esc(o.id)+'" aria-label="Situação: '+esc(o.cli||'serviço')+'">'+['Agendado','Confirmado','Em execução','Aguardando autorização','Executado','Recusado'].map(function(k){return '<option value="'+esc(k)+'"'+(k===o.status?' selected':'')+'>'+esc(ROT[k])+'</option>'}).join('')+'</select>'+(o.status!=='Executado'?'<button class="agw-lem" data-lem="'+esc(o.id)+'">Lembrar</button>':'')+'</div></div>'}).join('')+ub.map(function(f){return '<div class="agw-card st-uber"><div class="agw-it"><b>Uber</b><span>'+esc(f.desc||'Dia na Uber')+'</span><span class="agw-v">'+esc(brl(+f.valor||0))+'</span></div></div>'}).join('')+(doDia.length||ub.length?'':'<span class="agw-livre">Livre</span>')+'</div>';
   }
   $('agwd').innerHTML=html;
   /* Aviso de amanhã (e de hoje) ao abrir o gerador */
@@ -1573,7 +1578,7 @@ async function gerar(){
  $('agwp').onclick=function(){SEM--;render()};$('agwn').onclick=function(){SEM++;render()};$('agwh').onclick=function(){SEM=FIX;render()};
   window.tzFixaVal=function(){return FIX};window.tzFixa=function(v){FIX=v?1:0;SEM=FIX;try{localStorage.setItem('tz-semfixa',String(FIX))}catch(e){}render()};
  var orig=renderHist;renderHist=function(){var r=orig.apply(this,arguments);try{render()}catch(e){}return r};
- render();
+ window.agwRender=render;render();
  /* ===== Exemplos no PDF: fotos reais do site, por tipo de serviço ===== */
  var EXEMPLOS=[
   ['Polimento',/polim|lixam|lustro|cristaliz/,[['f077','Resultado do polimento'],['f086','Risco antes do polimento'],['f107','Fosco que voltou a brilhar',1],['f101','Brilho de volta ao capô'],['f034','Área isolada por fita']]],
@@ -2051,12 +2056,12 @@ function put(o){
  o.atualizado=Date.now();if(!o.criado)o.criado=o.atualizado;
  var l=o.tipo==='cfg'?null:G[o.tipo];
  if(l){var i=l.findIndex(function(x){return x.id===o.id});if(i>-1)l[i]=o;else l.push(o)}else G.cfg=o;
- lsG();render();
+ lsG();render();try{window.agwRender&&agwRender()}catch(e){}
  if(COL)return COL.doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(function(e){toast('Não salvou na nuvem: '+((e&&(e.code||e.message))||e))});
  return Promise.resolve();
 }
 function del(o){
- G[o.tipo]=G[o.tipo].filter(function(x){return x.id!==o.id});lsG();render();
+ G[o.tipo]=G[o.tipo].filter(function(x){return x.id!==o.id});lsG();render();try{window.agwRender&&agwRender()}catch(e){}
  if(COL)return COL.doc(o.id).delete().catch(function(e){toast('Não apagou na nuvem: '+((e&&(e.code||e.message))||e))});
  return Promise.resolve();
 }
@@ -2070,6 +2075,7 @@ aplicarSnap=function(s,col){
 };
 var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{render()}catch(e){}return r};
 window.gesDocs=function(){return G.fin.concat(G.est,G.trf,G.svcc,G.foto||[],[G.cfg])};
+try{window.agwRender&&agwRender()}catch(e){}
 
 /* ---- cálculos ---- */
 function dOrc(o){return o.agd||o.dt||''}
