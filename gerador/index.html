@@ -176,6 +176,11 @@ input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:2
 html.bloq .wrap,html.bloq #cv{display:none!important}
 #bloq{display:none;min-height:100vh;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
 html.bloq #bloq{display:grid}
+html.bloq #lgn{display:none!important}
+#bqf{display:flex;flex-direction:column;gap:10px;max-width:280px;margin:18px auto 0}#bqf[hidden]{display:none}
+#bqk{text-align:center;font-size:1.3rem;letter-spacing:.3em;padding:12px;border-radius:12px;border:1px solid var(--gold);background:#0a0a0a;color:var(--text,#f2efe8)}
+#bqm{min-height:1.2em;margin-top:10px!important}
+.nvac{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.nvac input{width:100%;box-sizing:border-box;margin:6px 0 8px}.nvac .row2{display:flex;gap:8px;flex-wrap:wrap}
 #bloq h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);font-size:1.2rem;margin:0 0 10px}
 #bloq p{color:var(--muted);margin:0 auto;max-width:320px;line-height:1.5}
 #bloq a{display:inline-block;margin-top:22px;color:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;text-decoration:none}
@@ -500,32 +505,12 @@ header{position:relative}
 
 
 <script>
-/* Aparelho liberado? O link com ?chave= libera este aparelho; o hash abaixo confere a chave sem guardá-la no código. */
-(function(){
- var H='9534aa3355338a01978cecdfb41eb83bd545d6be571b193ceacf34793b424377',ok=true;
- if(ok)return;
- document.documentElement.classList.add('bloq');
- var k=new URLSearchParams(location.search).get('chave');
- if(!k||!window.crypto||!crypto.subtle)return;
- crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)).then(function(b){
-  var h=[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
-  if(h!==H)return;
-  try{localStorage.setItem('tz-aparelho','liberado')}catch(e){}
-  document.documentElement.classList.remove('bloq');
- });
-})();
+/* Código de acesso: aparelho novo vê a tela do código antes do login Google. A conferência fica no script do fim. */
+(function(){var a=null;try{a=localStorage.getItem('tz-ac')}catch(e){}if(!a)document.documentElement.classList.add('bloq')})();
 </script>
 </head>
 <body>
-<div id="bloq"><div><h1>Acesso restrito</h1><p>Esta área é só da equipe da TZ Auto Wash, e só funciona em aparelhos liberados.</p><a href="../">Ir para o site</a><details class="bqn"><summary>Já tenho a nuvem configurada</summary><textarea id="bqc" placeholder="Cole aqui o bloco firebaseConfig"></textarea><button id="bqg">Entrar</button><p id="bqm"></p></details></div></div>
-
-<script>
-(function(){var g=document.getElementById('bqg');if(!g)return;g.onclick=function(){
- var o={};String(document.getElementById('bqc').value||'').replace(/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"'\s]+)["']/g,function(_,k,v){o[k]=v});
- if(!(o.apiKey&&o.projectId&&o.appId)){document.getElementById('bqm').textContent='Não achei apiKey, projectId e appId nesse texto.';return}
- try{localStorage.setItem('tz-fb',JSON.stringify(o))}catch(e){}location.reload();
-}})();
-</script>
+<div id="bloq"><div><h1>Acesso restrito</h1><p id="bqt">Esta área é só da equipe da TZ Auto Wash. Verificando…</p><form id="bqf" hidden><input id="bqk" type="password" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Código de acesso" aria-label="Código de acesso"><button class="cta" type="submit">Liberar</button></form><p id="bqm" role="status"></p><a href="../">Ir para o site</a></div></div>
 <div class="wrap">
 <header><a class="v2site" href="../" aria-label="Voltar para o site da TZ Auto Wash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Site</a><img id="lg" alt="TZ Auto Wash" style="max-width:280px;width:75%;display:block;margin:0 auto 6px;mix-blend-mode:lighten"><div class="hola" id="hola"></div><div class="sub">PAINEL GERENCIAL</div><div id="nv" class="nv">Salvo só neste aparelho</div><div class="rule"></div><div class="bar"><span id="edst">Novo orçamento</span><button class="btn sm" id="novo">+ Novo orçamento</button></div></header>
 
@@ -672,6 +657,7 @@ header{position:relative}
 <button class="sec" id="nvlink">Copiar link para abrir em outro aparelho</button>
 <button class="sec" id="nvout">Sair da conta neste aparelho</button>
 <button class="sec del" id="nvdel">Desconectar a nuvem neste aparelho</button>
+<div class="nvac"><label for="acn">Código de acesso da equipe</label><p class="note" style="text-align:left;margin:4px 0">Aparelho novo pede este código antes do login Google. Ao trocar, os outros aparelhos pedem o código novo.</p><input id="acn" type="password" inputmode="numeric" autocomplete="new-password" maxlength="30" placeholder="Novo código (4 números ou mais)"><div class="row2"><button class="sec" id="acs">Salvar código</button><button class="sec" id="acr">Copiar regras do Firebase</button></div><div class="msg" id="acm"></div></div>
 </div>
 <div class="row2" style="margin-top:12px"><button class="sec" id="bkx">Exportar backup</button><button class="sec" id="bki">Importar dados</button></div>
 <input type="file" id="bkf" accept=".json,application/json" hidden>
@@ -1738,6 +1724,12 @@ var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{ren
 renderCli();
 
 /* ---- Nuvem (Firebase: Firestore + login Google) ---- */
+function regrasTZ(u){
+ if(!u)return REGRAS;
+ var q='\"'+u+'\"';
+ return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid && uid == "+q+";\n    }\n    match /site/publico {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 60000;\n    }\n    match /site/acesso {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == "+q+"\n        && request.resource.data.keys().hasOnly(['h', 's', 'v'])\n        && request.resource.data.h is string && request.resource.data.h.size() == 64\n        && request.resource.data.s is string && request.resource.data.s.size() == 32\n        && request.resource.data.v is string && request.resource.data.v.size() < 20;\n    }\n  }\n}";
+}
+window.regrasTZ=regrasTZ;
 var FBV='10.12.5',REGRAS="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n  }\n}";
 $('nvrt').textContent=REGRAS;
 function b64e(t){return btoa(unescape(encodeURIComponent(t)))}
@@ -1765,6 +1757,48 @@ function errTxt(e){
 }
 function nv(on,txt){$('nv').textContent=on?'Salvo na nuvem':'Salvo só neste aparelho';$('nv').classList.toggle('on',!!on);if(txt)$('nvt').textContent=txt}
 var CFG=cfgLer();
+
+/* ===== Código de acesso da equipe =====
+   Fica em site/acesso só como hash (sha-256 de sal + código). Sem código salvo, a área abre direto no login Google. */
+var ACV=null;
+function shaHex(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function acAbre(){document.documentElement.classList.remove('bloq')}
+(function(){
+ var c=CFG||FIXO,tem=null,erros=0,trava=0;try{tem=localStorage.getItem('tz-ac')}catch(e){}
+ Promise.resolve().then(function(){return fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.projectId)+'/databases/(default)/documents/site/acesso?key='+encodeURIComponent(c.apiKey))})
+ .then(function(r){if(r.status===404||r.status===403)return null;if(!r.ok)throw new Error('rede');return r.json()})
+ .then(function(d){
+  var f=(d&&d.fields)||{},h=f.h&&f.h.stringValue,sl=f.s&&f.s.stringValue,v=(f.v&&f.v.stringValue)||'1';
+  if(!h||!sl){try{localStorage.removeItem('tz-ac')}catch(e){}acAbre();return}
+  ACV={h:h,s:sl,v:v};
+  if(tem&&tem===v){acAbre();return}
+  try{localStorage.removeItem('tz-ac')}catch(e){}
+  document.documentElement.classList.add('bloq');
+  $('bqt').textContent='Digite o código da equipe para liberar este aparelho.';$('bqf').hidden=false;try{$('bqk').focus()}catch(e){}
+ })
+ .catch(function(){if(tem)acAbre();else $('bqt').textContent='Sem internet agora. Conecte e abra de novo.'});
+ $('bqf').onsubmit=function(e){
+  e.preventDefault();if(!ACV)return;
+  if(Date.now()<trava){$('bqm').textContent='Espere alguns segundos e tente de novo.';return}
+  var k=$('bqk').value.trim();if(!k)return;
+  shaHex(ACV.s+k).then(function(x){
+   if(x!==ACV.h){erros++;$('bqk').value='';if(erros%3===0){trava=Date.now()+30000;$('bqm').textContent='Código errado. Espere 30 segundos.'}else $('bqm').textContent='Código errado.';return}
+   try{localStorage.setItem('tz-ac',ACV.v)}catch(e){}$('bqm').textContent='';$('bqk').value='';acAbre();
+  });
+ };
+ function usuario(){try{return firebase.auth().currentUser}catch(e){return null}}
+ $('acr').onclick=function(){var u=usuario();copiar(regrasTZ(u&&u.uid),$('acr'),'Copiado')};
+ $('acs').onclick=function(){
+  var u=usuario(),k=$('acn').value.trim(),m=$('acm');
+  if(!u){m.textContent='Entre com a conta Google primeiro.';return}
+  if(k.length<4){m.textContent='Use 4 números ou mais.';return}
+  var a=new Uint8Array(16);crypto.getRandomValues(a);var sl=[].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join(''),v=Date.now().toString(36);
+  m.textContent='Salvando…';
+  shaHex(sl+k).then(function(h){return firebase.firestore().collection('site').doc('acesso').set({h:h,s:sl,v:v})})
+  .then(function(){try{localStorage.setItem('tz-ac',v)}catch(e){}$('acn').value='';m.textContent='Código salvo. Aparelhos novos vão pedir esse código.'})
+  .catch(function(e){m.textContent=(e&&e.code)==='permission-denied'?'Falta colar as regras novas no Firebase: toque em Copiar regras do Firebase e cole em Firestore Database, Regras, Publicar.':errTxt(e)});
+ };
+})();
 $('nvoff').hidden=!!CFG;$('nvon').hidden=true;$('nvdel').hidden=CFG===FIXO;
 nv(false,CFG?'Nuvem configurada. Conectando...':'Hoje seus dados ficam só neste aparelho. Conecte a nuvem para ver tudo em qualquer celular ou computador.');
 $('nvgo').onclick=function(){
@@ -1813,7 +1847,7 @@ async function iniciar(){
     if(eraLocal){var tem={};s.forEach(function(d){tem[d.id]=1});var fl=lsGet().concat(cliLs()).filter(function(o){return o&&o.id&&!tem[o.id]});if(fl.length){var b=db.batch();fl.forEach(function(o){b.set(col.doc(o.id),o)});b.commit().catch(function(e){$('bkm').textContent=errTxt(e)});return}}}
    aplicarSnap(s,col);importarPendente();
    nv(true,'Salvo na nuvem, na conta '+(u.email||'Google')+'. Abre em qualquer aparelho em que você entrar.');
-  },function(e){COL=null;nv(false,errTxt(e))});
+  },function(e){COL=null;if(e&&e.code==='permission-denied'){auth.signOut().then(function(){$('lgm').textContent='Esta conta Google não tem acesso a este painel. Entre com a conta da TZ.'});return}nv(false,errTxt(e))});
  });
 }
 iniciar();
@@ -2800,9 +2834,7 @@ function salvar(ok){
  return ref().set({json:json,em:fb().firestore.FieldValue.serverTimestamp()}).then(function(){ERR='';U.toast(ok||'Salvo. O site já mostra.');U.render();return true})
   .catch(function(e){ERR=erro(e);U.render();return false});
 }
-function regras(){
- return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /painel/{uid}/{doc=**} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n    match /site/publico {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == \""+uid()+"\"\n        && request.resource.data.keys().hasOnly(['json', 'em'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 60000;\n    }\n  }\n}";
-}
+function regras(){return regrasTZ(uid())}
 /* ---- pacotes ---- */
 function estado(p){var h=hoje();if(!p.ativo)return ['Pausado',''];if(p.fim&&p.fim<h)return ['Vencido','neg'];if(p.ini&&p.ini>h)return ['Começa '+br(p.ini),''];return ['No site','pos']}
 function valores(p){return TP.map(function(t){var s=p.preco&&p.preco[t]!=null&&(p.cats||[]).indexOf(t)>-1?soma(p.itens||[],t):null;if(s==null)return null;var v=+p.preco[t];return v>0&&v<s?{t:t,s:s,v:v,eco:s-v,pct:Math.round((s-v)/s*100)}:null}).filter(Boolean)}
