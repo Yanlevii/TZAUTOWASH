@@ -723,7 +723,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261213d"></script>
+<script src="../dados.js?v=20261213e"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -902,7 +902,9 @@ async function salvar(){
  o.id=CUR.id;o.criado=CUR.criado;o.atualizado=Date.now();o.tipo='orc';
  if(COL){await COL.doc(o.id).set(o)}
  else{var a=lsGet().filter(function(x){return x.id!==o.id});a.push(o);if(!lsSet(a))throw new Error('Sem espaço no navegador');}
- var i=ORC.indexOf(ex);if(i>-1)ORC[i]=o;else ORC.push(o);
+ /* Procura de novo pelo id: durante o salvamento a nuvem já pode ter trocado a lista, e o "ex" antigo não está mais nela (isso duplicava o orçamento na tela). */
+ var i=-1;for(var k=0;k<ORC.length;k++)if(ORC[k].id===o.id){if(i<0)i=k;else{ORC.splice(k,1);k--}}
+ if(i>-1)ORC[i]=o;else ORC.push(o);
  setEd();renderHist();return true;
 }
 $('sv').onclick=function(){
@@ -946,9 +948,24 @@ async function mudarStatus(id,st){
  catch(e){$('msg').textContent='Não foi possível mudar o status.'}
  renderHist();
 }
+/* Lixeira: cópia de tudo que é excluído fica guardada neste aparelho (últimos 50), com opção de desfazer. */
+function lixGet(){try{return JSON.parse(localStorage.getItem('orc_lixeira')||'[]')}catch(e){return []}}
+function lixPor(o){try{var l=lixGet().filter(function(x){return x.id!==o.id});l.unshift(JSON.parse(JSON.stringify(o)));localStorage.setItem('orc_lixeira',JSON.stringify(l.slice(0,50)))}catch(e){}}
+async function restaurarExcluido(id){
+ var o=lixGet().filter(function(x){return x.id===id})[0];if(!o)return false;
+ if(COL)await COL.doc(o.id).set(o);else{var a=lsGet().filter(function(x){return x.id!==o.id});a.push(o);lsSet(a)}
+ if(!find(o.id))ORC.push(o);renderHist();proxNum();return true;
+}
+function avisoDesfazer(o){
+ var e=document.createElement('div');e.className='toast';e.innerHTML='Orçamento Nº '+esc(o.num||'')+' excluído. <button type="button" style="margin-left:8px;background:none;border:1px solid #16130b;color:#16130b;border-radius:8px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer">Desfazer</button>';
+ e.querySelector('button').onclick=function(){restaurarExcluido(o.id).then(function(ok){e.textContent=ok?'Orçamento Nº '+(o.num||'')+' de volta.':'Não consegui desfazer.';setTimeout(function(){e.remove()},3000)})};
+ document.body.appendChild(e);setTimeout(function(){e.remove()},12000);
+}
 async function excluir(id){
+ var alvo=find(id);if(alvo)lixPor(alvo);
  try{if(COL)await COL.doc(id).delete();else lsSet(lsGet().filter(function(x){return x.id!==id}))}
  catch(e){$('msg').textContent='Não foi possível excluir.';return}
+ if(alvo)avisoDesfazer(alvo);
  ORC=ORC.filter(function(x){return x.id!==id});
  if(CUR&&CUR.id===id){CUR=null;setEd()}
  renderHist();proxNum();
@@ -1910,6 +1927,9 @@ iniciar();
 async function importar(d){
   if(!d||d.tz!=='painel-tz'||!Array.isArray(d.docs)){$('bkm').textContent='Esse arquivo não é um backup do painel.';return false}
   var ok=d.docs.filter(function(o){return o&&typeof o.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(o.id)&&['orc','cli','cat','fin','est','trf','cfg','svcc','foto'].indexOf(o.tipo)>-1});
+  /* Restauração: só traz de volta o que não existe mais no painel, sem mexer no que já está lá. */
+  if(d.faltando){var tem={};ORC.concat(window.CLI||[]).concat(window.gesDocs?gesDocs():[]).forEach(function(x){if(x&&x.id)tem[x.id]=1});ok=ok.filter(function(o){return !tem[o.id]});
+   if(!ok.length){$('bkm').textContent='Nada para restaurar: tudo desse backup já está no painel.';return true}}
   var no=ok.filter(function(o){return o.tipo==='orc'}).length,nc=ok.filter(function(o){return o.tipo==='cli'}).length;
   $('bkm').textContent='Importando...';
   try{
