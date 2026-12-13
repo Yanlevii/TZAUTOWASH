@@ -1571,19 +1571,58 @@ async function gerar(){
  }
  var fn='orcamento-'+(v('num')||'001')+(v('cli')?'-'+norm(v('cli')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf',ok=salvo?' · salvo no histórico':'';
  var buf=doc.output('arraybuffer');
- function linkPdf(t){try{var u=URL.createObjectURL(new Blob([buf],{type:'application/pdf'}));m.innerHTML=t+' <a href="'+u+'" target="_blank" rel="noopener" style="color:#e8cb85;font-weight:600">Abrir o PDF</a>'}catch(x){m.textContent=t}}
- if(typeof claude==='undefined'){try{doc.save(fn)}catch(x){}linkPdf('PDF gerado'+ok+'. Se não baixou,');return}
+ var blob=new Blob([buf],{type:'application/pdf'});
+ if(m.pdfUrl)URL.revokeObjectURL(m.pdfUrl);
+ var url=m.pdfUrl=URL.createObjectURL(blob);
+ var file=null;
+ if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
+  try{
+   var candidate=new File([blob],fn,{type:blob.type});
+   if(navigator.canShare({files:[candidate]}))file=candidate;
+  }catch(e){}
+ }
+ var status=document.createElement('div'),actions=document.createElement('div');
+ status.setAttribute('role','status');
+ status.textContent='PDF gerado'+ok+'.';
+ actions.className='row2';
+ actions.style.flexWrap='wrap';
+ m.replaceChildren(status,actions);
+ if(file){
+  var share=document.createElement('button');
+  share.type='button';
+  share.className='sec';
+  share.textContent='Compartilhar PDF';
+  share.onclick=async function(){
+   share.disabled=true;
+   try{
+    await navigator.share({files:[file]});
+   }catch(e){
+    if(!e||e.name!=='AbortError')status.textContent='Use Baixar PDF e anexe o arquivo no WhatsApp.';
+   }finally{
+    share.disabled=false;
+   }
+  };
+  actions.append(share);
+ }
+ var download=document.createElement('a'),open=document.createElement('a');
+ download.className=open.className='sec';
+ download.href=open.href=url;
+ download.download=fn;
+ download.textContent='Baixar PDF';
+ open.target='_blank';
+ open.rel='noopener';
+ open.textContent='Abrir PDF';
+ actions.append(download,open);
+ if(file)return;
+ if(typeof claude==='undefined'){try{doc.save(fn)}catch(e){}return}
  try{
   var dl=await claude.use('downloads');
-  if(!dl)throw {code:'downloads indisponível'};
-  m.textContent='Confirme o download na janela que apareceu...';
-  await dl.save({filename:fn,data:buf});m.textContent='PDF baixado: '+fn+ok;return;
+  if(!dl)return;
+  status.textContent='Confirme o download na janela que apareceu...';
+  await dl.save({filename:fn,data:buf});
+  status.textContent='PDF baixado: '+fn+ok;
  }catch(e){
-  if(e&&e.code==='declined'){m.textContent='Download cancelado.'+(salvo?' O orçamento foi salvo.':'');return}
-  var cod=(e&&(e.code||e.message))||'erro';
-  try{var u=URL.createObjectURL(new Blob([buf],{type:'application/pdf'}));
-   m.innerHTML='Não consegui baixar direto ('+cod+'). <a href="'+u+'" target="_blank" rel="noopener" style="color:#e8cb85">Toque aqui para abrir o PDF</a>';
-  }catch(x){m.textContent='Não foi possível exportar o PDF ('+cod+').'}
+  status.textContent=e&&e.code==='declined'?'Download cancelado. Use Baixar PDF quando quiser.':'Use Baixar PDF para salvar o arquivo.';
  }
 };
 </script>
