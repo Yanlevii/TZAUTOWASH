@@ -723,7 +723,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261213f"></script>
+<script src="../dados.js?v=20261213g"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -2674,7 +2674,10 @@ function vMes(){
  for(var k=0;k<pad;k++)h+='<span></span>';
  for(var d=1;d<=dm;d++){var di=iso(new Date(a.getFullYear(),a.getMonth(),d,12)),l=doDia(di);
   l.forEach(function(o){if(o.agd===di&&o.status!=='Enviado'&&o.status!=='Aguardando autorização'){tot+=+o.total||0;n++}});
-  h+='<button data-ag2="vd" data-d="'+di+'" class="'+(di===hj?'hj ':'')+(l.length?'tem':'')+'"><b>'+d+'</b><span>'+l.slice(0,4).map(function(o){return '<i class="st'+(COR[o.status]||'o')+'"></i>'}).join('')+'</span>'+(l.length>4?'<small>+'+(l.length-4)+'</small>':'')+'</button>'}
+  var vd=0;l.forEach(function(o){if(o.agd===di&&o.status!=='Enviado'&&o.status!=='Aguardando autorização')vd+=+o.total||0});
+  var ch=l.slice(0,3).map(function(o){var sv=((o.itens||[])[0]||{}).n||'',nm=String(o.cli||'Sem nome').trim().split(/\s+/)[0];
+   return '<em class="agmc st'+(COR[o.status]||'o')+'" title="'+esc((o.agh?o.agh+' · ':'')+(o.cli||'')+(sv?' · '+sv:''))+'">'+(o.agd!==di?'<u>↳</u>':o.agh?'<u>'+esc(o.agh)+'</u>':'')+'<span>'+esc(nm)+(sv?' · '+esc(sv.replace(/ - .*/,'')):'')+'</span></em>'}).join('');
+  h+='<button data-ag2="vd" data-d="'+di+'" class="'+(di===hj?'hj ':'')+(di<hj?'pas ':'')+(l.length?'tem':'')+'" aria-label="'+d+(l.length?', '+l.length+(l.length===1?' serviço':' serviços'):'')+'"><b>'+d+(di===hj?'<small class="agmh">hoje</small>':'')+(vd?'<small class="agmv">R$ '+Math.round(vd).toLocaleString('pt-BR')+'</small>':'')+'</b><span>'+l.slice(0,4).map(function(o){return '<i class="st'+(COR[o.status]||'o')+'"></i>'}).join('')+'</span>'+(l.length>4?'<small>+'+(l.length-4)+'</small>':'')+(ch?'<div class="agmcs">'+ch+(l.length>3?'<small class="agmm">+'+(l.length-3)+' mais</small>':'')+'</div>':'')+'</button>'}
  h+='</div><div class="agm-leg"><span><i class="sta"></i>Pré-confirmado</span><span><i class="stc"></i>Confirmado</span><span><i class="ste"></i>Em execução</span><span><i class="stf"></i>Concluído</span><span><i class="sto"></i>Orçamento</span></div>';
  h+='<div class="note" style="text-align:left">'+n+(n===1?' serviço marcado':' serviços marcados')+' no mês · '+brl(tot)+'. Toque num dia para ver.</div>';
  return h;
@@ -3353,6 +3356,30 @@ window.gesClique=function(a,id,b){
 @media(max-width:700px){.agres{grid-template-columns:1fr 1fr 1fr;gap:6px}.agres>div{padding:10px}.agres b{font-size:1.05rem}.gsi.agc{grid-template-columns:auto minmax(0,1fr)!important}.agvl{grid-column:2;font-size:1rem}.gsi.agc .ac{grid-column:1/-1!important}.agw-dd strong{font-size:1.3rem}}
 @media(prefers-reduced-motion:reduce){.agw-card,.gsi.agc{transition:none!important}.agw-card.st-Em .agw-st{animation:none}}
 html.pausado .agw-card.st-Em .agw-st{animation:none}
+</style>
+<!-- agenda-mes-v2: mês com etiquetas no computador. Para voltar: git revert do commit ou apagar este bloco. -->
+<style id="agenda-mes-v2">
+.agm .agmcs,.agm .agmv,.agm .agmh{display:none}
+.agm>button{position:relative;transition:transform .18s var(--ease),border-color .2s,box-shadow .25s}
+.agm>button.pas:not(.hj){opacity:.55}
+.agm>button.hj{background:linear-gradient(180deg,rgba(214,176,94,.12),#0d0d0d 60%)}
+@media(min-width:900px){
+.agm{gap:6px}
+.agm>button{min-height:112px;align-items:stretch;justify-content:flex-start;padding:8px 8px 7px;text-align:left;gap:6px;border-radius:12px}
+.agm>button>b{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:600}
+.agm>button>span,.agm>button>small{display:none}
+.agm .agmh{display:inline-block;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:var(--gg,var(--gold));color:#16130b;border-radius:999px;padding:2px 7px}
+.agm .agmv{display:inline-block;margin-left:auto;font-size:.68rem;font-weight:600;color:var(--g2);background:rgba(214,176,94,.1);border:1px solid rgba(214,176,94,.25);border-radius:999px;padding:1px 7px}
+.agm .agmcs{display:flex;flex-direction:column;gap:3px;min-width:0}
+.agmc{--c:#888;display:flex;align-items:center;gap:5px;min-width:0;font-style:normal;font-size:.7rem;line-height:1.25;color:var(--fg);background:color-mix(in srgb,var(--c) 14%,#111);border-left:3px solid var(--c);border-radius:6px;padding:3px 6px}
+.agm .agmc u{text-decoration:none;font-weight:700;color:var(--c);flex:none;font-variant-numeric:tabular-nums}
+.agm .agmc span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.agmc.sta{--c:var(--gold)}.agmc.stc{--c:#5fbf7a}.agmc.ste{--c:#5aa9e6}.agmc.stf{--c:#8a8a8a}.agmc.sto{--c:#9a9a9a;background:repeating-linear-gradient(135deg,#151515 0 6px,#1a1a1a 6px 12px);border-left-style:dashed}
+.agm .agmm{display:block;font-size:.64rem;color:var(--muted);padding-left:4px}
+.agm>button:hover{transform:translateY(-2px);border-color:rgba(214,176,94,.55);box-shadow:0 10px 24px -16px rgba(0,0,0,.9)}
+}
+@media(prefers-reduced-motion:reduce){.agm>button{transition:none}.agm>button:hover{transform:none}}
+html.pausado .agm>button:hover{transform:none}
 </style>
 <!-- painel-anim-v1: animações do painel. Para voltar ao jeito antigo, apague daqui até "fim painel-anim-v1". Não mexe em dados nem no PDF. -->
 <style id="painel-anim-v1">
