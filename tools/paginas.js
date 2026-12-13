@@ -31,6 +31,30 @@ const PAGINAS = [
     h1: ['Higienização', 'interna completa', 'de bancos, teto e carpetes.'],
     lead: 'Limpeza profunda de bancos, carpetes e revestimentos, com sanitização interna. A domicílio ou no nosso espaço, com hora marcada.',
     manter: [] },
+  { pasta: 'lavagem', cat: 'lavagens', extra: ['adicionais'], nome: 'Lavagem', foto: 't/f103', pos: '50% 55%',
+    titulo: 'Lavagem detalhada a domicílio em Fortaleza | TZ Auto Wash',
+    desc: 'Lavagem detalhada em Fortaleza, a domicílio ou no nosso espaço: TZ Manutenção, TZ Detail e TZ Detail Premium, com proteção de pintura. Veja o que inclui e os preços.',
+    h1: ['Lavagem', 'detalhada', 'por dentro e por fora.'],
+    lead: 'Da manutenção periódica ao detalhamento mais criterioso, com proteção de pintura. A domicílio ou no nosso espaço, com hora marcada.',
+    manter: [] },
+  { pasta: 'pelicula', cat: 'pelicula', nome: 'Película térmica', foto: null, midia: false,
+    titulo: 'Película térmica automotiva em Fortaleza | TZ Auto Wash',
+    desc: 'Película térmica no carro completo, no para-brisa ou em vidro avulso, em Fortaleza. Menos calor, proteção UV e privacidade. Veja os preços.',
+    h1: ['Película térmica', 'menos calor', 'dentro do carro.'],
+    lead: 'Menos calor, proteção contra raios UV e mais privacidade, respeitando os limites de transparência da legislação.',
+    manter: [] },
+  { pasta: 'sofa', cat: 'estofados', nome: 'Sofá e estofados', foto: null, midia: false,
+    titulo: 'Higienização de sofá e estofados em Fortaleza | TZ Auto Wash',
+    desc: 'Higienização de sofá, poltrona, cadeira e colchão no seu endereço em Fortaleza: tira manchas, ácaros e odores, com impermeabilização opcional.',
+    h1: ['Sofá limpo', 'sem manchas,', 'ácaros e odores.'],
+    lead: 'Higienização no seu endereço: sofás, poltronas, cadeiras e colchões, com sanitizante no fim e impermeabilização opcional.',
+    manter: [] },
+  { pasta: 'motos', cat: 'motos', nome: 'Motos', foto: 't/f002', pos: '50% 55%',
+    titulo: 'Lavagem, polimento e vitrificação de moto em Fortaleza | TZ Auto Wash',
+    desc: 'Lavagem detalhada, polimento, vitrificação e PPF no tanque de moto em Fortaleza, com agendamento. Veja o que cada serviço inclui e os preços.',
+    h1: ['Sua moto', 'limpa e protegida', 'em cada detalhe.'],
+    lead: 'Lavagens, polimento, vitrificação e PPF no tanque, com o mesmo cuidado que a TZ tem com os carros. Com agendamento.',
+    manter: [] },
 ];
 const SECOES_OPCIONAIS = ['teste', 'camadas', 'etapas', 'trabalhos'];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -112,9 +136,9 @@ function landing(s, p) {
     </div>
   </section>
 `;
-  s = troca(s, '  <div id="servicos"></div>\n', sobre + escolha + processo + pratica + '  <div id="servicos"></div>\n', 'seções do serviço');
+  s = troca(s, '  <div id="servicos"></div>\n', sobre + escolha + processo + (p.midia === false ? '' : pratica) + '  <div id="servicos"></div>\n', 'seções do serviço');
   /* Feedbacks: mostra só os do serviço, quando houver algum. */
-  const RE_FB = { vitrificacao: /vitrifica/i, ppf: /ppf/i, polimentos: /polim/i, higienizacao: /higieniz/i }[p.cat];
+  const RE_FB = { vitrificacao: /vitrifica/i, ppf: /ppf/i, polimentos: /polim/i, higienizacao: /higieniz/i, lavagens: /lavagem/i, pelicula: /pel[ií]cula/i, estofados: /sof[áa]|estofad/i, motos: /moto/i }[p.cat];
   const fbs = s.match(/        <li class="fb">[\s\S]*?<\/li>\n/g) || [];
   const doServico = fbs.filter(li => RE_FB.test((li.match(/<footer>([^<]*)<\/footer>/) || [])[1] || ''));
   if (doServico.length) for (const li of fbs) if (!doServico.includes(li)) s = s.replace(li, '');
@@ -142,7 +166,7 @@ const urls = [SITE];
 for (const p of PAGINAS) {
   const url = SITE + p.pasta + '/';
   let s = base;
-  s = troca(s, '<html lang="pt-BR">', `<html lang="pt-BR" data-pagina="${p.cat}">`, 'html');
+  s = troca(s, '<html lang="pt-BR">', `<html lang="pt-BR" data-pagina="${p.cat}"${p.extra ? ` data-extra="${p.extra.join(' ')}"` : ''}>`, 'html');
   s = troca(s, '<meta charset="utf-8">', `<meta charset="utf-8">\n<!-- Gerado por tools/paginas.js a partir do index.html. Não edite aqui: edite o index.html e rode node tools/paginas.js. -->\n<base href="../">`, 'charset');
   s = troca(s, /<title>[^<]*<\/title>/, `<title>${esc(p.titulo)}</title>`, 'title');
   s = troca(s, /<meta name="claude:search"[^>]*>\n/, '', 'claude:search');
@@ -151,7 +175,7 @@ for (const p of PAGINAS) {
   s = troca(s, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`, 'og:url');
   s = troca(s, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(p.titulo)}">`, 'og:title');
   s = troca(s, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(p.desc)}">`, 'og:description');
-  s = troca(s, '<link rel="preload" as="image" href="assets/hero-1.webp" type="image/webp" fetchpriority="high">', `<link rel="preload" as="image" href="assets/fotos/${p.foto}.webp" type="image/webp" fetchpriority="high">`, 'preload');
+  if (p.foto) s = troca(s, '<link rel="preload" as="image" href="assets/hero-1.webp" type="image/webp" fetchpriority="high">', `<link rel="preload" as="image" href="assets/fotos/${p.foto}.webp" type="image/webp" fetchpriority="high">`, 'preload');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Service', name: p.nome, serviceType: p.nome, url, description: p.desc, areaServed: { '@type': 'City', name: 'Fortaleza' },
       provider: { '@type': 'AutomotiveBusiness', name: 'TZ Auto Wash', url: SITE } },
@@ -161,7 +185,7 @@ for (const p of PAGINAS) {
   s = troca(s, '</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`, 'head');
   s = troca(s, '<a class="marca" href="#inicio"', '<a class="marca" href="./"', 'marca');
   s = troca(s, /<div class="topo-atalhos">[\s\S]*?<\/div>/, `<div class="topo-atalhos"><a href="./">Início</a><a href="#sobre">O que é</a><a href="#${p.cat}">Preços</a><a href="#perguntas">Dúvidas</a></div>`, 'atalhos');
-  s = troca(s, /(<div class="hero-slide ativo" style=")[^"]*(">\s*<picture>)<source type="image\/webp" srcset="assets\/hero-1\.webp"><img src="assets\/hero-1\.jpg" alt="" width="960" height="1280"/,
+  if (p.foto) s = troca(s, /(<div class="hero-slide ativo" style=")[^"]*(">\s*<picture>)<source type="image\/webp" srcset="assets\/hero-1\.webp"><img src="assets\/hero-1\.jpg" alt="" width="960" height="1280"/,
     `$1--pos:${p.pos};--pos-m:${p.pos};--origem:50% 50%$2<source type="image/webp" srcset="assets/fotos/${p.foto}.webp"><img src="assets/fotos/${p.foto}.jpg" alt="" width="720" height="960"`, 'hero foto');
   s = troca(s, /<h1><span class="l">[^<]*<\/span> <span class="l l2">[^<]*<\/span> <span class="l l3">[^<]*<\/span><\/h1>/,
     `<h1><span class="l">${esc(p.h1[0])}</span> <span class="l l2">${esc(p.h1[1])}</span> <span class="l l3">${esc(p.h1[2])}</span></h1>`, 'h1');

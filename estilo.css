@@ -952,3 +952,27 @@ html.orc-aberto { overflow: hidden; }
 .aviso-card p { margin: 0 0 4px; }
 .aviso-card p b { color: var(--txt); white-space: nowrap; }
 .aviso-card .aviso-nota { margin: 6px 0 0; font-size: 12px; color: var(--mut2); }
+
+/* Página inicial: categorias de serviço, cada uma levando para a página própria. */
+.cat-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+.cat-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; padding: 20px; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; text-decoration: none; isolation: isolate; background: radial-gradient(420px 220px at 100% 0%, rgba(216,176,98,.12), transparent 70%), linear-gradient(180deg, var(--card2), var(--card)); transition: border-color .35s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease); }
+.cat-card.sem-foto { min-height: 220px; }
+.cat-card-foto { position: absolute; inset: 0; z-index: -2; }
+.cat-card-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease), filter 1.5s var(--ease); }
+.cat-card-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,7,8,.15) 0%, rgba(7,7,8,.55) 45%, rgba(7,7,8,.94) 100%); }
+.cat-card-ico { position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(7,7,8,.6); border: 1px solid rgba(216,176,98,.35); color: var(--ouro); backdrop-filter: blur(6px); }
+.cat-card-ico .ico { width: 24px; height: 24px; }
+.cat-card-txt { display: flex; flex-direction: column; gap: 6px; }
+.cat-card-txt > b { font: 700 30px/1 var(--f-disp); text-transform: uppercase; letter-spacing: .02em; }
+.cat-card-txt > small { color: var(--mut); font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cat-card-pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line2); font-size: 14px; color: var(--mut); }
+.cat-card-pe b { color: var(--ouro2); }
+.cat-card-ir { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--grad-ouro); color: #111; font-weight: 700; transition: transform .35s var(--ease); }
+.cat-card:hover, .cat-card:focus-visible { border-color: rgba(216,176,98,.6); transform: translateY(-4px); box-shadow: 0 22px 46px -26px rgba(216,176,98,.45); }
+.cat-card:hover .cat-card-foto img, .cat-card:focus-visible .cat-card-foto img { transform: scale(1.06); }
+.cat-card:hover .cat-card-ir, .cat-card:focus-visible .cat-card-ir { transform: translateX(4px); }
+.anima .revelar.cat-card .cat-card-foto img { filter: saturate(.35) brightness(.62); }
+.anima .revelar.visivel.cat-card .cat-card-foto img { filter: none; }
+@media (max-width: 600px) { .cat-grade { grid-template-columns: 1fr 1fr; gap: 10px; } .cat-card { min-height: 230px; padding: 14px; } .cat-card.sem-foto { min-height: 190px; } .cat-card-txt > b { font-size: 22px; } .cat-card-txt > small { display: none; } .cat-card-pe { flex-direction: column; align-items: flex-start; font-size: 12.5px; } .cat-card-ir { display: none; } .cat-card-ico { width: 36px; height: 36px; top: 12px; left: 12px; } }
+@media (prefers-reduced-motion: reduce) { .cat-card, .cat-card-foto img, .cat-card-ir { transition: none; } .cat-card:hover { transform: none; } .cat-card:hover .cat-card-foto img { transform: none; } }
+html.pausado .cat-card, html.pausado .cat-card-foto img, html.pausado .cat-card-ir { transition: none; }
