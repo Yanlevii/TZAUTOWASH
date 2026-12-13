@@ -258,7 +258,7 @@ html.lgn #lgn{display:grid}
 .kc .ka{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .kc .ka a,.kc .ka button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 11px;font:inherit;font-size:.8rem;text-decoration:none;cursor:pointer}
 .kc .ka a{border-color:var(--gold);color:var(--gold2)}
-.kf{margin-top:12px}.kf .del,#nvdel{margin-top:10px;color:#e08a7a;border-color:#4a2620}
+#odel.ok{background:#4a2620}.kf{margin-top:12px}.kf .del,#nvdel,#odel{margin-top:10px;color:#e08a7a;border-color:#4a2620}
 #nuv .sec{width:100%;margin-top:8px}
 .nvr{margin-top:12px;color:var(--muted);font-size:.85rem}.nvr summary{cursor:pointer;color:var(--gold2)}
 .nvr pre{white-space:pre-wrap;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.75rem;color:var(--fg);overflow:auto}
@@ -621,6 +621,7 @@ header{position:relative}
 <button class="cta" id="pdf">Gerar PDF</button>
 <div class="row2"><a class="sec" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="sec" id="cp">Copiar resumo</button></div>
 <button class="sec" id="sv">Salvar sem gerar PDF</button>
+<button class="sec" id="odel" hidden>Excluir este orçamento</button>
 <div class="msg" id="msg"></div>
 </section>
 
@@ -706,7 +707,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261212o"></script>
+<script src="../dados.js?v=20261213a"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -856,7 +857,7 @@ function showTh(){$('th').innerHTML=IM.map(function(m,i){return '<div><img src="
  [].forEach.call(document.querySelectorAll('[data-x]'),function(b){b.onclick=function(){IM.splice(+b.dataset.x,1);showTh()}})}
 
 /* ===== Histórico de orçamentos ===== */
-var ORC=[],CUR=null,COL=null,numEd=false,DEF={};
+var ORC=[],CUR=null,COL=null,numEd=false,DEF={},DUPOK=false;
 ['obs','pag','dtipo','dval','parc'].forEach(function(k){DEF[k]=$(k).value});
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -864,7 +865,7 @@ function lsGet(){try{var a=JSON.parse(localStorage.getItem('orc_hist')||'[]');re
 function lsSet(a){try{localStorage.setItem('orc_hist',JSON.stringify(a));return true}catch(e){return false}}
 function prox(){var m=0;ORC.forEach(function(o){var n=parseInt(o.num,10);if(n>m)m=n});return ('00'+(m+1)).slice(-Math.max(3,String(m+1).length))}
 function proxNum(){if(!CUR&&!numEd)$('num').value=prox()}
-function setEd(){$('edst').textContent=CUR?'Editando orçamento Nº '+$('num').value:'Novo orçamento'}
+function setEd(){$('edst').textContent=CUR?'Editando orçamento Nº '+$('num').value:'Novo orçamento';var b=$('odel');if(b){b.hidden=!(CUR&&find(CUR.id));b.classList.remove('ok');b.textContent='Excluir este orçamento'}}
 function find(id){for(var i=0;i<ORC.length;i++)if(ORC[i].id===id)return ORC[i];return null}
 $('num').oninput=function(){numEd=true};
 function coletar(){
@@ -876,6 +877,9 @@ function coletar(){
 async function salvar(){
  if(!IT.length&&!$('cli').value.trim())return false;
  var o=coletar();
+ /* Novo orçamento do mesmo cliente para o mesmo dia de serviço: pergunta se é para atualizar o que já existe (evita salvar duplicado). */
+ if(!CUR&&!DUPOK&&o.cli){var dia=o.agd||o.dt,ja=ORC.filter(function(x){return norm(x.cli).trim()===norm(o.cli).trim()&&(x.agd||x.dt)===dia&&x.status!=='Recusado'}).sort(function(a,b){return (b.atualizado||b.criado||0)-(a.atualizado||a.criado||0)})[0];
+  if(ja&&window.confirm('Já existe o orçamento Nº '+ja.num+' de '+ja.cli+' para '+fd(dia)+'.\n\nOK: atualizar esse mesmo orçamento.\nCancelar: salvar como um novo.')){CUR={id:ja.id,criado:ja.criado};o.num=ja.num;$('num').value=ja.num}}
  if(!CUR)CUR={id:'o'+Date.now(),criado:Date.now()};
  var ex=find(CUR.id);
  if(ex)Object.keys(ex).forEach(function(k){if(!(k in o))o[k]=ex[k]});
@@ -892,20 +896,23 @@ $('sv').onclick=function(){
  salvar().then(function(){m.textContent='Orçamento Nº '+$('num').value+' salvo.'}).catch(function(e){m.textContent='Não foi possível salvar: '+((e&&(e.message||e.code))||e)});
 };
 function limpar(){
- CUR=null;numEd=false;IT=[];IM=[];
+ CUR=null;numEd=false;DUPOK=false;IT=[];IM=[];
  ['cli','tel','vei'].forEach(function(k){$(k).value=''});
  Object.keys(DEF).forEach(function(k){$(k).value=DEF[k]});$('ass').checked=false;$('agd').value='';$('agh').value='';$('agf').value='';$('ost').value='Enviado';
  $('dt').value=iso(Date.now());$('val').value=iso(Date.now()+7*864e5);
  showTh();draw();proxNum();setEd();$('msg').textContent='';
 }
 $('novo').onclick=function(){limpar();window.scrollTo(0,0)};
+$('odel').onclick=function(){var b=this;if(!CUR)return;
+ if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Toque de novo para excluir o Nº '+$('num').value;setTimeout(function(){if(b.classList.contains('ok')){b.classList.remove('ok');b.textContent='Excluir este orçamento'}},4000);return}
+ var n=$('num').value;excluir(CUR.id).then(function(){if(!CUR){limpar();$('msg').textContent='Orçamento Nº '+n+' excluído.'}})};
 $('agd').onchange=function(){if(this.value&&($('ost').value==='Enviado'||$('ost').value==='Aguardando autorização'))$('ost').value='Agendado'};
 function abrir(id,dup){
  var o=find(id);if(!o)return;
  limpar();
  ['cli','tel','vei','dtipo','dval','parc','pag','obs'].forEach(function(k){if(o[k]!=null)$(k).value=o[k]});$('ass').checked=!!o.ass;
  IT=(o.itens||[]).map(function(x){return {n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''}});
- if(dup){$('msg').textContent='Cópia do Nº '+o.num+'. Ajuste e salve como novo orçamento.'}
+ if(dup){DUPOK=true;$('msg').textContent='Cópia do Nº '+o.num+'. Ajuste e salve como novo orçamento.'}
  else{$('agd').value=o.agd||'';$('agh').value=o.agh||'';$('agf').value=o.agf||'';$('ost').value=STS.indexOf(o.status)>-1?o.status:'Enviado';CUR={id:o.id,criado:o.criado};$('num').value=o.num;$('dt').value=o.dt||$('dt').value;$('val').value=o.val||$('val').value}
  draw();setEd();window.scrollTo(0,0);
 }
@@ -1376,6 +1383,7 @@ updWa();
 function aplicarSnap(s,col){
  COL=col;
  ORC=s.docs.map(function(d){return d.data()}).filter(function(o){return o&&o.tipo==='orc'});
+ try{setEd()}catch(e){}
  if(window.CLI)CLI=s.docs.map(function(d){return d.data()}).filter(function(o){return o&&o.tipo==='cli'});
  var cd=s.docs.filter(function(d){return d.id==='catalogo'})[0],cx=cd&&cd.data()&&cd.data().x;
  if(cx&&cx.rem&&cx.ed){if(JSON.stringify(cx)!==JSON.stringify(CATX)){CATX={rem:cx.rem,ed:cx.ed,novo:cx.novo||[]};try{localStorage.setItem('orc_cat',JSON.stringify(CATX))}catch(e){}PRE=mkPre();buildPre();if(CED===null)renderCat()}}
@@ -1383,7 +1391,7 @@ function aplicarSnap(s,col){
  renderHist();proxNum();if(window.renderCli)renderCli();
 }
 (function(){
- ORC=lsGet();renderHist();proxNum();renderCat();
+ ORC=lsGet();renderHist();proxNum();renderCat();setEd();
  $('hn').textContent='As fotos não entram no histórico.';
 })();
 
