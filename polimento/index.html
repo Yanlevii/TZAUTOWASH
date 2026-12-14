@@ -508,7 +508,7 @@ function valorItem(item, tipo) {
   const curto = emPromo ? real(promo) + (cond ? ' ' + cond : '') : precoTexto(preco);
   return {
     rot, emPromo, curto,
-    cond: emPromo ? cond || '' : '',
+    cond: emPromo && !(item.servico && item.servico.comTaxa) ? cond || '' : '', // comTaxa: o preço vale à vista no Pix e no cartão, entra no total
     numero: emPromo ? promo : typeof preco === 'number' ? preco : null,
     completo: emPromo ? `${curto} (oferta de Natal, de ${real(l.de != null ? l.de : preco)})` : comboDe(item, l, preco) ? `${curto} (combo, de ${real(comboDe(item, l, preco))})` : curto,
   };
@@ -536,6 +536,11 @@ function cardHTML(s, cid) {
   const partes = [];
   if (s.inclui) partes.push(lista(s.inclui));
   if (s.beneficios) partes.push('<h4>Benefícios</h4>' + lista(s.beneficios));
+  if (s.comTaxa && s.p && typeof s.p[0][2] === 'number' && maxParcelas() > 1) {
+    const v = natal ? s.p[0][2] : s.p[0][1];
+    const ps = Array.from({ length: maxParcelas() - 1 }, (_, i) => i + 2).map(n => `${n}x de ${real2(comTaxaParc(v, n) / n)}`);
+    partes.push(`<h4>Pagamento</h4><p>${esc(`${real(v)} no Pix, débito ou crédito à vista. Parcelado no cartão, com a taxa da maquininha: ${ps.join(' ou ')}.`)}</p>`);
+  }
   if (s.obs) partes.push((s.inclui || s.beneficios ? '<h4>Observações</h4>' : '') + s.obs.map(o => `<p>${esc(o)}</p>`).join(''));
   const resumo = s.inclui ? `O que está incluso <span class="qtd">(${s.inclui.length} itens)</span>` : 'Observações';
   const brinde = natal && s.natal
@@ -1118,14 +1123,21 @@ function calcular(tipo, sel) {
 function maxParcelas() {
   return typeof PAGAMENTO !== 'undefined' && PAGAMENTO.parcelasSemJuros > 1 ? Math.min(12, Math.floor(PAGAMENTO.parcelasSemJuros)) : 1;
 }
-function montarPagamento(total) {
+/* Serviços com comTaxa (ex.: Kit básico de PPF): mesmo preço no Pix e no cartão à vista; parcelados, com a taxa da maquininha. */
+const taxaParc = n => (typeof PAGAMENTO !== 'undefined' && PAGAMENTO.taxasMaquininha && PAGAMENTO.taxasMaquininha[n]) || 0;
+const comTaxaParc = (v, n) => n > 1 && taxaParc(n) > 0 ? Math.ceil(v / (1 - taxaParc(n) / 100) * 100) / 100 : v;
+const baseComTaxa = c => c ? c.linhas.reduce((t, x) => t + (!x.pac && x.item.servico && x.item.servico.comTaxa && exato(x.v) ? x.v.numero : 0), 0) : 0;
+const totalParcelado = (c, n) => Math.round((c.total - baseComTaxa(c) + comTaxaParc(baseComTaxa(c), n)) * 100) / 100;
+const juros = c => baseComTaxa(c) > 0 ? ' (Kit básico com a taxa da maquininha)' : ' sem juros';
+function montarPagamento(total, c) {
   const max = maxParcelas();
   $('caixaPag').hidden = max < 2;
   if (max < 2) { PARC = 1; return; }
   if (PARC > max) PARC = 1;
+  const taxa = baseComTaxa(c) > 0;
   $('pagOp').innerHTML = Array.from({ length: max }, (_, i) => i + 1).map(n =>
-    `<label class="chip"><input type="radio" name="parc" value="${n}"${n === PARC ? ' checked' : ''}><span>${n === 1 ? 'À vista' : `${n}x sem juros`}${total != null && total > 0 && n > 1 ? `<small>${real2(total / n)}</small>` : ''}</span></label>`).join('');
-  $('notaPag').textContent = `${PAGAMENTO.formas}. Parcelamento em até ${max}x sem juros.`;
+    `<label class="chip"><input type="radio" name="parc" value="${n}"${n === PARC ? ' checked' : ''}><span>${n === 1 ? 'À vista' : taxa ? `${n}x` : `${n}x sem juros`}${total != null && total > 0 && n > 1 ? `<small>${real2((taxa ? totalParcelado(c, n) : total) / n)}</small>` : ''}</span></label>`).join('');
+  $('notaPag').textContent = `${PAGAMENTO.formas}. Parcelamento em até ${max}x sem juros${taxa ? ', menos no Kit básico de PPF: o preço dele vale no Pix, débito ou crédito à vista, e o parcelado tem a taxa da maquininha' : ''}.`;
 }
 function montarPacForm() {
   const tipo = tipoAtual(), lista = tipo ? pacotesDoSite().filter(p => valoresPacote(p, tipo)) : [];
@@ -1179,7 +1191,7 @@ function atualizarResumo() {
     }
     const max = maxParcelas();
     const parcela = c.total != null && c.total > 0 && max > 1
-      ? `<p class="parcela">${PARC > 1 ? `Em ${PARC}x de ${real2(c.total / PARC)} sem juros` : `À vista, ou em até ${max}x de ${real2(c.total / max)} sem juros`}</p>` : '';
+      ? `<p class="parcela">${PARC > 1 ? `Em ${PARC}x de ${real2(totalParcelado(c, PARC) / PARC)}${juros(c)}` : `À vista, ou em até ${max}x de ${real2(totalParcelado(c, max) / max)}${juros(c)}`}</p>` : '';
     corpo = `<ul>${itens}</ul>
       ${c.brinde ? `<p class="brinde-resumo">Brinde de Natal: ${esc(c.brinde)}</p>` : ''}
       ${contas.length ? `<div class="contas">${contas.join('')}</div>` : ''}
@@ -1198,7 +1210,7 @@ function atualizarTudo() {
   montarPacForm();
   const c = atualizarResumo();
   montarSugestoes(c);
-  montarPagamento(c && c.total);
+  montarPagamento(c && c.total, c);
   contarOrc();
   montarQuando();
 }
@@ -1288,7 +1300,7 @@ function mensagem() {
     if (c.brinde) linhas.push(`Brinde de Natal: ${c.brinde}`);
     if (c.total != null && c.pacEco + c.natalEco > 0) linhas.push(`Valor normal: ${real(c.cheio)}`, `Descontos: ${real(c.pacEco + c.natalEco)}`);
     linhas.push(c.total != null ? `Estimativa: ${real(c.total)}` : 'Total: a confirmar na avaliação');
-    if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${real2(c.total / PARC)} sem juros` : 'à vista'}`);
+    if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${real2(totalParcelado(c, PARC) / PARC)}${juros(c)}, total ${real2(totalParcelado(c, PARC))}` : 'à vista'}`);
   }
   const bairro = limpar($('bairro').value), obs = limpar($('obs').value);
   const noEspaco = (document.querySelector('input[name="local"]:checked') || {}).value === 'espaco';

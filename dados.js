@@ -336,7 +336,8 @@ const CATEGORIAS = [
       {
         id: 'ppf-kit-basico', fotoOferta: 't/f132',
         oferta: 'Película transparente nos pontos que mais riscam no dia a dia: soleiras, conchas das maçanetas e quinas das portas.', nome: 'PPF Kit Básico',
-        p: [['', 550, 349, 'no Pix']],
+        p: [['', 550, 349, 'no Pix ou cartão à vista']],
+        comTaxa: true, // parcelado no cartão com a taxa da maquininha (PAGAMENTO.taxasMaquininha)
         destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
         inclui: ['Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
         beneficios: ['Proteção contra riscos leves', 'Redução do desgaste provocado pelo uso diário', 'Preservação da pintura nas áreas protegidas'],
@@ -566,8 +567,12 @@ const ADICIONAIS = {
 /*
   Pagamento: aparece no simulador de orçamento e na mensagem do WhatsApp.
   parcelasSemJuros: maior número de parcelas oferecido (1 = só à vista).
+  taxasMaquininha: taxa da maquininha (InfinitePay), em %, por número de parcelas no crédito. Vale só para os serviços
+            com comTaxa: true (ex.: Kit básico de PPF): o preço deles é o mesmo no Pix, débito e crédito à vista, e o parcelado
+            sai pelo valor que deixa o preço do Pix limpo depois da taxa: preço / (1 - taxa). Os outros serviços seguem sem juros.
+            Taxas do plano "em 1 dia útil" (Visa/Master, faturamento até R$20 mil), em infinitepay.io/taxas, lidas em 14/12/2026.
 */
-const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3 };
+const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3, taxasMaquininha: { 2: 5.39, 3: 6.12 } };
 
 /*
   Fotos que podem ilustrar ofertas de Natal e pacotes promocionais (pasta assets/fotos).
