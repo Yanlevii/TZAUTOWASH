@@ -409,6 +409,7 @@ const CATEGORIAS = [
         id: 'sofa', nome: 'Higienização de sofá', novo: true,
         p: [['Por lugar', 'Sob consulta']],
         desc: 'Limpeza profunda do sofá no seu endereço, cobrada por lugar.',
+        fotos: [['t/e88', 'Sofá cinza pronto depois da higienização'], ['t/e87', 'Sofá higienizado no endereço do cliente']],
         destaques: ['Remove manchas, ácaros e odores', 'Impermeabilização opcional'],
         inclui: ['Inspeção do tecido', 'Aplicação de produto para soltar a sujeira', 'Escovação mecânica', 'Extração com aspirador', 'Aplicação de sanitizante'],
       },
@@ -580,7 +581,7 @@ const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3, tax
   fotoOferta em um serviço escolhe a foto do card dele nas ofertas de Natal.
   oferta é a frase que explica o serviço no card da oferta; natal.nota explica o brinde.
 */
-const FOTOS_PROMO = ['t/f025', 't/f132', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005'];
+const FOTOS_PROMO = ['t/f025', 't/f132', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005', 't/e88', 't/e87'];
 
 /*
   Simulador de orçamento: serviços que combinam com cada serviço escolhido.
