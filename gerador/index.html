@@ -3577,6 +3577,10 @@ if(t3){var v=t3.textContent;new MutationObserver(function(){if(t3.textContent!==
 #agwd .agw-ac .agw-lem::before{content:''!important;display:block!important;width:19px!important;height:19px!important;flex:none!important;background:currentColor!important;-webkit-mask:var(--ic) center/contain no-repeat!important;mask:var(--ic) center/contain no-repeat!important}
 #agwd .agw-ac .v2wa:active,#agwd .agw-ac .agw-lem:active,#agwd .agw-ac button:not(.agw-st):active{background:rgba(214,176,94,.18)!important;color:var(--gold2)!important}
 @media(hover:hover){#agwd .agw-ac .agw-lem:hover,#agwd .agw-ac button:not(.agw-st):hover{background:rgba(214,176,94,.15)!important;color:var(--gold2)!important}#agwd .agw-ac .v2wa:hover{background:rgba(63,210,122,.14)!important}}
+/* Agenda do dia: cartão na largura toda e botões do mesmo tamanho no celular */
+.gsl.agdl{align-items:stretch!important}
+.gsl.agdl>.gsi.agc{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+@media(max-width:700px){.gsi.agc .ac{display:flex!important;flex-wrap:wrap!important}.gsi.agc .ac button,.gsi.agc .ac .v2wa{flex:1 1 0!important;min-width:0!important;padding:7px 4px!important;text-align:center!important;justify-content:center!important;display:flex!important;align-items:center!important;white-space:nowrap!important;text-decoration:none!important}}
 /* No computador a semana tem 7 colunas estreitas: só o ícone (o nome aparece ao passar o mouse) */
 @media(min-width:701px){#agwd .agw-ac .v2wa,#agwd .agw-ac .agw-lem,#agwd .agw-ac button:not(.agw-st){height:34px!important;font-size:0!important;gap:0!important}}
 </style>
