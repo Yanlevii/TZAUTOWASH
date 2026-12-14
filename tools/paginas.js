@@ -43,7 +43,7 @@ const PAGINAS = [
     h1: ['Película térmica', 'menos calor', 'dentro do carro.'],
     lead: 'Menos calor, proteção contra raios UV e mais privacidade, respeitando os limites de transparência da legislação.',
     manter: [] },
-  { pasta: 'sofa', cat: 'estofados', nome: 'Sofá e estofados', foto: null,
+  { pasta: 'sofa', cat: 'estofados', nome: 'Sofá e estofados', foto: 't/e88', pos: '45% 60%',
     titulo: 'Higienização de sofá e estofados em Fortaleza | TZ Auto Wash',
     desc: 'Higienização de sofá, poltrona, cadeira e colchão no seu endereço em Fortaleza: tira manchas, ácaros e odores, com impermeabilização opcional.',
     h1: ['Sofá limpo', 'sem manchas,', 'ácaros e odores.'],
