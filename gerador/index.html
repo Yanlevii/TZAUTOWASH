@@ -790,6 +790,7 @@ function baseDoSite(){
     if(multi&&suf)n+=' - '+suf;else if(rot==='O par')n+=' (par)';
     var d=txt(s),u=rot==='Por peça';
     if(u)n+=' (por peça)';
+    if(rot==='Por lugar')u=true;
     if(l[1]&&l[1].min!=null)d+=' Valor a partir de '+brl(l[1].min)+', conforme avaliação.';
     if(s.combo){var de=s.cheio&&s.cheio[ix];if(typeof l[1]==='number'&&de>l[1])d+=' Combo: de '+brl(de)+' por '+brl(l[1])+' (economia de '+brl(de-l[1])+').';d+=' Valores sujeitos a avaliação prévia do veículo.'+(/full/i.test(s.id)?' Não inclui PPF na carroceria inteira.':'')}
     out.push({c:cat,n:n,d:d,p:preco(l[1]),u:u||undefined,sid:s.id,ja:s.combo?s.jaInclui:undefined});
@@ -1727,7 +1728,7 @@ async function gerar(){
   var d=o.agd.replace(/-/g,''),h=(o.agh||'08:00').replace(':','')+'00';
   var fimH=('0'+Math.min(23,parseInt((o.agh||'08:00').slice(0,2),10)+3)).slice(-2)+(o.agh||'08:00').slice(3,5)+'00';
   var tx=function(s){return String(s||'').replace(/[\\,;]/g,function(c){return '\\'+c}).replace(/\n/g,'\\n')};
-  var desc=['Orçamento Nº '+(o.num||''),'Cliente: '+(o.cli||''),o.tel?'Telefone: '+o.tel:'',o.vei?'Veículo: '+o.vei:'','Serviços: '+svcs(o),'Total: '+brl(+o.total||0)].filter(Boolean).join('\n');
+  var desc=['Orçamento Nº '+(o.num||''),'Cliente: '+(o.cli||''),o.tel?'Telefone: '+o.tel:'',o.vei?'Veículo ou item: '+o.vei:'','Serviços: '+svcs(o),'Total: '+brl(+o.total||0)].filter(Boolean).join('\n');
   var linhas=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TZ Auto Wash//Orcamentos//PT','BEGIN:VEVENT','UID:tz-'+o.id+'@tzautowash','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
    'DTSTART:'+d+'T'+h,'DTEND:'+d+'T'+fimH,'SUMMARY:'+tx('TZ · '+(o.cli||'Serviço')+(o.vei?' · '+o.vei:'')),'DESCRIPTION:'+tx(desc),
    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+tx('Amanhã: '+(o.cli||'serviço')+' · '+svcs(o)),'END:VALARM',
@@ -1753,7 +1754,8 @@ async function gerar(){
   ['PPF',/ppf|pelicula de protecao/,[['f053','PPF frontal aplicado'],['f010','Película posicionada antes do corte'],['f011','PPF sobre o capô']]],
   ['Lavagem',/lavagem|manutencao|detail|enceramento|fusso|descontamina/,[['f025','Pronto para entregar'],['f103','Pintura limpa e brilhando'],['f043','Lavagem detalhada'],['f046','Brilho depois da lavagem'],['f040','Acabamento caprichado'],['f088','Pronto no estúdio']]],
   ['Faróis',/farol|farois/,[['f058','Farol amarelado, antes'],['f057','O mesmo farol, depois',1],['f015','Farol fosco, antes'],['f013','O mesmo farol, depois',1],['f056','Faróis prontos']]],
-  ['Higienização',/higieniz|impermeab|estofad|sofa|banco/,[['f050','Entrega depois do serviço']]],
+  ['Higienização',/higienizacao (completa|de banco|de teto)|impermeabilizacao de banco|pelos/,[['h03','Banco de couro recuperado'],['h05','Bancos de tecido lado a lado',1],['h08','Bancos dianteiros: um limpo, o outro não',1],['h02','Couro claro: a sujeira saindo'],['f050','Entrega depois do serviço']]],
+  ['Sofá e estofados',/sofa|estofad|poltrona|colchao|cadeira estofada/,[['e88','Sofá pronto depois da higienização'],['e87','Sofá higienizado no endereço do cliente']]],
   ['Motos',/moto/,[['f004','Esportiva no estúdio'],['f002','Big trail pronta'],['f005','Clássica no estúdio'],['f008','Pronta para rodar'],['f083','Moto finalizada']]]
  ];
  window.EXSEL=[];var EXMAX=6;
