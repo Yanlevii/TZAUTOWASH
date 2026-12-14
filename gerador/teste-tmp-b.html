@@ -564,23 +564,12 @@ header{position:relative}
 <div class="note" id="ain">No celular, toque no microfone do teclado para falar. Depois toque em Preencher com IA.</div>
 </div>
 
-<h2>Sua empresa</h2>
-<div class="card">
-<div class="f"><label>Nome da empresa</label><input id="emp" value="TZ Auto Wash"></div>
-<div class="f" style="margin:0"><label>Contato (telefone, e-mail, endereço)</label><input id="empc" value="(85) 9 9655-8272 · @tzautowash · Fortaleza - CE"></div>
-</div>
-
 <h2>Cliente</h2>
 <div class="card">
-<div class="g2"><div class="f"><label>Nome</label><input id="cli" list="clis" autocomplete="off"><datalist id="clis"></datalist></div><div class="f"><label>Telefone</label><input id="tel" inputmode="tel"></div></div>
-<div class="f" style="margin:0"><label>Veículo ou item</label><input id="vei" placeholder="Ex.: Civic 2020 ABC1D23 ou sofá 3 lugares"></div>
-</div>
-
-<h2>Dados do orçamento</h2>
-<div class="card g3">
-<div><label>Número</label><input id="num" value="001"></div>
-<div><label>Data</label><input type="date" id="dt"></div>
-<div><label>Validade</label><input type="date" id="val"></div>
+<div class="f"><label for="tel">Telefone (WhatsApp)</label><input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="(85) 9 0000-0000"><div class="note okn" id="telok" hidden></div></div>
+<div class="f"><label for="cli">Nome</label><input id="cli" list="clis" autocomplete="off" autocapitalize="words" placeholder="Nome do cliente"><datalist id="clis"></datalist></div>
+<div class="f" style="margin:0"><label for="vei">Veículo ou item</label><input id="vei" autocapitalize="sentences" placeholder="Ex.: Civic 2020 ou sofá 3 lugares"></div>
+<p class="note" style="margin:10px 0 0;text-align:left">Cliente que já foi atendido: digite só o telefone que o nome e o carro vêm sozinhos.</p>
 </div>
 
 <h2>Serviços</h2>
@@ -600,6 +589,14 @@ header{position:relative}
 <div class="f"><label>Termina em (se durar mais de um dia)</label><input type="date" id="agf"></div>
 <div class="f" style="margin:0"><label>Status</label><select id="ost"><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Em execução</option><option>Executado</option><option>Recusado</option></select></div>
 </div>
+
+<h2>Dados do orçamento</h2>
+<div class="card g3">
+<div><label for="num">Número</label><input id="num" value="001"></div>
+<div><label for="dt">Feito em</label><input type="date" id="dt"></div>
+<div><label for="val">Válido até</label><input type="date" id="val"></div>
+</div>
+<p class="note" id="valn" style="margin:-4px 0 14px;text-align:left">A validade vai pelo menos até o dia do serviço. Eu ajusto sozinho quando você escolhe a data.</p>
 
 <h2>Desconto e pagamento</h2>
 <div class="card">
@@ -624,6 +621,14 @@ header{position:relative}
 <div class="note" id="exn" style="margin:10px 0 0"></div>
 </div>
 
+<details class="card" id="empd" style="margin-top:18px">
+<summary>Dados da empresa no PDF</summary>
+<div style="margin-top:12px">
+<div class="f"><label>Nome da empresa</label><input id="emp" value="TZ Auto Wash"></div>
+<div class="f" style="margin:0"><label>Contato (telefone, e-mail, endereço)</label><input id="empc" value="(85) 9 9655-8272 · @tzautowash · Fortaleza - CE"></div>
+</div>
+</details>
+
 <h2>Resumo</h2>
 <div class="card">
 <div class="tot"><span>Subtotal</span><span id="t1">R$ 0,00</span></div>
@@ -646,6 +651,7 @@ header{position:relative}
 <p class="note" id="represumo" aria-live="polite"></p>
 </details>
 
+<div class="card ckf" id="ckf" hidden role="alert"><b>Antes de gerar o PDF, falta:</b><div id="ckl"></div><button class="sec" id="ckgo" type="button">Gerar mesmo assim</button></div>
 <button class="cta" id="pdf">Gerar PDF</button>
 <div class="row2"><a class="sec" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="sec" id="cp">Copiar resumo</button></div>
 <button class="sec" id="sv">Salvar sem gerar PDF</button>
@@ -3545,5 +3551,102 @@ if(t3){var v=t3.textContent;new MutationObserver(function(){if(t3.textContent!==
 })();
 </script>
 <!-- fim painel-anim-v1 -->
+<!-- painel-facil-v1: orçamento mais fácil e agenda no celular -->
+<style id="painel-facil-v1-css">
+.ckf{border:1px solid rgba(214,176,94,.55)!important;background:rgba(201,162,75,.07)!important;margin-top:16px}
+.ckf>b{display:block;color:var(--gold2);margin-bottom:10px;font-size:.95rem}
+#ckl{display:grid;gap:6px;margin-bottom:12px}
+#ckl button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--fg,#eee);cursor:pointer;font-size:.92rem;line-height:1.25}
+#ckl button::before{content:'!';display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold2);color:#111;font-weight:800;font-size:.75rem;flex:none}
+#ckl button::after{content:'›';margin-left:auto;color:var(--muted);font-size:1.2rem}
+#ckl button:active{background:rgba(214,176,94,.16)}
+.ckf #ckgo{width:100%;margin:0}
+.ckmiss{box-shadow:0 0 0 2px var(--gold2)!important;border-radius:10px}
+.okn{color:#7fe0a0!important;text-align:left!important;margin:6px 0 0!important}
+#empd summary{cursor:pointer}
+#valn.ajust{color:var(--gold2)}
+/* Agenda: botões com ícone e nome, do mesmo tamanho, sem texto vazando */
+#agwd .agw-ac{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important}
+#agwd .agw-ac .agw-st{flex:1 1 100%!important;max-width:none!important}
+#agwd .agw-ac .v2wa,#agwd .agw-ac .agw-lem,#agwd .agw-ac button:not(.agw-st){all:unset;box-sizing:border-box!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;height:52px!important;padding:0 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;border-radius:10px!important;border:0!important;background:rgba(255,255,255,.07)!important;color:#cfcac0!important;font-size:.66rem!important;font-weight:600!important;letter-spacing:0!important;line-height:1.1!important;text-decoration:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;cursor:pointer;opacity:1!important;-webkit-tap-highlight-color:transparent}
+#agwd .agw-ac .v2wa{color:#3fd27a!important}
+#agwd .agw-ac .v2wa svg{width:19px!important;height:19px!important;flex:none!important}
+#agwd .agw-ac .agw-lem::before{content:''!important;display:block!important;width:19px!important;height:19px!important;flex:none!important;background:currentColor!important;-webkit-mask:var(--ic) center/contain no-repeat!important;mask:var(--ic) center/contain no-repeat!important}
+#agwd .agw-ac .v2wa:active,#agwd .agw-ac .agw-lem:active,#agwd .agw-ac button:not(.agw-st):active{background:rgba(214,176,94,.18)!important;color:var(--gold2)!important}
+@media(hover:hover){#agwd .agw-ac .agw-lem:hover,#agwd .agw-ac button:not(.agw-st):hover{background:rgba(214,176,94,.15)!important;color:var(--gold2)!important}#agwd .agw-ac .v2wa:hover{background:rgba(63,210,122,.14)!important}}
+/* No computador a semana tem 7 colunas estreitas: só o ícone (o nome aparece ao passar o mouse) */
+@media(min-width:701px){#agwd .agw-ac .v2wa,#agwd .agw-ac .agw-lem,#agwd .agw-ac button:not(.agw-st){height:34px!important;font-size:0!important;gap:0!important}}
+</style>
+<script id="painel-facil-v1-js">
+(function(){
+function $(i){return document.getElementById(i)}
+if(!$('pdf')||!$('ckf'))return;
+var dg=function(t){return typeof dig==='function'?dig(t):String(t||'').replace(/\D/g,'')};
+/* Validade: nunca antes do dia do serviço */
+function ajustaVal(){
+ var a=$('agd').value,v=$('val').value,n=$('valn');
+ if(a&&(!v||v<a)){$('val').value=a;if(n){n.textContent='Validade ajustada para o dia do serviço.';n.classList.add('ajust')}try{$('val').dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}return true}
+ return false;
+}
+$('agd').addEventListener('change',ajustaVal);
+$('agd').addEventListener('input',ajustaVal);
+$('val').addEventListener('change',function(){if(ajustaVal()&&$('valn'))$('valn').textContent='A validade não pode ficar antes do dia do serviço. Deixei no dia do serviço.'});
+/* Telefone: puxa o cliente cadastrado enquanto digita e mostra embaixo do campo */
+function telCheck(){
+ var ok=$('telok');if(!ok)return;
+ var c=typeof cliPorTel==='function'&&dg($('tel').value).length>=10?cliPorTel($('tel').value):null;
+ if(!c){ok.hidden=true;return}
+ if(!$('cli').value.trim()&&c.nome)$('cli').value=c.nome;
+ if(!$('vei').value.trim()&&c.veis&&c.veis.length)$('vei').value=c.veis[c.veis.length-1];
+ ok.textContent='✓ Cliente cadastrado: '+(c.nome||c.tel)+((c.veis&&c.veis.length)?' · '+c.veis[c.veis.length-1]:'');ok.hidden=false;
+}
+$('tel').addEventListener('input',telCheck);$('tel').addEventListener('change',telCheck);
+/* Antes de gerar: lista o que falta, cada item leva ao campo */
+function faltas(){
+ var f=[],its=(typeof IT!=='undefined'&&Array.isArray(IT))?IT:[];
+ if(!$('cli').value.trim())f.push(['cli','Nome do cliente']);
+ if(dg($('tel').value).length<10)f.push(['tel','Telefone do cliente']);
+ if(!$('vei').value.trim())f.push(['vei','Veículo ou item']);
+ if(!its.length)f.push(['addsvc','Pelo menos um serviço']);
+ its.forEach(function(x,i){if(!x.b&&!(+x.p>0))f.push(['[data-i="'+i+'"][data-k="p"]','Preço do item '+(i+1)+(x.n?' ('+String(x.n).slice(0,40)+')':'')])});
+ if(!$('agd').value)f.push(['agd','Data do serviço']);
+ else if(!$('agh').value)f.push(['agh','Horário do serviço']);
+ return f;
+}
+function alvo(s){return s.charAt(0)==='['?document.querySelector(s):$(s)}
+function vai(s){
+ var e=alvo(s);if(!e)return;
+ try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){e.scrollIntoView()}
+ var w=e.closest('.f')||e.parentNode;if(w){w.classList.add('ckmiss');setTimeout(function(){w.classList.remove('ckmiss')},2200)}
+ setTimeout(function(){try{e.focus({preventScroll:true})}catch(x){}if(s==='addsvc')e.click()},350);
+}
+function mostra(f){
+ var b=$('ckf');
+ if(!f.length){b.hidden=true;return}
+ $('ckl').innerHTML='';
+ f.forEach(function(x){var t=document.createElement('button');t.type='button';t.textContent=x[1];t.onclick=function(){vai(x[0])};$('ckl').appendChild(t)});
+ b.hidden=false;
+}
+var orig=$('pdf').onclick,aberto=false;
+function gerarJa(){aberto=false;$('ckf').hidden=true;ajustaVal();if(orig)orig.call($('pdf'))}
+$('pdf').onclick=function(){
+ ajustaVal();
+ var f=faltas();
+ if(!f.length){gerarJa();return}
+ aberto=true;mostra(f);$('msg').textContent='';
+ try{$('ckf').scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}
+};
+$('ckgo').onclick=gerarJa;
+/* Enquanto o aviso está aberto, a lista diminui conforme você preenche */
+function atualiza(){if(!aberto)return;var f=faltas();mostra(f);if(!f.length){aberto=false;$('msg').textContent='Tudo preenchido. Toque em Gerar PDF.'}}
+document.addEventListener('input',atualiza);document.addEventListener('change',atualiza);
+if(window.MutationObserver&&$('itens'))new MutationObserver(atualiza).observe($('itens'),{childList:true});
+/* Novo orçamento ou abrir outro: some o aviso e volta o texto da validade */
+function reset(){aberto=false;$('ckf').hidden=true;var n=$('valn');if(n){n.classList.remove('ajust');n.textContent='A validade vai pelo menos até o dia do serviço. Eu ajusto sozinho quando você escolhe a data.'}setTimeout(telCheck,0)}
+$('novo').addEventListener('click',reset);
+if(typeof abrir==='function'){var ab=abrir;abrir=function(){var r=ab.apply(this,arguments);reset();return r};window.abrir=abrir}
+})();
+</script>
+<!-- fim painel-facil-v1 -->
 </body>
 </html>
