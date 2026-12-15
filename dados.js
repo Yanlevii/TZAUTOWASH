@@ -188,7 +188,7 @@ const CATEGORIAS = [
       },
       {
         id: 'polimento-tecnico', fotoOferta: 't/f065',
-        oferta: 'Corrige a pintura em etapas de corte, refino e lustro, tirando riscos superficiais, hologramas e outras marcas que têm correção.', nome: 'Polimento Técnico', nivel: 'Premium',
+        oferta: 'Corrige a pintura em etapas de corte, refino e lustro, tirando riscos, hologramas e outras marcas da pintura que têm correção.', nome: 'Polimento Técnico', nivel: 'Premium',
         p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
         desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
         destaques: ['Etapas de corte, refino e lustro, conforme necessidade', 'Avaliação das condições do verniz'],
@@ -206,7 +206,7 @@ const CATEGORIAS = [
       {
         id: 'polimento-localizado', nome: 'Polimento localizado', novo: true,
         p: [['Por peça', { min: 100 }]],
-        desc: 'Indicado para correção de riscos superficiais e imperfeições em regiões específicas da pintura, mediante avaliação técnica.',
+        desc: 'Indicado para correção de riscos e marcas da pintura em regiões específicas da pintura, mediante avaliação técnica.',
       },
       {
         id: 'farol-express', nome: 'Restauração de faróis Express', novo: true,
