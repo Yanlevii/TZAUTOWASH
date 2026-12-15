@@ -1686,7 +1686,7 @@ async function gerar(){
  open.textContent='Abrir PDF';
  actions.append(download,open);
  if(file)return;
- if(typeof claude==='undefined'){document.body.innerHTML='<iframe src="'+doc.output('datauristring')+'" style="width:100%;height:100vh;border:0"></iframe>';return}
+ if(typeof claude==='undefined'){var b=doc.output('arraybuffer');document.body.innerHTML='<div id="pv" style="background:#fff"></div>';var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfjsLib.getDocument({data:b}).promise.then(function(p){for(var n=1;n<=p.numPages;n++)p.getPage(n).then(function(pg){var v=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width='100%';document.getElementById('pv').appendChild(c);pg.render({canvasContext:c.getContext('2d'),viewport:v})})})};document.head.appendChild(sc);return}
  try{
   var dl=await claude.use('downloads');
   if(!dl)return;
