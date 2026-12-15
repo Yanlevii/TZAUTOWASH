@@ -202,9 +202,8 @@
     <style>
       .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
       .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
-      .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:164/130; margin:0; background:#171719; }
-      .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; }
-      .tz-depoimento-foto--arquivo img { position:absolute; width:439.024%; max-width:none; height:auto; left:-92.683%; top:-466.923%; }
+      .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:4/3; margin:0; background:#171719; }
+      .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 57%; }
       .tz-depoimento-foto::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(8,8,9,.42)); pointer-events:none; }
       .tz-depoimento-corpo { display:flex; flex-direction:column; flex:1; padding:clamp(18px,2.2vw,26px); }
       .tz-depoimento blockquote { margin:0 0 20px; }
@@ -224,11 +223,11 @@
         <p class="intro">O que os clientes da TZ contaram depois do serviço.</p>
       </header>
       <!-- Para adicionar um depoimento, copie um cartão. Use a foto original na classe tz-depoimento-foto.
-           Se não houver foto, remova apenas o figure. Use --arquivo só nos recortes dos três stories antigos. -->
+           Se não houver foto, remova apenas o figure. -->
       <ul class="tz-depoimentos">
         <li class="tz-depoimento">
-          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
-            <img src="assets/fotos/fb/fb1.webp" alt="Toyota Corolla branco após a vitrificação" width="720" height="1280" loading="lazy" decoding="async">
+          <figure class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f121.webp" alt="Toyota Corolla branco após a vitrificação" width="720" height="960" loading="lazy" decoding="async">
           </figure>
           <div class="tz-depoimento-corpo">
             <blockquote><p>Irmão, serviço premium, Corolla ficou zero!</p></blockquote>
@@ -236,8 +235,8 @@
           </div>
         </li>
         <li class="tz-depoimento">
-          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
-            <img src="assets/fotos/fb/fb2.webp" alt="Jeep azul após o serviço de proteção" width="720" height="1280" loading="lazy" decoding="async">
+          <figure class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f045.webp" alt="Jeep azul após o serviço de proteção" width="720" height="960" loading="lazy" decoding="async">
           </figure>
           <div class="tz-depoimento-corpo">
             <blockquote><p>Fala, Yan. Serviço ficou ótimo, bem satisfeito.</p></blockquote>
@@ -245,8 +244,8 @@
           </div>
         </li>
         <li class="tz-depoimento">
-          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
-            <img src="assets/fotos/fb/fb3.webp" alt="Honda cinza após a lavagem detalhada" width="720" height="1280" loading="lazy" decoding="async">
+          <figure class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f043.webp" alt="Honda cinza após a lavagem detalhada" width="720" height="960" loading="lazy" decoding="async">
           </figure>
           <div class="tz-depoimento-corpo">
             <blockquote><p>O serviço ficou muito bom, gostei muito.</p></blockquote>
