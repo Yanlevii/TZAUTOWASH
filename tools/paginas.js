@@ -137,14 +137,6 @@ function landing(s, p) {
   </section>
 `;
   s = troca(s, '  <div id="servicos"></div>\n', sobre + escolha + processo + (p.midia === false ? '' : pratica) + '  <div id="servicos"></div>\n', 'seções do serviço');
-  const cards = [...s.matchAll(/^        <li class="tz-depoimento" data-feedback="([^"]+)">[\s\S]*?^        <\/li>\n/gm)];
-  const doServico = cards.filter(([, categorias]) => categorias.split(' ').includes(p.cat));
-  if (doServico.length) {
-    for (const card of cards) if (!doServico.includes(card)) s = s.replace(card[0], '');
-  } else {
-    s = tiraSecao(s, 'clientes');
-    s = troca(s, '<a href="#clientes">Clientes</a>', '<a href="./#clientes">Clientes</a>', 'link de clientes');
-  }
   const perguntas = `  <section id="perguntas" class="secao" aria-labelledby="t-perguntas" style="padding-top:0">
     <div class="wrap duvidas-grid">
       <header class="secao-cab">

@@ -199,6 +199,47 @@
   </section>
 
 
+  <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
+    <style>
+      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,360px)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimento { display:flex; flex-direction:column; gap:12px; min-width:0; margin:0; padding:clamp(16px,2.4vw,24px); border-radius:20px; border:1px solid rgba(255,255,255,.22); background:#004aac; color:#fff; text-align:center; }
+      .tz-depoimento h3 { margin:0; font:800 clamp(28px,4vw,44px)/1.05 var(--f-txt); }
+      .tz-depoimento-servico { display:grid; place-items:center; min-height:3em; margin:0; padding:5px 8px; border-radius:4px; background:#293647; font:700 14px/1.3 var(--f-txt); }
+      .tz-depoimento img { display:block; width:100%; height:auto; }
+      .tz-depoimento-chat { border:1px solid rgba(255,255,255,.28); border-radius:12px; }
+      @media(max-width:950px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,360px)); } }
+      @media(max-width:600px) {
+        .tz-depoimentos { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(100%,360px); overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; padding-bottom:8px; }
+        .tz-depoimento { scroll-snap-align:start; }
+      }
+    </style>
+    <div class="wrap">
+      <header class="secao-cab">
+        <h2 id="t-clientes">Depoimentos de clientes</h2>
+      </header>
+      <ul class="tz-depoimentos" role="list">
+        <li class="tz-depoimento" data-feedback="vitrificacao">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Vitrificação de pintura + plásticos</p>
+          <img src="assets/fotos/fb/card1-fotos.webp" alt="Duas fotos do Toyota Corolla branco após a vitrificação" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card1-whatsapp.webp" alt="Mensagem no WhatsApp: Irmão serviço premium, corollao ficou zero! ✅" width="443" height="86" loading="lazy" decoding="async">
+        </li>
+        <li class="tz-depoimento" data-feedback="vitrificacao ppf">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Vitrificação Full + Kit básico de PPF</p>
+          <img src="assets/fotos/fb/card2-fotos.webp" alt="Duas fotos do Jeep azul após os serviços de proteção" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card2-whatsapp.webp" alt="Mensagem no WhatsApp: Fala, Yan. Serviço ficou ótimo, bem satisfeito 👍🏽🙏🏽" width="443" height="154" loading="lazy" decoding="async">
+        </li>
+        <li class="tz-depoimento" data-feedback="lavagens">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Lavagem detalhada nível 1</p>
+          <img src="assets/fotos/fb/card3-fotos.webp" alt="Duas fotos do Honda cinza após a lavagem detalhada" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card3-whatsapp.webp" alt="Mensagem no WhatsApp: O serviço ficou muito bom, gostei muito" width="443" height="76" loading="lazy" decoding="async">
+        </li>
+      </ul>
+      <div class="google-nota" id="googleNota" hidden></div>
+    </div>
+  </section>
 
   <section id="como-funciona" class="secao" aria-labelledby="t-como" style="padding-top:0">
     <div class="wrap">
@@ -283,7 +324,7 @@
       <h4>Site</h4>
       <ul>
         <li><a href="#teste">Polimento técnico</a></li>
-        <li><a href="#trabalhos">Trabalhos</a></li><li><a href="./#clientes">Clientes</a></li>
+        <li><a href="#trabalhos">Trabalhos</a></li><li><a href="#clientes">Clientes</a></li>
         <li><a href="#como-funciona">Como funciona</a></li>
         <li><a href="#orcamento">Orçamento</a></li>
         <li><a href="#duvidas">Dúvidas</a></li>
