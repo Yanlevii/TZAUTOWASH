@@ -38,6 +38,7 @@
     var lista = art.querySelector('.oferta-feito ul, .pac-itens') || art.querySelector('details.mais > ul') || art.querySelector('.destaques');
     var lis = art.querySelector('.combo-lista') ? art.querySelectorAll('.combo-lista li') : lista ? lista.querySelectorAll('li') : [];
     d.itens = Array.prototype.map.call(lis, txt).filter(Boolean);
+    d.destaques = Array.prototype.map.call(art.querySelectorAll('.destaques li'), txt).filter(Boolean);
     var cs = art.querySelector('.combo-selo'); if (cs && !d.selo) d.selo = txt(cs);
     var ecos = Array.prototype.map.call(art.querySelectorAll('.cb-eco'), function (e) { var m = /economia de (R\$\s?[\d.]+)/i.exec(txt(e)); return m ? m[1] : ''; }).filter(Boolean);
     if (!d.economia && ecos.length) {
@@ -382,6 +383,10 @@
   }
 
   /* ---------- Catálogo de uma categoria inteira (ex.: todas as lavagens) ---------- */
+  function fotoPagina(sec) {
+    var im = sec.querySelector('figure img, img') || document.querySelector('main figure img');
+    return im ? (im.currentSrc || im.src) : '';
+  }
   function lerSecao(sec) {
     var h2 = sec.querySelector('h2'), natal = sec.id === 'natal';
     var cab = h2 ? h2.parentElement : sec;
@@ -394,16 +399,18 @@
       titulo: semSr(h2) || 'Serviços', intro: natal ? '' : txt(intro), natal: natal, itens: itens,
       selo: natal ? 'Ofertas de Natal' : sec.id === 'combos' ? 'Combos' : 'Catálogo',
       linha: natal && f ? 'Válidas até ' + f + ' · sujeito a avaliação do veículo' : 'Valores sujeitos a avaliação do veículo',
-      foto: (itens.filter(function (d) { return d.foto; })[0] || {}).foto || '',
+      foto: (itens.filter(function (d) { return d.foto; })[0] || {}).foto || fotoPagina(sec),
     };
   }
   /* Mede um item da lista (nome, resumo e preços) e devolve as linhas já quebradas. */
-  function medirItem(ctx, d, L, comFoto) {
+  function medirItem(ctx, d, L, comFoto, nIt) {
     var tx = comFoto ? 196 : 34, larg = L - tx - 30, r = { d: d, tx: tx };
     ctx.font = '800 46px ' + FT; r.nome = corta(ctx, quebrar(ctx, d.titulo.toUpperCase(), larg), 2, larg);
     ctx.font = '400 26px ' + FI; r.sub = d.sub ? corta(ctx, quebrar(ctx, d.sub, larg), 2, larg) : [];
+    var fonte = (d.destaques && d.destaques.length ? d.destaques : d.itens).slice(0, nIt || 0);
+    ctx.font = '500 25px ' + FI; r.itens = fonte.map(function (t) { return corta(ctx, [t], 1, larg - 40)[0]; });
     r.precos = d.precos.slice(0, 4);
-    r.h = 26 + (d.selo ? 34 : 0) + r.nome.length * 48 + (r.sub.length ? 8 + r.sub.length * 34 : 0) + 14 + r.precos.length * 56 + 18;
+    r.h = 26 + (d.selo ? 34 : 0) + r.nome.length * 48 + (r.sub.length ? 8 + r.sub.length * 34 : 0) + (r.itens.length ? 10 + r.itens.length * 36 : 0) + 14 + r.precos.length * 56 + 18;
     if (comFoto) r.h = Math.max(r.h, 168 + 52);
     return r;
   }
@@ -411,16 +418,22 @@
     var F = FORMATOS[fmt], W = F.w, H = F.h, story = fmt === 'story', L = W - 2 * 60;
     var ctx = document.createElement('canvas').getContext('2d');
     var rod = story ? 280 : 240, gap = 18;
-    var medidas = cat.itens.map(function (d) { return medirItem(ctx, d, L, !!d.foto); });
-    var pags = [], at = [], usado = 0;
     var topoDe = function (n) { return n === 0 ? Math.round(H * (story ? .26 : .22)) + (cat.intro ? (story ? 150 : 120) : 90) : 250; };
+    /* Se couber numa página só, mostra também o que inclui (até 5 itens por serviço). */
+    var medidas, dispo0 = H - rod - topoDe(0) - 20;
+    [5, 4, 3, 2, 0].some(function (nIt) {
+      medidas = cat.itens.map(function (d) { return medirItem(ctx, d, L, !!d.foto, nIt); });
+      return !nIt || medidas.reduce(function (t, m) { return t + m.h + gap; }, 0) - gap <= dispo0;
+    });
+    var pags = [], at = [], usado = 0;
     medidas.forEach(function (m) {
       var dispo = H - rod - topoDe(pags.length) - 20;
       if (at.length && usado + m.h > dispo) { pags.push(at); at = []; usado = 0; }
       at.push(m); usado += m.h + gap;
     });
     if (at.length) pags.push(at);
-    return { pags: pags, topoDe: topoDe, rod: rod, gap: gap };
+    var sobra = pags.map(function (pg, n) { return Math.max(0, H - rod - topoDe(n) - 20 - pg.reduce(function (t, m) { return t + m.h + gap; }, 0) + gap); });
+    return { pags: pags, topoDe: topoDe, rod: rod, gap: gap, sobra: sobra };
   }
   function desenharLista(cat, fmt, P, n) {
     var F = FORMATOS[fmt], W = F.w, H = F.h, story = fmt === 'story', itens = P.pags[n];
@@ -453,7 +466,7 @@
         corta(ctx, quebrar(ctx, cat.intro, W - 168), 2, W - 168).forEach(function (l, j) { ctx.fillText(l, 84, y + 50 + j * 38); });
       }
       /* Itens */
-      var yy = P.topoDe(n);
+      var yy = P.topoDe(n) + Math.round(P.sobra[n] * .35);
       itens.forEach(function (m, i) {
         var x = 60, w = W - 120, d = m.d, ft = fts[i + 1];
         ctx.fillStyle = 'rgba(255,255,255,.045)'; rret(ctx, x, yy, w, m.h, 24); ctx.fill();
@@ -467,6 +480,7 @@
         ctx.font = '800 46px ' + FT; ctx.fillStyle = TXT;
         m.nome.forEach(function (l) { ty += 48; ctx.fillText(l, tx, ty - 8); });
         if (m.sub.length) { ty += 8; ctx.font = '400 26px ' + FI; ctx.fillStyle = MUT; m.sub.forEach(function (l) { ty += 34; ctx.fillText(l, tx, ty - 8); }); }
+        if (m.itens.length) { ty += 10; ctx.font = '500 25px ' + FI; ctx.fillStyle = TXT; m.itens.forEach(function (l) { ty += 36; check(ctx, tx, ty - 30, 20); ctx.fillText(l, tx + 34, ty - 9); }); }
         ty += 14;
         m.precos.forEach(function (p, j) {
           ty += 56; var base = ty - 14, xr = tr;
