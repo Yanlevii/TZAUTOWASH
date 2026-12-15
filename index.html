@@ -199,24 +199,59 @@
   </section>
 
   <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
+    <style>
+      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
+      .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:164/130; margin:0; background:#171719; }
+      .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; }
+      .tz-depoimento-foto--arquivo img { position:absolute; width:439.024%; max-width:none; height:auto; left:-92.683%; top:-466.923%; }
+      .tz-depoimento-foto::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(8,8,9,.42)); pointer-events:none; }
+      .tz-depoimento-corpo { display:flex; flex-direction:column; flex:1; padding:clamp(18px,2.2vw,26px); }
+      .tz-depoimento blockquote { margin:0 0 20px; }
+      .tz-depoimento blockquote::before { content:'“'; display:block; font:800 56px/.62 var(--f-disp); color:var(--ouro); margin:8px 0 10px; }
+      .tz-depoimento blockquote p { margin:0; color:var(--txt); font:600 clamp(17px,1.7vw,22px)/1.45 var(--f-txt); overflow-wrap:anywhere; }
+      .tz-depoimento-meta { margin-top:auto; padding-top:14px; border-top:1px solid rgba(216,176,98,.28); }
+      .tz-depoimento-meta strong,.tz-depoimento-meta span { display:block; overflow-wrap:anywhere; }
+      .tz-depoimento-meta strong { color:var(--ouro2); font:700 23px/1.1 var(--f-disp); }
+      .tz-depoimento-meta span { margin-top:5px; color:var(--mut); font-size:14px; }
+      @media(max-width:870px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media(max-width:560px) { .tz-depoimentos { grid-template-columns:minmax(0,1fr); } }
+    </style>
     <div class="wrap">
       <header class="secao-cab">
         <p class="eyebrow">Feedback de clientes</p>
         <h2 id="t-clientes">Quem fez, <span class="ouro">aprovou</span></h2>
-        <p class="intro">Mensagens reais que os clientes mandaram depois do serviço. Toque na imagem para ver maior.</p>
+        <p class="intro">O que os clientes da TZ contaram depois do serviço.</p>
       </header>
-      <ul class="feedbacks">
-        <li class="fb">
-          <a class="fb-img" href="assets/fotos/fb/fb1.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Vitrificação de pintura + plásticos)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb1.webp"><img src="assets/fotos/fb/fb1.jpg" alt="Story da TZ com fotos do Corolla branco e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
-          <blockquote><p>Irmão, serviço premium, Corolla ficou zero!</p><footer>Vitrificação de pintura + plásticos</footer></blockquote>
+      <!-- Para adicionar um depoimento, copie um cartão. Use a foto original na classe tz-depoimento-foto.
+           Se não houver foto, remova apenas o figure. Use --arquivo só nos recortes dos três stories antigos. -->
+      <ul class="tz-depoimentos">
+        <li class="tz-depoimento">
+          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
+            <img src="assets/fotos/fb/fb1.webp" alt="Toyota Corolla branco após a vitrificação" width="720" height="1280" loading="lazy" decoding="async">
+          </figure>
+          <div class="tz-depoimento-corpo">
+            <blockquote><p>Irmão, serviço premium, Corolla ficou zero!</p></blockquote>
+            <div class="tz-depoimento-meta"><strong>Toyota Corolla</strong><span>Vitrificação de pintura + plásticos</span></div>
+          </div>
         </li>
-        <li class="fb">
-          <a class="fb-img" href="assets/fotos/fb/fb2.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Vitrificação full + kit básico de PPF)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb2.webp"><img src="assets/fotos/fb/fb2.jpg" alt="Story da TZ com fotos do Jeep azul e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
-          <blockquote><p>Fala, Yan. Serviço ficou ótimo, bem satisfeito.</p><footer>Vitrificação full + kit básico de PPF</footer></blockquote>
+        <li class="tz-depoimento">
+          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
+            <img src="assets/fotos/fb/fb2.webp" alt="Jeep azul após o serviço de proteção" width="720" height="1280" loading="lazy" decoding="async">
+          </figure>
+          <div class="tz-depoimento-corpo">
+            <blockquote><p>Fala, Yan. Serviço ficou ótimo, bem satisfeito.</p></blockquote>
+            <div class="tz-depoimento-meta"><strong>Jeep azul</strong><span>Vitrificação full + kit básico de PPF</span></div>
+          </div>
         </li>
-        <li class="fb">
-          <a class="fb-img" href="assets/fotos/fb/fb3.jpg" target="_blank" rel="noopener" aria-label="Ver em tamanho maior o feedback do cliente (Lavagem detalhada)"><picture><source type="image/webp" srcset="assets/fotos/fb/fb3.webp"><img src="assets/fotos/fb/fb3.jpg" alt="Story da TZ com fotos do Honda cinza e a conversa do cliente no WhatsApp" width="720" height="1280" loading="lazy" decoding="async"></picture></a>
-          <blockquote><p>O serviço ficou muito bom, gostei muito.</p><footer>Lavagem detalhada</footer></blockquote>
+        <li class="tz-depoimento">
+          <figure class="tz-depoimento-foto tz-depoimento-foto--arquivo">
+            <img src="assets/fotos/fb/fb3.webp" alt="Honda cinza após a lavagem detalhada" width="720" height="1280" loading="lazy" decoding="async">
+          </figure>
+          <div class="tz-depoimento-corpo">
+            <blockquote><p>O serviço ficou muito bom, gostei muito.</p></blockquote>
+            <div class="tz-depoimento-meta"><strong>Honda cinza</strong><span>Lavagem detalhada</span></div>
+          </div>
         </li>
       </ul>
       <div class="google-nota" id="googleNota" hidden></div>
