@@ -28,6 +28,12 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
 <link rel="stylesheet" href="estilo.css?v=20261213g">
+<style>
+.card .relato-servico { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.25rem .75rem; align-items:center; margin:.65rem 0; padding:.75rem; border:1px solid var(--line); border-inline-start:2px solid var(--ouro); border-radius:12px; background:#171513; }
+.relato-servico img { grid-row:span 2; width:3rem; height:3rem; object-fit:cover; border-radius:8px; }
+.relato-servico blockquote { margin:0; color:var(--txt); font-size:.875rem; line-height:1.45; }
+.relato-servico figcaption { grid-column:2; color:var(--mut); font-size:.75rem; line-height:1.35; }
+</style>
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -325,7 +331,10 @@
       </header>
       <div class="orc-cta">
         <p>Toque em <b>Adicionar ao orçamento</b> nos serviços do catálogo. Eles vão para o seu orçamento, no ícone TZ do canto da tela, e de lá você envia tudo pelo WhatsApp.</p>
-        <button class="btn btn-ouro" type="button" data-abrir-orc>Abrir meu orçamento</button>
+        <div class="acoes">
+          <button class="btn btn-ouro" type="button" data-abrir-orc>Abrir meu orçamento</button>
+          <button class="btn" type="button" data-abrir-orc="agenda">Consultar disponibilidade</button>
+        </div>
       </div>
     </div>
   </section>
@@ -444,11 +453,11 @@
             <p class="nota" id="notaLocal">No seu endereço, o local precisa ter ponto de água e energia elétrica.</p>
           </fieldset>
           <label class="campo" id="campoBairro"><span>Bairro <span class="opc">(opcional)</span></span><input id="bairro" maxlength="60"></label>
-          <fieldset class="quando" id="caixaQuando">
-            <legend>Quando prefere? <span class="opc">(opcional)</span></legend>
-            <div class="dias-op" id="diasOp" role="group" aria-label="Dia"></div>
-            <div class="tipos-op turno-op" id="turnoOp" role="group" aria-label="Turno" hidden></div>
-            <p class="nota" id="notaQuando">A TZ confirma o horário com você pelo WhatsApp.</p>
+          <fieldset class="quando" id="caixaQuando" aria-describedby="notaQuando" tabindex="-1">
+            <legend>Consultar disponibilidade <span class="opc">(opcional)</span></legend>
+            <div class="dias-op" id="diasOp" role="group" aria-label="Data de preferência"></div>
+            <div class="tipos-op turno-op" id="turnoOp" role="group" aria-label="Turno de preferência" hidden></div>
+            <p class="nota" id="notaQuando">O dia pode já ter atendimento marcado. A TZ verifica a disponibilidade e confirma pelo WhatsApp.</p>
           </fieldset>
           <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta"></textarea></label>
           <label class="campo"><span>Código de indicação <span class="opc">(opcional)</span></span><input id="codInd" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: JOSY10"><small class="nota-cod">Indicado por um cliente? Você ganha 10% no primeiro serviço (lavagem, polimento, vitrificação ou higienização). A TZ confirma no orçamento.</small></label>
@@ -597,6 +606,19 @@ function brindeNatal(item) {
 
 /* Catálogo */
 const avisoHTML = a => (a && a.linhas ? `<div class="aviso-card"><strong>${esc(a.titulo || '')}</strong>${a.linhas.map(([v, t]) => `<p><b>${esc(v)}</b> ${esc(t)}</p>`).join('')}${a.nota ? `<p class="aviso-nota">${esc(a.nota)}</p>` : ''}</div>` : '');
+const RELATOS_SERVICOS = {
+  'tz-protection': ['Irmão, serviço premium, Corolla ficou zero!', 'Vitrificação no Toyota Corolla', 'assets/fotos/t/f121.webp'],
+  sofa: ['Eu ameiiiii! Trabalho perfeito, super indico.', 'Higienização de sofá', 'assets/fotos/t/e88.webp'],
+};
+function relatoServicoHTML(id) {
+  const relato = RELATOS_SERVICOS[id];
+  if (!relato) return '';
+  const [fala, servico, foto] = relato;
+  return `<figure class="relato-servico" aria-label="Depoimento de cliente">
+    <img src="${foto}" width="48" height="48" loading="lazy" decoding="async" alt="">
+    <blockquote>“${esc(fala)}”</blockquote><figcaption>${esc(servico)}</figcaption>
+  </figure>`;
+}
 function cardHTML(s, cid) {
   const temPromo = (s.p || []).some(l => l[2] != null);
   const natalAqui = natal && (temPromo || !!s.natal);
@@ -626,6 +648,7 @@ function cardHTML(s, cid) {
     ${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
     <div class="precos">${s.p ? s.p.map(l => linhaHTML(l)).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
+    ${relatoServicoHTML(s.id)}
     ${brinde}
     ${avisoHTML(s.aviso)}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
@@ -1341,13 +1364,13 @@ function montarQuando() {
     tb.innerHTML = '';
     QUANDO.turno = sel ? 'dia' : '';
   }
-  $('notaQuando').textContent = sel && longo ? 'Esse serviço ocupa o dia inteiro. A TZ confirma o horário com você pelo WhatsApp.'
-    : AGENDA ? 'Os dias apagados já estão ocupados. A TZ confirma o horário com você pelo WhatsApp.' : 'A TZ confirma o horário com você pelo WhatsApp.';
+  const aviso = 'O dia pode já ter atendimento marcado. A TZ verifica a disponibilidade e confirma pelo WhatsApp.';
+  $('notaQuando').textContent = sel && longo ? 'Esse serviço costuma ocupar o dia inteiro. ' + aviso : aviso;
 }
 function quandoTexto() {
   if (!QUANDO.dia) return '';
   const x = new Date(QUANDO.dia + 'T12:00:00');
-  return `${SEMANA[x.getDay()]}, ${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}${QUANDO.turno === 'm' ? ', manhã' : QUANDO.turno === 't' ? ', tarde' : QUANDO.turno === 'dia' ? ', dia inteiro' : ''} (a confirmar)`;
+  return `${SEMANA[x.getDay()]}, ${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}${QUANDO.turno === 'm' ? ', manhã' : QUANDO.turno === 't' ? ', tarde' : QUANDO.turno === 'dia' ? ', dia inteiro' : ''}`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#diasOp [data-dia], #turnoOp [data-turno]');
@@ -1378,7 +1401,7 @@ function mensagem() {
   linhas.push(noEspaco ? `Local: no espaço TZ (${EMPRESA.endereco})` : 'Local: no meu endereço');
   if (bairro && !noEspaco) linhas.push(`Bairro: ${bairro}`);
   const quando = quandoTexto();
-  if (quando) linhas.push(`Preferência de horário: ${quando}`);
+  if (quando) linhas.push(`Quero consultar a disponibilidade para ${quando}.`);
   if (obs) linhas.push(`Observações: ${obs}`);
   const cod = codIndicacao();
   if (cod) linhas.push(`Código de indicação: ${cod} (10% no primeiro serviço, a confirmar)`);
@@ -1562,7 +1585,10 @@ function ligarFormulario() {
       if (o.matches('a')) { e.preventDefault(); abrirOrc(); }
       else if (o.id === 'orcFlutua') orcAberto() ? fecharOrc() : abrirOrc();
       else if (o.hasAttribute('data-fechar-orc')) fecharOrc();
-      else if (o.hasAttribute('data-abrir-orc')) abrirOrc();
+      else if (o.hasAttribute('data-abrir-orc')) {
+        const data = o.dataset.abrirOrc === 'agenda' ? $('diasOp').querySelector('button:not(:disabled)') || $('caixaQuando') : null;
+        abrirOrc(data);
+      }
       else adicionarAoOrcamento(o.dataset.add, o);
       return;
     }
