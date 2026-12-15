@@ -409,8 +409,10 @@
     ctx.font = '400 26px ' + FI; r.sub = d.sub ? corta(ctx, quebrar(ctx, d.sub, larg), 2, larg) : [];
     var fonte = (d.destaques && d.destaques.length ? d.destaques : d.itens).slice(0, nIt || 0);
     ctx.font = '500 25px ' + FI; r.itens = fonte.map(function (t) { return corta(ctx, [t], 1, larg - 40)[0]; });
-    r.precos = d.precos.slice(0, 4);
-    r.h = 26 + (d.selo ? 34 : 0) + r.nome.length * 48 + (r.sub.length ? 8 + r.sub.length * 34 : 0) + (r.itens.length ? 10 + r.itens.length * 36 : 0) + 14 + r.precos.length * 56 + 18;
+    r.precos = d.precos.slice(0, 14);
+    /* Tabelas longas (PPF localizado, adicionais) usam linhas mais baixas para caber inteiras. */
+    r.lin = r.precos.length > 5 ? 44 : 56;
+    r.h = 26 + (d.selo ? 34 : 0) + r.nome.length * 48 + (r.sub.length ? 8 + r.sub.length * 34 : 0) + (r.itens.length ? 10 + r.itens.length * 36 : 0) + 14 + r.precos.length * r.lin + 18;
     if (comFoto) r.h = Math.max(r.h, 168 + 52);
     return r;
   }
@@ -457,9 +459,10 @@
       cabecalho(ctx, W, H, logo, cat.selo);
       /* Título da categoria */
       var y = n === 0 ? fh - (story ? 10 : 0) : 200;
-      ctx.fillStyle = TXT; ctx.font = '800 ' + (n === 0 ? (story ? 96 : 84) : 64) + 'px ' + FT;
-      var tit = cat.titulo.toUpperCase() + (n > 0 ? ' (continuação)' : '');
-      ctx.fillText(corta(ctx, [tit], 1, W - 168)[0], 84, y);
+      var tit = cat.titulo.toUpperCase() + (n > 0 ? ' (continuação)' : ''), tam = n === 0 ? (story ? 96 : 84) : 64;
+      ctx.fillStyle = TXT; ctx.font = '800 ' + tam + 'px ' + FT;
+      while (tam > 50 && ctx.measureText(tit).width > W - 168) { tam -= 4; ctx.font = '800 ' + tam + 'px ' + FT; }
+      ctx.fillText(corta(ctx, quebrar(ctx, tit, W - 168), 1, W - 168)[0], 84, y);
       if (P.pags.length > 1) { ctx.textAlign = 'right'; ctx.font = '600 24px ' + FI; ctx.fillStyle = MUT; ctx.fillText((n + 1) + ' de ' + P.pags.length, W - 84, 186); ctx.textAlign = 'left'; }
       if (n === 0 && cat.intro) {
         ctx.font = '400 28px ' + FI; ctx.fillStyle = MUT;
@@ -468,7 +471,7 @@
       /* Itens */
       var yy = P.topoDe(n) + Math.round(P.sobra[n] * .35);
       itens.forEach(function (m, i) {
-        var x = 60, w = W - 120, d = m.d, ft = fts[i + 1];
+        var x = 60, w = W - 120, d = m.d, ft = fts[i];
         ctx.fillStyle = 'rgba(255,255,255,.045)'; rret(ctx, x, yy, w, m.h, 24); ctx.fill();
         ctx.strokeStyle = 'rgba(216,176,98,.35)'; ctx.lineWidth = 2; ctx.stroke();
         if (ft) {
@@ -483,8 +486,8 @@
         if (m.itens.length) { ty += 10; ctx.font = '500 25px ' + FI; ctx.fillStyle = TXT; m.itens.forEach(function (l) { ty += 36; check(ctx, tx, ty - 30, 20); ctx.fillText(l, tx + 34, ty - 9); }); }
         ty += 14;
         m.precos.forEach(function (p, j) {
-          ty += 56; var base = ty - 14, xr = tr;
-          ctx.textAlign = 'right'; ctx.font = '800 46px ' + FT; ctx.fillStyle = ouroGrad(ctx, 0, base - 44, 0, base);
+          ty += m.lin; var base = ty - (m.lin < 56 ? 10 : 14), xr = tr, fp = m.lin < 56 ? 36 : 46;
+          ctx.textAlign = 'right'; ctx.font = '800 ' + fp + 'px ' + FT; ctx.fillStyle = ouroGrad(ctx, 0, base - fp, 0, base);
           ctx.fillText(p.por, xr, base); xr -= ctx.measureText(p.por).width + 14;
           ctx.font = '500 24px ' + FI; ctx.fillStyle = MUT;
           if (p.de) {
@@ -494,7 +497,7 @@
           } else if (p.nota) { ctx.fillText(p.nota, xr, base - 4); xr -= ctx.measureText(p.nota).width + 10; }
           ctx.textAlign = 'left';
           var rot = p.rot || (p.cond ? p.cond : '');
-          if (rot) { ctx.font = '600 26px ' + FI; ctx.fillStyle = TXT; ctx.fillText(corta(ctx, [rot], 1, Math.max(80, xr - tx - 12))[0], tx, base - 4); }
+          if (rot) { ctx.font = '600 ' + (m.lin < 56 ? 24 : 26) + 'px ' + FI; ctx.fillStyle = TXT; ctx.fillText(corta(ctx, [rot], 1, Math.max(80, xr - tx - 12))[0], tx, base - 4); }
           if (j < m.precos.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(tx, ty + 2, tr - tx, 2); }
         });
         yy += m.h + P.gap;
