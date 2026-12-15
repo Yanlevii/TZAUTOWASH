@@ -29,10 +29,6 @@
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
 <link rel="stylesheet" href="estilo.css?v=20261213g">
 <style>
-.card .relato-servico { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.25rem .75rem; align-items:center; margin:.65rem 0; padding:.75rem; border:1px solid var(--line); border-inline-start:2px solid var(--ouro); border-radius:12px; background:#171513; }
-.relato-servico img { grid-row:span 2; width:3rem; height:3rem; object-fit:cover; border-radius:8px; }
-.relato-servico blockquote { margin:0; color:var(--txt); font-size:.875rem; line-height:1.45; }
-.relato-servico figcaption { grid-column:2; color:var(--mut); font-size:.75rem; line-height:1.35; }
 </style>
 </head>
 <body>
@@ -206,109 +202,44 @@
 
   <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
     <style>
-      .tz-depoimentos { --tz-gap:clamp(14px,2vw,24px); position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - var(--tz-gap) - var(--tz-gap)) / 3); gap:var(--tz-gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:var(--ouro3) transparent; overscroll-behavior-inline:contain; list-style:none; margin:0; padding:0 0 10px; }
-      .tz-depoimento { scroll-snap-align:start; }
-      .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
-      .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:4/3; margin:0; background:#171719; }
-      .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 57%; }
-      .tz-depoimento-foto::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(8,8,9,.42)); pointer-events:none; }
-      .tz-depoimento-corpo { display:flex; flex-direction:column; flex:1; padding:clamp(18px,2.2vw,26px); }
-      .tz-depoimento blockquote { margin:0 0 20px; }
-      .tz-depoimento blockquote::before { content:'“'; display:block; font:800 56px/.62 var(--f-disp); color:var(--ouro); margin:8px 0 10px; }
-      .tz-depoimento blockquote p { margin:0; color:var(--txt); font:600 clamp(17px,1.7vw,22px)/1.45 var(--f-txt); overflow-wrap:anywhere; }
-      .tz-depoimento-meta { margin-top:auto; padding-top:14px; border-top:1px solid rgba(216,176,98,.28); }
-      .tz-depoimento-meta strong,.tz-depoimento-meta span { display:block; overflow-wrap:anywhere; }
-      .tz-depoimento-meta strong { color:var(--ouro2); font:700 23px/1.1 var(--f-disp); }
-      .tz-depoimento-meta span { margin-top:5px; color:var(--mut); font-size:14px; }
-      @media(max-width:1000px) { .tz-depoimentos { grid-auto-columns:calc((100% - var(--tz-gap)) / 2); } }
-      @media(max-width:560px) { .tz-depoimentos { grid-auto-columns:100%; } }
-      .tz-depoimentos-janela { --tz-visiveis:3; }
-      .tz-depoimentos[aria-hidden="true"] { display:none; }
-      @media(max-width:1000px) { .tz-depoimentos-janela { --tz-visiveis:2; } }
-      @media(max-width:560px) { .tz-depoimentos-janela { --tz-visiveis:1; } }
-      @media(prefers-reduced-motion:no-preference) {
-        .tz-depoimentos-janela.em-movimento { overflow:clip; container-type:inline-size; }
-        .em-movimento .tz-depoimentos-trilho { display:flex; width:max-content; animation:tz-depoimentos-correr 90s linear infinite; }
-        .em-movimento .tz-depoimentos {
-          display:grid;
-          grid-auto-columns:calc((100cqw + var(--tz-gap)) / min(var(--tz-visiveis), var(--tz-total)) - var(--tz-gap));
-          flex:none;
-          overflow:visible;
-          padding-inline-end:var(--tz-gap);
-          scroll-snap-type:none;
-        }
-        @keyframes tz-depoimentos-correr { to { transform:translateX(-50%); } }
+      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,360px)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimento { display:flex; flex-direction:column; gap:12px; min-width:0; margin:0; padding:clamp(16px,2.4vw,24px); border-radius:20px; border:1px solid rgba(255,255,255,.22); background:#004aac; color:#fff; text-align:center; }
+      .tz-depoimento h3 { margin:0; font:800 clamp(28px,4vw,44px)/1.05 var(--f-txt); }
+      .tz-depoimento-servico { display:grid; place-items:center; min-height:3em; margin:0; padding:5px 8px; border-radius:4px; background:#293647; font:700 14px/1.3 var(--f-txt); }
+      .tz-depoimento img { display:block; width:100%; height:auto; }
+      .tz-depoimento-chat { border:1px solid rgba(255,255,255,.28); border-radius:12px; }
+      @media(max-width:950px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,360px)); } }
+      @media(max-width:600px) {
+        .tz-depoimentos { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(100%,360px); overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; padding-bottom:8px; }
+        .tz-depoimento { scroll-snap-align:start; }
       }
     </style>
     <div class="wrap">
       <header class="secao-cab">
-        <p class="eyebrow">Feedback de clientes</p>
-        <h2 id="t-clientes">Quem fez, <span class="ouro">aprovou</span></h2>
-        <p class="intro">O que os clientes da TZ contaram depois do serviço.</p>
+        <h2 id="t-clientes">Depoimentos de clientes</h2>
       </header>
-      <!-- Para adicionar um depoimento, copie um cartão. Use a foto original na classe tz-depoimento-foto.
-           Se não houver foto, remova apenas o figure. -->
-      <div class="tz-depoimentos-janela">
-        <div class="tz-depoimentos-trilho">
-          <ul class="tz-depoimentos" role="list" aria-label="Depoimentos de clientes">
-            <li class="tz-depoimento">
-              <figure class="tz-depoimento-foto">
-                <img src="assets/fotos/t/e88.webp" alt="Sofá cinza após a higienização" width="720" height="960" loading="lazy" decoding="async">
-              </figure>
-              <div class="tz-depoimento-corpo">
-                <blockquote><p>Eu ameiiiii! Trabalho perfeito, super indico.</p></blockquote>
-                <div class="tz-depoimento-meta"><strong>Sofá cinza</strong><span>Higienização de estofado</span></div>
-              </div>
-            </li>
-            <li class="tz-depoimento">
-              <figure class="tz-depoimento-foto">
-                <img src="assets/fotos/t/f121.webp" alt="Toyota Corolla branco após a vitrificação" width="720" height="960" loading="lazy" decoding="async">
-              </figure>
-              <div class="tz-depoimento-corpo">
-                <blockquote><p>Irmão, serviço premium, Corolla ficou zero!</p></blockquote>
-                <div class="tz-depoimento-meta"><strong>Toyota Corolla</strong><span>Vitrificação de pintura + plásticos</span></div>
-              </div>
-            </li>
-            <li class="tz-depoimento">
-              <figure class="tz-depoimento-foto">
-                <img src="assets/fotos/t/f045.webp" alt="Jeep azul após o serviço de proteção" width="720" height="960" loading="lazy" decoding="async">
-              </figure>
-              <div class="tz-depoimento-corpo">
-                <blockquote><p>Fala, Yan. Serviço ficou ótimo, bem satisfeito.</p></blockquote>
-                <div class="tz-depoimento-meta"><strong>Jeep azul</strong><span>Vitrificação full + kit básico de PPF</span></div>
-              </div>
-            </li>
-            <li class="tz-depoimento">
-              <figure class="tz-depoimento-foto">
-                <img src="assets/fotos/t/f043.webp" alt="Honda cinza após a lavagem detalhada" width="720" height="960" loading="lazy" decoding="async">
-              </figure>
-              <div class="tz-depoimento-corpo">
-                <blockquote><p>O serviço ficou muito bom, gostei muito.</p></blockquote>
-                <div class="tz-depoimento-meta"><strong>Honda cinza</strong><span>Lavagem detalhada</span></div>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
+      <ul class="tz-depoimentos" role="list">
+        <li class="tz-depoimento" data-feedback="vitrificacao">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Vitrificação de pintura + plásticos</p>
+          <img src="assets/fotos/fb/card1-fotos.webp" alt="Duas fotos do Toyota Corolla branco após a vitrificação" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card1-whatsapp.webp" alt="Mensagem no WhatsApp: Irmão serviço premium, corollao ficou zero! ✅" width="443" height="86" loading="lazy" decoding="async">
+        </li>
+        <li class="tz-depoimento" data-feedback="vitrificacao ppf">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Vitrificação Full + Kit básico de PPF</p>
+          <img src="assets/fotos/fb/card2-fotos.webp" alt="Duas fotos do Jeep azul após os serviços de proteção" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card2-whatsapp.webp" alt="Mensagem no WhatsApp: Fala, Yan. Serviço ficou ótimo, bem satisfeito 👍🏽🙏🏽" width="443" height="154" loading="lazy" decoding="async">
+        </li>
+        <li class="tz-depoimento" data-feedback="lavagens">
+          <h3>Feedback</h3>
+          <p class="tz-depoimento-servico">Lavagem detalhada nível 1</p>
+          <img src="assets/fotos/fb/card3-fotos.webp" alt="Duas fotos do Honda cinza após a lavagem detalhada" width="507" height="282" loading="lazy" decoding="async">
+          <img class="tz-depoimento-chat" src="assets/fotos/fb/card3-whatsapp.webp" alt="Mensagem no WhatsApp: O serviço ficou muito bom, gostei muito" width="443" height="76" loading="lazy" decoding="async">
+        </li>
+      </ul>
       <div class="google-nota" id="googleNota" hidden></div>
     </div>
-    <script>
-      (() => {
-        const janela = document.querySelector('#clientes .tz-depoimentos-janela');
-        const trilho = janela.firstElementChild;
-        const lista = trilho.firstElementChild;
-        const total = lista.children.length;
-        if (total < 2) return;
-
-        const copia = lista.cloneNode(true);
-        copia.removeAttribute('aria-label');
-        copia.setAttribute('aria-hidden', 'true');
-        copia.inert = true;
-        trilho.appendChild(copia);
-        janela.style.setProperty('--tz-total', total);
-        janela.classList.add('em-movimento');
-      })();
-    </script>
   </section>
 
   <section id="como-funciona" class="secao" aria-labelledby="t-como" style="padding-top:0">
@@ -606,19 +537,6 @@ function brindeNatal(item) {
 
 /* Catálogo */
 const avisoHTML = a => (a && a.linhas ? `<div class="aviso-card"><strong>${esc(a.titulo || '')}</strong>${a.linhas.map(([v, t]) => `<p><b>${esc(v)}</b> ${esc(t)}</p>`).join('')}${a.nota ? `<p class="aviso-nota">${esc(a.nota)}</p>` : ''}</div>` : '');
-const RELATOS_SERVICOS = {
-  'tz-protection': ['Irmão, serviço premium, Corolla ficou zero!', 'Vitrificação no Toyota Corolla', 'assets/fotos/t/f121.webp'],
-  sofa: ['Eu ameiiiii! Trabalho perfeito, super indico.', 'Higienização de sofá', 'assets/fotos/t/e88.webp'],
-};
-function relatoServicoHTML(id) {
-  const relato = RELATOS_SERVICOS[id];
-  if (!relato) return '';
-  const [fala, servico, foto] = relato;
-  return `<figure class="relato-servico" aria-label="Depoimento de cliente">
-    <img src="${foto}" width="48" height="48" loading="lazy" decoding="async" alt="">
-    <blockquote>“${esc(fala)}”</blockquote><figcaption>${esc(servico)}</figcaption>
-  </figure>`;
-}
 function cardHTML(s, cid) {
   const temPromo = (s.p || []).some(l => l[2] != null);
   const natalAqui = natal && (temPromo || !!s.natal);
@@ -648,7 +566,6 @@ function cardHTML(s, cid) {
     ${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
     <div class="precos">${s.p ? s.p.map(l => linhaHTML(l)).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
-    ${relatoServicoHTML(s.id)}
     ${brinde}
     ${avisoHTML(s.aviso)}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}

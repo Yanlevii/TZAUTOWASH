@@ -137,11 +137,14 @@ function landing(s, p) {
   </section>
 `;
   s = troca(s, '  <div id="servicos"></div>\n', sobre + escolha + processo + (p.midia === false ? '' : pratica) + '  <div id="servicos"></div>\n', 'seções do serviço');
-  /* Feedbacks: mostra só os do serviço, quando houver algum. */
-  const RE_FB = { vitrificacao: /vitrifica/i, ppf: /ppf/i, polimentos: /polim/i, higienizacao: /higieniz/i, lavagens: /lavagem/i, pelicula: /pel[ií]cula/i, estofados: /sof[áa]|estofad/i, motos: /moto/i }[p.cat];
-  const fbs = s.match(/        <li class="fb">[\s\S]*?<\/li>\n/g) || [];
-  const doServico = fbs.filter(li => RE_FB.test((li.match(/<footer>([^<]*)<\/footer>/) || [])[1] || ''));
-  if (doServico.length) for (const li of fbs) if (!doServico.includes(li)) s = s.replace(li, '');
+  const cards = [...s.matchAll(/^        <li class="tz-depoimento" data-feedback="([^"]+)">[\s\S]*?^        <\/li>\n/gm)];
+  const doServico = cards.filter(([, categorias]) => categorias.split(' ').includes(p.cat));
+  if (doServico.length) {
+    for (const card of cards) if (!doServico.includes(card)) s = s.replace(card[0], '');
+  } else {
+    s = tiraSecao(s, 'clientes');
+    s = troca(s, '<a href="#clientes">Clientes</a>', '<a href="./#clientes">Clientes</a>', 'link de clientes');
+  }
   const perguntas = `  <section id="perguntas" class="secao" aria-labelledby="t-perguntas" style="padding-top:0">
     <div class="wrap duvidas-grid">
       <header class="secao-cab">
