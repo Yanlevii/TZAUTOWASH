@@ -192,7 +192,7 @@ const CATEGORIAS = [
         p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
         desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
         destaques: ['Etapas de corte, refino e lustro, conforme necessidade', 'Avaliação das condições do verniz'],
-        inclui: ['Lavagem técnica', 'Descontaminação da pintura', 'Inspeção técnica', 'Medição da espessura da pintura em superfícies compatíveis', 'Avaliação das condições do verniz', 'Etapas de corte, refino e lustro, conforme necessidade', 'Correção de riscos superficiais, hologramas e outras imperfeições corrigíveis', 'Acabamento e proteção final'],
+        inclui: ['Lavagem técnica', 'Descontaminação da pintura', 'Inspeção técnica', 'Medição da espessura da pintura em superfícies compatíveis', 'Avaliação das condições do verniz', 'Etapas de corte, refino e lustro, conforme necessidade', 'Correção de riscos, hologramas e outras imperfeições corrigíveis', 'Acabamento e proteção final'],
         obs: ['O procedimento pode alcançar até 95% de correção dos defeitos corrigíveis, dependendo das condições da pintura.', 'A porcentagem de correção não é garantida. A prioridade será sempre preservar a integridade do verniz e da pintura original.', 'Riscos profundos, danos que ultrapassam o verniz e defeitos que exigem repintura não estão inclusos.'],
         jaInclui: ['descont-leve'],
         natal: {

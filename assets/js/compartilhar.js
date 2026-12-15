@@ -36,7 +36,14 @@
     var img = art.querySelector('img');
     if (img) d.foto = img.currentSrc || img.src;
     var lista = art.querySelector('.oferta-feito ul, .pac-itens') || art.querySelector('details.mais > ul') || art.querySelector('.destaques');
-    if (lista) d.itens = Array.prototype.map.call(lista.querySelectorAll('li'), txt).filter(Boolean);
+    var lis = art.querySelector('.combo-lista') ? art.querySelectorAll('.combo-lista li') : lista ? lista.querySelectorAll('li') : [];
+    d.itens = Array.prototype.map.call(lis, txt).filter(Boolean);
+    var cs = art.querySelector('.combo-selo'); if (cs && !d.selo) d.selo = txt(cs);
+    var ecos = Array.prototype.map.call(art.querySelectorAll('.cb-eco'), function (e) { var m = /economia de (R\$\s?[\d.]+)/i.exec(txt(e)); return m ? m[1] : ''; }).filter(Boolean);
+    if (!d.economia && ecos.length) {
+      var num = function (v) { return +v.replace(/\D/g, ''); }, mx = ecos.reduce(function (a, b) { return num(b) > num(a) ? b : a; });
+      d.economia = 'Economia de ' + (ecos.every(function (e) { return num(e) === num(mx); }) ? '' : 'até ') + mx;
+    }
     var br = art.querySelector('.oferta-brinde');
     if (br) { d.brindeTit = 'De brinde'; d.brindes = Array.prototype.map.call(br.querySelectorAll('li'), txt).filter(Boolean); }
     else {
@@ -106,7 +113,7 @@
     if (d.kicker && d.kicker.toLowerCase() !== d.titulo.toLowerCase()) add('700 ' + Math.round(34 * k) + 'px ' + FT, OURO, d.kicker.toUpperCase(), 1, 6, { esp: 3 });
     add('800 ' + fT + 'px ' + FT, TXT, d.titulo.toUpperCase(), 3, Math.round(18 * k), { lh: .98 });
     if (d.sub) add('400 ' + fS + 'px ' + FI, MUT, d.sub, story ? 3 : 2, Math.round(22 * k), { lh: 1.32 });
-    var maxIt = Math.max(3, Math.round((story ? 9 : 5) * k)), it = d.itens.slice(0, maxIt);
+    var maxIt = Math.max(3, Math.round((story ? 10 : 6) * k)), it = d.itens.slice(0, maxIt);
     if (d.itens.length > it.length) it[it.length - 1] = it[it.length - 1] + ' e mais ' + (d.itens.length - it.length);
     if (it.length) {
       add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, d.brindes.length ? 'O QUE É FEITO' : 'O QUE INCLUI', 1, 10, { esp: 4 });
@@ -132,7 +139,9 @@
       var fh = Math.round(H * (story ? .40 : .34));
       if (foto) {
         var esc = Math.max(W / foto.width, fh / foto.height), w = foto.width * esc, h = foto.height * esc;
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, fh); ctx.clip();
         ctx.drawImage(foto, (W - w) / 2, (fh - h) / 2, w, h);
+        ctx.restore();
         var g = ctx.createLinearGradient(0, fh * .35, 0, fh); g.addColorStop(0, 'rgba(7,7,8,0)'); g.addColorStop(1, 'rgba(7,7,8,1)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, fh + 2);
         var g2 = ctx.createLinearGradient(0, 0, 0, 220); g2.addColorStop(0, 'rgba(7,7,8,.75)'); g2.addColorStop(1, 'rgba(7,7,8,0)');
@@ -281,7 +290,7 @@
     + '.tzc-fmt button[aria-pressed=true]{border-color:#d8b062;background:rgba(216,176,98,.14);color:#f2d79b}'
     + '.tzc-prev{display:flex;justify-content:center;align-items:center;min-height:240px;background:#070708;border-radius:14px;margin-bottom:12px;overflow:hidden}.tzc-prev img{display:block;max-width:100%;max-height:52vh;border-radius:10px}'
     + '.tzc-acoes{display:grid;gap:8px}.tzc-acoes button{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#17171a;color:#f4f2ee;font:600 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}'
-    + '.tzc-acoes .tzc-pri{background:linear-gradient(90deg,#f2d79b,#d8b062 55%,#a98337);color:#111;border:0;font-weight:700}.tzc-acoes button:disabled{opacity:.5}'
+    + '.tzc-acoes svg{width:20px;height:20px;flex:none}.tzc-acoes .tzc-pri{background:linear-gradient(90deg,#f2d79b,#d8b062 55%,#a98337);color:#111;border:0;font-weight:700}.tzc-acoes button:disabled{opacity:.5}'
     + '.tzc-msg{min-height:20px;margin-top:10px;color:#b3aea5;font-size:13px;text-align:center}';
   var ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 
