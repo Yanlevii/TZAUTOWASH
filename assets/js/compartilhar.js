@@ -114,10 +114,12 @@
     add('800 ' + fT + 'px ' + FT, TXT, d.titulo.toUpperCase(), 3, Math.round(18 * k), { lh: .98 });
     if (d.sub) add('400 ' + fS + 'px ' + FI, MUT, d.sub, story ? 3 : 2, Math.round(22 * k), { lh: 1.32 });
     var maxIt = Math.max(3, Math.round((story ? 10 : 6) * k)), it = d.itens.slice(0, maxIt);
-    if (d.itens.length > it.length) it[it.length - 1] = it[it.length - 1] + ' e mais ' + (d.itens.length - it.length);
+    if (d.itens.length > maxIt) it = d.itens.slice(0, maxIt - 1);
+    var resto = d.itens.length - it.length;
     if (it.length) {
       add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, d.brindes.length ? 'O QUE É FEITO' : 'O QUE INCLUI', 1, 10, { esp: 4 });
-      it.forEach(function (t, i) { add('500 ' + fI + 'px ' + FI, TXT, t, 2, i === it.length - 1 ? Math.round(22 * k) : Math.round(8 * k), { ind: 52, check: true, lh: 1.25 }); });
+      it.forEach(function (t, i) { add('500 ' + fI + 'px ' + FI, TXT, t, 2, (i === it.length - 1 && !resto) ? Math.round(22 * k) : Math.round(8 * k), { ind: 52, check: true, lh: 1.25 }); });
+      if (resto) add('500 ' + fI + 'px ' + FI, MUT, '+ ' + resto + (resto === 1 ? ' item incluído' : ' itens incluídos'), 1, Math.round(22 * k), { ind: 52, lh: 1.25 });
     }
     if (d.brindes.length) {
       add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, d.brindeTit.toUpperCase(), 1, 10, { esp: 4 });
@@ -168,7 +170,7 @@
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
       }
       /* Rodapé e preços: reserva espaço e encaixa o texto no meio */
-      var rod = story ? 250 : 190;
+      var rod = story ? 280 : 240;
       var k = 1, m, hp, topo = fh - (story ? 70 : 40), dispo;
       for (var i = 0; i < 12; i++) {
         m = blocos(ctx, d, W, k, story); hp = alturaPrecos(d, k);
@@ -240,7 +242,7 @@
       ctx.save(); ctx.strokeStyle = '#111'; ctx.lineWidth = 4; rret(ctx, ix + 4, cy - 18, 36, 36, 10); ctx.stroke(); ctx.beginPath(); ctx.arc(ix + 22, cy, 8, 0, 7); ctx.stroke(); ctx.restore();
       ctx.fillStyle = '#111'; ctx.font = '700 40px ' + FT; ctx.fillText(ins, ix + 52, cy + 14);
       ctx.textAlign = 'center'; ctx.font = '500 24px ' + FI; ctx.fillStyle = 'rgba(244,242,238,.55)';
-      ctx.fillText('Fortaleza · a domicílio ou no nosso espaço · ' + SITE, W / 2, lyb + alt + (story ? 52 : 44)); ctx.textAlign = 'left';
+      ctx.fillText('Fortaleza · a domicílio ou no nosso espaço · ' + SITE, W / 2, lyb + alt + (story ? 40 : 34)); ctx.textAlign = 'left';
       return cv;
     });
   }
