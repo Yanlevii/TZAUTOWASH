@@ -136,13 +136,19 @@
 
   <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
     <style>
-      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,360px)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
-      .tz-depoimento { display:flex; flex-direction:column; gap:12px; min-width:0; margin:0; padding:clamp(16px,2.4vw,24px); border-radius:20px; border:1px solid rgba(255,255,255,.22); background:#004aac; color:#fff; text-align:center; }
-      .tz-depoimento h3 { margin:0; font:800 clamp(28px,4vw,44px)/1.05 var(--f-txt); }
-      .tz-depoimento-servico { display:grid; place-items:center; min-height:3em; margin:0; padding:5px 8px; border-radius:4px; background:#293647; font:700 14px/1.3 var(--f-txt); }
-      .tz-depoimento img { display:block; width:100%; height:auto; }
-      .tz-depoimento-chat { border:1px solid rgba(255,255,255,.28); border-radius:12px; }
-      @media(max-width:950px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,360px)); } }
+      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
+      .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:4/3; background:#171719; }
+      .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 57%; }
+      .tz-depoimento-foto::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 55%,rgba(8,8,9,.42)); pointer-events:none; }
+      .tz-depoimento-corpo { display:flex; flex-direction:column; flex:1; gap:16px; padding:clamp(14px,2vw,24px); }
+      .tz-depoimento-conversa { margin:0; padding:8px; border:1px solid rgba(216,176,98,.28); border-radius:12px; background:#090b0a; }
+      .tz-depoimento-conversa figcaption { margin:0 0 7px; color:var(--ouro2); font-size:12px; font-weight:700; }
+      .tz-depoimento-chat { display:block; width:100%; height:auto; border-radius:6px; }
+      .tz-depoimento-meta { margin-top:auto; padding-top:14px; border-top:1px solid rgba(216,176,98,.28); }
+      .tz-depoimento-meta h3 { margin:0; color:var(--ouro2); font:700 23px/1.1 var(--f-disp); }
+      .tz-depoimento-meta p { margin:5px 0 0; color:var(--mut); font-size:14px; overflow-wrap:anywhere; }
+      @media(max-width:950px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media(max-width:600px) {
         .tz-depoimentos { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(100%,360px); overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; padding-bottom:8px; }
         .tz-depoimento { scroll-snap-align:start; }
@@ -150,26 +156,53 @@
     </style>
     <div class="wrap">
       <header class="secao-cab">
-        <h2 id="t-clientes">Depoimentos de clientes</h2>
+        <h2 id="t-clientes">Depoimentos <span class="ouro">de clientes</span></h2>
       </header>
       <ul class="tz-depoimentos" role="list">
-        <li class="tz-depoimento" data-feedback="vitrificacao">
-          <h3>Feedback</h3>
-          <p class="tz-depoimento-servico">Vitrificação de pintura + plásticos</p>
-          <img src="assets/fotos/fb/card1-fotos.webp" alt="Duas fotos do Toyota Corolla branco após a vitrificação" width="507" height="282" loading="lazy" decoding="async">
-          <img class="tz-depoimento-chat" src="assets/fotos/fb/card1-whatsapp.webp" alt="Mensagem no WhatsApp: Irmão serviço premium, corollao ficou zero! ✅" width="443" height="86" loading="lazy" decoding="async">
+        <li class="tz-depoimento">
+          <div class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f121.webp" alt="Toyota Corolla branco após a vitrificação" width="720" height="960" loading="lazy" decoding="async">
+          </div>
+          <div class="tz-depoimento-corpo">
+            <figure class="tz-depoimento-conversa">
+              <figcaption>WhatsApp</figcaption>
+              <img class="tz-depoimento-chat" src="assets/fotos/fb/card1-whatsapp.webp" alt="Irmão serviço premium, corollao ficou zero! ✅" width="443" height="86" loading="lazy" decoding="async">
+            </figure>
+            <div class="tz-depoimento-meta">
+              <h3>Toyota Corolla</h3>
+              <p>Vitrificação de pintura + plásticos</p>
+            </div>
+          </div>
         </li>
-        <li class="tz-depoimento" data-feedback="vitrificacao ppf">
-          <h3>Feedback</h3>
-          <p class="tz-depoimento-servico">Vitrificação Full + Kit básico de PPF</p>
-          <img src="assets/fotos/fb/card2-fotos.webp" alt="Duas fotos do Jeep azul após os serviços de proteção" width="507" height="282" loading="lazy" decoding="async">
-          <img class="tz-depoimento-chat" src="assets/fotos/fb/card2-whatsapp.webp" alt="Mensagem no WhatsApp: Fala, Yan. Serviço ficou ótimo, bem satisfeito 👍🏽🙏🏽" width="443" height="154" loading="lazy" decoding="async">
+        <li class="tz-depoimento">
+          <div class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f045.webp" alt="Jeep azul após os serviços de proteção" width="720" height="960" loading="lazy" decoding="async">
+          </div>
+          <div class="tz-depoimento-corpo">
+            <figure class="tz-depoimento-conversa">
+              <figcaption>WhatsApp</figcaption>
+              <img class="tz-depoimento-chat" src="assets/fotos/fb/card2-whatsapp.webp" alt="Fala, Yan. Serviço ficou ótimo, bem satisfeito 👍🏽🙏🏽" width="443" height="154" loading="lazy" decoding="async">
+            </figure>
+            <div class="tz-depoimento-meta">
+              <h3>Jeep azul</h3>
+              <p>Vitrificação Full + Kit básico de PPF</p>
+            </div>
+          </div>
         </li>
-        <li class="tz-depoimento" data-feedback="lavagens">
-          <h3>Feedback</h3>
-          <p class="tz-depoimento-servico">Lavagem detalhada nível 1</p>
-          <img src="assets/fotos/fb/card3-fotos.webp" alt="Duas fotos do Honda cinza após a lavagem detalhada" width="507" height="282" loading="lazy" decoding="async">
-          <img class="tz-depoimento-chat" src="assets/fotos/fb/card3-whatsapp.webp" alt="Mensagem no WhatsApp: O serviço ficou muito bom, gostei muito" width="443" height="76" loading="lazy" decoding="async">
+        <li class="tz-depoimento">
+          <div class="tz-depoimento-foto">
+            <img src="assets/fotos/t/f043.webp" alt="Honda cinza após a lavagem detalhada" width="720" height="960" loading="lazy" decoding="async">
+          </div>
+          <div class="tz-depoimento-corpo">
+            <figure class="tz-depoimento-conversa">
+              <figcaption>WhatsApp</figcaption>
+              <img class="tz-depoimento-chat" src="assets/fotos/fb/card3-whatsapp.webp" alt="O serviço ficou muito bom, gostei muito" width="443" height="76" loading="lazy" decoding="async">
+            </figure>
+            <div class="tz-depoimento-meta">
+              <h3>Honda cinza</h3>
+              <p>Lavagem detalhada nível 1</p>
+            </div>
+          </div>
         </li>
       </ul>
       <div class="google-nota" id="googleNota" hidden></div>
