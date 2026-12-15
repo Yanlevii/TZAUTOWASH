@@ -112,6 +112,7 @@ const CATEGORIAS = [
       },
       {
         id: 'combo-comfort-protect', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
+        etapas: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Aplicação de película de proteção térmica'],
         p: [[HS, { min: 1499 }], [SC, { min: 1699 }]],
         cheio: [1899, 2199], /* TZ Protection 899/1099 + plásticos externos 250 + faróis 100 + película no carro todo (650 hatch/sedan, 750 SUV grande e caminhonete) */
         inclui: ['Aplicação de película de proteção térmica', 'Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
@@ -178,6 +179,7 @@ const CATEGORIAS = [
     servicos: [
       {
         id: 'polimento-comercial', fotoOferta: 't/f025',
+        etapas: ['Lavagem preparatória', 'Descontaminação leve da pintura', 'Inspeção técnica da pintura', 'Medição da espessura da pintura em superfícies compatíveis', 'Polimento em etapa única, pra recuperar o brilho', 'Aplicação do selante sintético Maker, com proteção de até 4 meses'],
         oferta: 'Devolve o brilho e deixa a pintura mais bonita, em uma etapa só. Não é para tirar riscos: para riscos, o indicado é o Polimento Técnico.', nome: 'Polimento Comercial', nivel: 'Essencial',
         p: [[HS, 249, 199], [SC, 349, 299]],
         desc: 'Também conhecido como polimento cristalizado, tem como objetivo recuperar o brilho e melhorar o acabamento visual da pintura.',
@@ -188,6 +190,7 @@ const CATEGORIAS = [
       },
       {
         id: 'polimento-tecnico', fotoOferta: 't/f065',
+        etapas: ['Pré-lavagem e lavagem técnica', 'Descontaminação da pintura', 'Inspeção e medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Acabamento e proteção final'],
         oferta: 'Corrige a pintura em etapas de corte, refino e lustro, tirando riscos, hologramas e outras marcas da pintura que têm correção.', nome: 'Polimento Técnico', nivel: 'Premium',
         p: [[HS, 499, 380], [SUV, 599, 420], [CAM, 699, 520]],
         desc: 'Procedimento de correção avançada da pintura, buscando o melhor resultado possível sem comprometer sua integridade.',
@@ -197,6 +200,7 @@ const CATEGORIAS = [
         jaInclui: ['descont-leve'],
         natal: {
           titulo: 'Polimento Técnico com Fusso Coat',
+          etapas: ['Pré-lavagem e lavagem técnica', 'Descontaminação da pintura', 'Inspeção e medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Aplicação da Fusso Coat'],
           brinde: 'Aplicação de Fusso Coat como proteção adicional, com durabilidade de até 12 meses, conforme uso e manutenção.',
           curto: 'aplicação de Fusso Coat como proteção adicional',
           inclui: ['fusso'],
@@ -206,21 +210,24 @@ const CATEGORIAS = [
       {
         id: 'polimento-localizado', nome: 'Polimento localizado', novo: true,
         p: [['Por peça', { min: 100 }]],
-        desc: 'Indicado para correção de riscos e marcas da pintura em regiões específicas da pintura, mediante avaliação técnica.',
+        desc: 'Indicado para correção de riscos e marcas em regiões específicas da pintura, mediante avaliação técnica.',
       },
       {
         id: 'farol-express', nome: 'Restauração de faróis Express', novo: true,
+        etapas: ['Polimento do farol, indicado para oxidação leve', 'Aplicação de proteção UV compatível'],
         p: [['O par', 149]],
         desc: 'Indicada para faróis com oxidação leve. Inclui polimento e aplicação de proteção UV compatível.',
       },
       {
         id: 'farol-completa', nome: 'Restauração completa de faróis', novo: true,
+        etapas: ['Lixamento técnico', 'Polimento', 'Aplicação de proteção UV apropriada, conforme o estado dos faróis'],
         p: [['O par', { min: 250 }]],
         desc: 'Inclui lixamento técnico, polimento e aplicação de proteção UV apropriada, conforme o estado dos faróis.',
         obs: ['Danos internos, trincas e infiltrações não estão inclusos.'],
       },
       {
         id: 'lixamento', nome: 'Lixamento e polimento de peça', zap: 'lixamento',
+        etapas: ['Medição da espessura da pintura', 'Lixamento da peça', 'Polimento'],
         desc: 'Para defeitos que o polimento sozinho não remove: riscos mais profundos, casca de laranja, escorrimentos e sujeira na pintura. Sempre com medição da espessura da pintura antes, para trabalhar com segurança.',
         lista: [
           { id: 'lixamento-polimento-peca', curto: 'Lixamento + polimento, por peça', nome: 'Lixamento e polimento de peça (unidade)', preco: 'Sob consulta' },
@@ -238,6 +245,7 @@ const CATEGORIAS = [
     servicos: [
       {
         id: 'tz-protection', fotoOferta: 't/f117',
+        etapas: ['Lavagem técnica', 'Descontaminação leve da pintura', 'Inspeção técnica', 'Medição da espessura da pintura em superfícies compatíveis', 'Polimento técnico', 'Preparação da superfície', 'Aplicação do vitrificador VX45, com proteção de até 3 anos, conforme uso e manutenção'],
         oferta: 'Polimento técnico e, em seguida, a vitrificação VX45, que protege a pintura por até 3 anos, conforme uso e manutenção.', nome: 'TZ Protection', kicker: 'Vitrificação de pintura', nivel: 'Premium',
         p: [[HS, 899], [SC, 1099]],
         desc: 'Vitrificação de pintura com polimento técnico e aplicação do vitrificador VX45.',
@@ -263,6 +271,7 @@ const CATEGORIAS = [
       },
       {
         id: 'vitrificacoes-especificas', nome: 'Vitrificações específicas', zap: 'vitrificações específicas',
+        etapas: ['Limpeza', 'Preparação da superfície', 'Aplicação de vitrificador compatível'],
         desc: 'Todos os serviços incluem limpeza, preparação da superfície e aplicação de vitrificador compatível.',
         lista: [
           { id: 'vit-plasticos-ext', curto: 'Plásticos externos', nome: 'Vitrificação de plásticos externos', preco: { min: 250 } },
@@ -335,6 +344,7 @@ const CATEGORIAS = [
     servicos: [
       {
         id: 'ppf-kit-basico', fotoOferta: 't/f132',
+        etapas: ['Limpeza e preparação das superfícies', 'Aplicação da película transparente nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas'],
         oferta: 'Película transparente nos pontos que mais riscam no dia a dia: soleiras, conchas das maçanetas e quinas das portas.', nome: 'PPF Kit Básico',
         p: [['', 550, 349, 'no Pix ou cartão à vista']],
         comTaxa: true, // parcelado no cartão com a taxa da maquininha (PAGAMENTO.taxasMaquininha)
@@ -389,6 +399,7 @@ const CATEGORIAS = [
     servicos: [
       {
         id: 'pelicula-termica', nome: 'Película térmica', zap: 'película térmica', novo: true,
+        etapas: ['Limpeza dos vidros', 'Instalação da película', 'Acabamento sem bolhas'],
         desc: 'Instalação com limpeza dos vidros e acabamento sem bolhas.',
         lista: [
           { id: 'pelicula-completo', curto: 'Carro completo: hatch, sedan e SUV pequeno', nome: 'Película térmica no carro completo (hatch, sedan e SUV pequeno)', preco: 650 },
@@ -422,6 +433,7 @@ const CATEGORIAS = [
       },
       {
         id: 'estofados-lista', nome: 'Outros estofados', zap: 'higienização de estofados',
+        etapas: ['Inspeção do tecido', 'Aplicação de produtos profissionais', 'Escovação técnica', 'Extração das impurezas', 'Sanitização', 'Finalização aromática'],
         desc: 'Mesmo processo do sofá: inspeção do tecido, produtos profissionais, escovação técnica, extração das impurezas, sanitização e finalização aromática.',
         lista: [
           { id: 'poltrona', curto: 'Poltrona, unidade', nome: 'Higienização de poltrona', preco: { min: 100 }, un: true },
@@ -433,7 +445,7 @@ const CATEGORIAS = [
           { id: 'colchao-queen', curto: 'Colchão Queen', nome: 'Higienização de colchão Queen', preco: { min: 200 } },
           { id: 'colchao-king', curto: 'Colchão King', nome: 'Higienização de colchão King', preco: { min: 250 } },
           { id: 'cabeceira', curto: 'Cabeceira estofada', nome: 'Higienização de cabeceira estofada', preco: { min: 100 } },
-          { id: 'impermeabilizacao-estofado', curto: 'Impermeabilização, por lugar', nome: 'Impermeabilização de estofado (por lugar)', preco: 'Sob consulta' },
+          { id: 'impermeabilizacao-estofado', curto: 'Impermeabilização, por lugar', nome: 'Impermeabilização de estofado (por lugar)', preco: 'Sob consulta', desc: 'Aplicação de produto específico para reduzir a absorção de líquidos e facilitar a manutenção do estofado.' },
         ],
       },
     ],
@@ -500,12 +512,14 @@ const CATEGORIAS = [
       },
       {
         id: 'moto-polimento-comercial', tipo: 'Polimentos', nome: 'Polimento Comercial de moto', kicker: 'Polimento de moto', titulo: 'Polimento Comercial', nivel: 'Essencial',
+        etapas: ['Lavagem preparatória', 'Inspeção da pintura', 'Polimento pra melhorar o brilho', 'Aplicação de proteção de até 4 meses'],
         p: [['', { min: 179 }]],
         inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Melhoria do brilho', 'Redução de pequenas imperfeições superficiais', 'Proteção de até 4 meses'],
         obs: OBS_MOTO_POLIMENTO,
       },
       {
         id: 'moto-polimento-tecnico', tipo: 'Polimentos', nome: 'Polimento Técnico de moto', kicker: 'Polimento de moto', titulo: 'Polimento Técnico', nivel: 'Premium',
+        etapas: ['Lavagem preparatória', 'Inspeção da pintura', 'Polimento em múltiplas etapas, conforme necessidade, pra corrigir os defeitos corrigíveis', 'Aplicação de proteção de até 12 meses'],
         p: [['', { min: 299 }]],
         inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Correção avançada de defeitos corrigíveis', 'Polimento em múltiplas etapas, conforme necessidade', 'Proteção de até 12 meses'],
         obs: OBS_MOTO_POLIMENTO,
@@ -534,6 +548,7 @@ const CATEGORIAS = [
       },
       {
         id: 'corrente', oculto: true, nome: 'Limpeza e lubrificação da corrente', avulso: true,
+        etapas: ['Limpeza técnica da corrente', 'Aplicação de lubrificante compatível'],
         p: [['Adicional de lavagem', 30]],
         desc: 'Limpeza técnica e aplicação de lubrificante compatível com a corrente.',
       },

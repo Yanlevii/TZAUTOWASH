@@ -775,15 +775,16 @@ function baseDoSite(){
  var TAM={'Hatch e sedan':'Hatch/Sedan','SUV e caminhonete':'SUV/Utilitário','SUV':'SUV','Caminhonete':'Caminhonete'};
  var out=[];
  function preco(x){return typeof x==='number'?x:x&&x.min!=null?x.min:0}
- function txt(s){if(!(s.inclui&&s.inclui.length))return s.desc||'';return s.inclui.map(function(t,k){return k&&/^.[a-zà-ú]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t}).join(', ')+'.'}
+ function txt(s){var e=s.etapas&&s.etapas.length?s.etapas:s.inclui;if(!(e&&e.length))return s.desc||'';return e.map(function(t,k){return (k+1)+'. '+t}).join('\n')}
+ function mais(d,t){return !t?d:d?d+(/^1\. /.test(d)?'\n':' ')+t:t}
  function info(c,nome){var r='';(c.info&&c.info.itens||[]).forEach(function(t){if(nome.toLowerCase().indexOf(t[0].toLowerCase())>-1)r=t[1]});return r}
  CATEGORIAS.forEach(function(c){
   c.servicos.forEach(function(s){
    var cat=c.veiculo==='moto'?(TIPO_MOTO[s.tipo]||'Lavagem · Motos'):CAT[c.id]||c.menu;
    (s.lista||[]).forEach(function(i){
-    var p=i.preco,d=info(c,i.nome)||s.desc||'';
-    if(p&&p.min!=null)d=(d?d+' ':'')+'Valor a partir de '+brl(p.min)+', conforme avaliação.';
-    if(c.id==='estofados')d+=' O valor pode variar conforme as dimensões, o tecido e o nível de sujeira.';
+    var p=i.preco,d=info(c,i.nome)||i.desc||txt(s)||'';
+    if(p&&p.min!=null)d=mais(d,'Valor a partir de '+brl(p.min)+', conforme avaliação.');
+    if(c.id==='estofados')d=mais(d,'O valor pode variar conforme as dimensões, o tecido e o nível de sujeira.');
     out.push({c:cat,n:i.nome,d:d,p:preco(p),u:i.un||undefined,sid:i.id});
    });
    if(!s.p)return;
@@ -794,13 +795,13 @@ function baseDoSite(){
     var d=txt(s),u=rot==='Por peça';
     if(u)n+=' (por peça)';
     if(rot==='Por lugar')u=true;
-    if(l[1]&&l[1].min!=null)d+=' Valor a partir de '+brl(l[1].min)+', conforme avaliação.';
-    if(s.combo){var de=s.cheio&&s.cheio[ix];if(typeof l[1]==='number'&&de>l[1])d+=' Combo: de '+brl(de)+' por '+brl(l[1])+' (economia de '+brl(de-l[1])+').';d+=' Valores sujeitos a avaliação prévia do veículo.'+(/full/i.test(s.id)?' Não inclui PPF na carroceria inteira.':'')}
+    if(l[1]&&l[1].min!=null)d=mais(d,'Valor a partir de '+brl(l[1].min)+', conforme avaliação.');
+    if(s.combo){var de=s.cheio&&s.cheio[ix];if(typeof l[1]==='number'&&de>l[1])d=mais(d,'Combo: de '+brl(de)+' por '+brl(l[1])+' (economia de '+brl(de-l[1])+').');d=mais(d,'Valores sujeitos a avaliação prévia do veículo.'+(/full/i.test(s.id)?' Não inclui PPF na carroceria inteira.':''))}
     out.push({c:cat,n:n,d:d,p:preco(l[1]),u:u||undefined,sid:s.id,ja:s.combo?s.jaInclui:undefined});
     if(s.natal||typeof l[2]==='number'){
      var oferta=s.natal,titulo=oferta?oferta.titulo:s.nome+' · Oferta de Natal';
      if(multi&&suf)titulo+=' - '+suf;
-     var detalhes=[txt(s),oferta&&oferta.curto?'Inclui no Natal: '+oferta.curto+'.':'',oferta&&oferta.nota,l[3]?'Condição: '+l[3]+'.':''].filter(Boolean).join(' ');
+     var detalhes=mais(txt(oferta&&oferta.etapas?oferta:s),[oferta&&oferta.curto&&!oferta.etapas?'Inclui no Natal: '+oferta.curto+'.':'',oferta&&oferta.nota,l[3]?'Condição: '+l[3]+'.':''].filter(Boolean).join(' '));
      out.push({c:'Ofertas de Natal',n:titulo,d:detalhes,p:preco(l[2]!=null?l[2]:l[1]),sid:s.id,ja:(s.jaInclui||[]).concat(oferta&&oferta.inclui||[]),natal:true});
     }
    });
