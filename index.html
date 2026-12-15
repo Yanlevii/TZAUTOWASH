@@ -200,7 +200,11 @@
 
   <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
     <style>
-      .tz-depoimentos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimentos { --tz-gap:clamp(14px,2vw,24px); position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - var(--tz-gap) - var(--tz-gap)) / 3); gap:var(--tz-gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:var(--ouro3) transparent; overscroll-behavior-inline:contain; list-style:none; margin:0; padding:0 0 10px; }
+      .tz-depoimento { scroll-snap-align:start; }
+      .tz-carousel-controles:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0 0 12px; }
+      .tz-carousel-controles button { min-width:44px; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#161411; color:var(--ouro2); font:600 14px var(--f-txt); cursor:pointer; }
+      .tz-carousel-controles button:hover { border-color:var(--ouro); }
       .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
       .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:4/3; margin:0; background:#171719; }
       .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 57%; }
@@ -213,8 +217,8 @@
       .tz-depoimento-meta strong,.tz-depoimento-meta span { display:block; overflow-wrap:anywhere; }
       .tz-depoimento-meta strong { color:var(--ouro2); font:700 23px/1.1 var(--f-disp); }
       .tz-depoimento-meta span { margin-top:5px; color:var(--mut); font-size:14px; }
-      @media(max-width:1000px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-      @media(max-width:560px) { .tz-depoimentos { grid-template-columns:minmax(0,1fr); } }
+      @media(max-width:1000px) { .tz-depoimentos { grid-auto-columns:calc((100% - var(--tz-gap)) / 2); } }
+      @media(max-width:560px) { .tz-depoimentos { grid-auto-columns:100%; } }
     </style>
     <div class="wrap">
       <header class="secao-cab">
@@ -224,7 +228,12 @@
       </header>
       <!-- Para adicionar um depoimento, copie um cartão. Use a foto original na classe tz-depoimento-foto.
            Se não houver foto, remova apenas o figure. -->
-      <ul class="tz-depoimentos">
+      <div class="tz-carousel-controles" hidden>
+        <button type="button" data-mover-depoimento="-1" aria-label="Depoimento anterior" aria-controls="tz-lista-depoimentos">‹</button>
+        <button type="button" data-pausar-depoimentos aria-controls="tz-lista-depoimentos">Pausar</button>
+        <button type="button" data-mover-depoimento="1" aria-label="Próximo depoimento" aria-controls="tz-lista-depoimentos">›</button>
+      </div>
+      <ul class="tz-depoimentos" id="tz-lista-depoimentos" aria-label="Depoimentos de clientes">
         <li class="tz-depoimento">
           <figure class="tz-depoimento-foto">
             <img src="assets/fotos/t/e88.webp" alt="Sofá cinza após a higienização" width="720" height="960" loading="lazy" decoding="async">
@@ -264,6 +273,81 @@
       </ul>
       <div class="google-nota" id="googleNota" hidden></div>
     </div>
+    <script>
+      (() => {
+        const area = document.getElementById('clientes');
+        const lista = area.querySelector('#tz-lista-depoimentos');
+        const controles = area.querySelector('.tz-carousel-controles');
+        const pausar = controles.querySelector('[data-pausar-depoimentos]');
+        const originais = Array.from(lista.children);
+        const total = originais.length;
+        if (total < 2) return;
+
+        // Três cartões de apoio em cada ponta cobrem a largura máxima visível.
+        const margem = 3;
+        const indiceReal = i => ((i % total) + total) % total;
+        const copiar = i => {
+          const item = originais[indiceReal(i)].cloneNode(true);
+          item.setAttribute('aria-hidden', 'true');
+          item.inert = true;
+          return item;
+        };
+        lista.prepend(...Array.from({ length: margem }, (_, i) => copiar(i - margem)));
+        lista.append(...Array.from({ length: margem }, (_, i) => copiar(i)));
+        const itens = Array.from(lista.children);
+        const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
+        const esquerda = i => itens[i].offsetLeft - itens[0].offsetLeft;
+        const passo = () => esquerda(1);
+        const atual = () => Math.min(itens.length - 1, Math.max(0, Math.round(lista.scrollLeft / (passo() || 1))));
+        const ir = (i, animar) => lista.scrollTo({ left: esquerda(i), behavior: animar && !reduzido.matches && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'instant' });
+        let pausado = false, visivel = !('IntersectionObserver' in window), ultimo = Date.now(), fim, posicao = margem;
+
+        const corrigirVolta = () => {
+          const i = atual();
+          posicao = margem + indiceReal(i - margem);
+          if (i !== posicao) ir(posicao, false);
+        };
+        const mover = direcao => {
+          corrigirVolta();
+          ir(posicao + direcao, true);
+          ultimo = Date.now();
+        };
+        const atualizarPausa = () => {
+          pausar.hidden = reduzido.matches;
+          pausar.textContent = pausado ? 'Reproduzir' : 'Pausar';
+          pausar.setAttribute('aria-label', pausado ? 'Reproduzir depoimentos automaticamente' : 'Pausar depoimentos automáticos');
+        };
+
+        lista.tabIndex = 0;
+        controles.hidden = false;
+        ir(margem, false);
+        atualizarPausa();
+        reduzido.addEventListener('change', atualizarPausa);
+        pausar.addEventListener('click', () => { pausado = !pausado; ultimo = Date.now(); atualizarPausa(); });
+        controles.querySelectorAll('[data-mover-depoimento]').forEach(botao => {
+          botao.addEventListener('click', () => mover(Number(botao.dataset.moverDepoimento)));
+        });
+        lista.addEventListener('keydown', evento => {
+          if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
+          evento.preventDefault();
+          mover(evento.key === 'ArrowRight' ? 1 : -1);
+        });
+        lista.addEventListener('scroll', () => {
+          clearTimeout(fim);
+          fim = setTimeout(corrigirVolta, 140);
+        }, { passive: true });
+        lista.addEventListener('pointerdown', () => { ultimo = Date.now(); }, { passive: true });
+        if ('ResizeObserver' in window) new ResizeObserver(() => ir(posicao, false)).observe(lista);
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(([entrada]) => { visivel = entrada.isIntersecting; }, { threshold: .35 }).observe(lista);
+        }
+        setInterval(() => {
+          if (!visivel || document.hidden || pausado || reduzido.matches || Date.now() - ultimo < 4600) return;
+          if (document.documentElement.classList.contains('pausado') || lista.matches(':hover, :focus-within')) return;
+          mover(1);
+        }, 700);
+      })();
+    </script>
   </section>
 
   <section id="como-funciona" class="secao" aria-labelledby="t-como" style="padding-top:0">
