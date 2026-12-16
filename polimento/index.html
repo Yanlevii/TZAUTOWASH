@@ -201,7 +201,7 @@
 
   <section id="clientes" class="secao" aria-labelledby="t-clientes" style="padding-top:0">
     <style>
-      .tz-depoimentos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
+      .tz-depoimentos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(14px,2vw,24px); list-style:none; margin:0; padding:0; }
       .tz-depoimento { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:linear-gradient(150deg,#191715,#101011 60%); box-shadow:0 18px 35px -28px #000; }
       .tz-depoimento-foto { position:relative; display:block; overflow:hidden; aspect-ratio:4/3; background:#171719; }
       .tz-depoimento-foto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 57%; }
@@ -213,7 +213,7 @@
       .tz-depoimento-meta { margin-top:auto; padding-top:14px; border-top:1px solid rgba(216,176,98,.28); }
       .tz-depoimento-meta h3 { margin:0; color:var(--ouro2); font:700 23px/1.1 var(--f-disp); }
       .tz-depoimento-meta p { margin:5px 0 0; color:var(--mut); font-size:14px; overflow-wrap:anywhere; }
-      @media(max-width:950px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media(max-width:1190px) { .tz-depoimentos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media(max-width:600px) {
         .tz-depoimentos { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(100%,360px); overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; padding-bottom:8px; }
         .tz-depoimento { scroll-snap-align:start; }
@@ -266,6 +266,21 @@
             <div class="tz-depoimento-meta">
               <h3>Honda cinza</h3>
               <p>Lavagem detalhada nível 1</p>
+            </div>
+          </div>
+        </li>
+        <li class="tz-depoimento">
+          <div class="tz-depoimento-foto">
+            <img src="assets/fotos/t/e88.webp" alt="Sofá cinza após a higienização" width="720" height="960" loading="lazy" decoding="async">
+          </div>
+          <div class="tz-depoimento-corpo">
+            <figure class="tz-depoimento-conversa">
+              <figcaption>WhatsApp</figcaption>
+              <img class="tz-depoimento-chat" src="assets/fotos/fb/card4-whatsapp.webp" alt="Eu ameiiiii! Trabalho perfeito, super indico." width="324" height="91" loading="lazy" decoding="async">
+            </figure>
+            <div class="tz-depoimento-meta">
+              <h3>Sofá cinza</h3>
+              <p>Higienização de estofado</p>
             </div>
           </div>
         </li>
