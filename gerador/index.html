@@ -2273,7 +2273,7 @@ try{window.agwRender&&agwRender()}catch(e){}
 
 /* ---- cálculos ---- */
 function dOrc(o){return o.agd||o.dt||''}
-function taxa(f){var t=(G.cfg.tx||{}),k=f.forma==='credito'?((+f.parc||1)>1?'parc':'cred'):f.forma;return Math.max(0,+t[k]||0)}
+function taxa(f){if(f&&f.tx!=null&&f.tx!==''&&isFinite(+f.tx))return Math.max(0,+f.tx);var t=(G.cfg.tx||{}),n=+f.parc||1,k=f.forma==='credito'?(n>1?'parc':'cred'):f.forma;if(f.forma==='credito'&&n>1&&+t['p'+n]>0)return +t['p'+n];return Math.max(0,+t[k]||0)}
 function liq(f){return n2(f.valor*(1-taxa(f)/100))}
 function recOrc(id){return n2(G.fin.reduce(function(a,f){return a+(f.k==='r'&&f.orc===id&&f.pago!==false?+f.valor||0:0)},0))}
 function feitos(de,ate){return ORC.filter(function(o){var d=dOrc(o);return o.status==='Executado'&&d>=de&&d<=ate})}
@@ -2440,7 +2440,7 @@ function salvarForm(){
  var o=Object.assign({},findF(f.id)||{},{tipo:'fin',id:f.id||('f'+Date.now()),k:f.k,desc:$('gfdesc').value.trim(),valor:n2(v),dt:$('gfdt').value||iso(Date.now()),cat:$('gfcat').value,pago:$('gfpg').value!=='0',venc:$('gfvenc').value||''});
  if(f.orc)o.orc=f.orc;
  if(f.repasseOrc)o.repasseOrc=f.repasseOrc;
- if(f.k==='r'){o.forma=$('gffor').value;o.parc=Math.max(1,parseInt($('gfpar').value,10)||1)}
+ if(f.k==='r'){o.forma=$('gffor').value;o.parc=Math.max(1,parseInt($('gfpar').value,10)||1);if(o.tx!=null&&(o.forma!==f.forma||o.parc!==(+f.parc||1)))delete o.tx}
  if(f.orc){var o2=find(f.orc),fal=n2(cobraTZ(o2)-recOrc(f.orc)+(findF(f.id)&&findF(f.id).pago!==false?+findF(f.id).valor:0));if(o.valor>fal+0.009){m.textContent='Esse orçamento só tem '+brl(fal)+' para receber.';return}}
  FORM=null;put(o).then(function(){toast(f.k==='r'?'Entrada salva.':'Despesa salva.')});
 }
@@ -2453,10 +2453,13 @@ function cfgForm(){
  '<div class="g2">'+i('gcparc',t.parc,'Crédito parcelado (%)')+i('gcmarg',c.marg,'Margem mínima (%)')+'</div>'+
  '<div class="g2">'+i('gcimp',c.imp,'Impostos (% do valor)')+i('gcdsg',c.desg,'Desgaste de equipamentos (R$ por hora)')+'</div>'+
  '<div class="g2">'+i('gcdsp',c.desp,'Despesas adicionais (R$ por atendimento)')+'<div></div></div>'+
+ '<label style="margin-top:6px">Crédito parcelado por nº de parcelas (%)</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+[2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<div><label style="font-size:.7rem">'+n+'x</label><input id="gcp'+n+'" inputmode="decimal" value="'+(t['p'+n]!=null&&t['p'+n]!==''?String(t['p'+n]).replace('.',','):'')+'"></div>'}).join('')+'</div>'+
+ '<button class="sec" data-a="ipf" style="margin-top:8px">Preencher com a tabela da InfinitePay</button><div class="note" style="text-align:left">Tabela do site da InfinitePay conferida em 16/12/2026: plano de recebimento em 1 dia útil, Visa e Mastercard, faturamento até R$ 20 mil por mês. Confira antes de salvar. Elo, Amex e Hiper cobram mais: ajuste a taxa na hora de lançar.</div>'+
  '<button class="sec" data-a="cs">Salvar ajustes</button><div class="note" style="text-align:left">Pix e dinheiro ficam sem taxa. A margem mínima avisa quando um orçamento dá pouco lucro. A sua hora é a sua remuneração e fica separada do resultado da empresa. Impostos, desgaste e despesas adicionais entram no custo de cada atendimento.</div></details>';
 }
 function salvarCfg(){
- var c=Object.assign({},G.cfg,{tipo:'cfg',id:'config',meta:n2(nv($('gcmeta').value)),hora:n2(nv($('gchora').value)),marg:n2(nv($('gcmarg').value)),imp:n2(nv($('gcimp').value)),desg:n2(nv($('gcdsg').value)),desp:n2(nv($('gcdsp').value)),tx:{debito:n2(nv($('gcdeb').value)),cred:n2(nv($('gccred').value)),parc:n2(nv($('gcparc').value)),pix:0,dinheiro:0}});
+ var c=Object.assign({},G.cfg,{tipo:'cfg',id:'config',meta:n2(nv($('gcmeta').value)),hora:n2(nv($('gchora').value)),marg:n2(nv($('gcmarg').value)),imp:n2(nv($('gcimp').value)),desg:n2(nv($('gcdsg').value)),desp:n2(nv($('gcdsp').value)),tx:Object.assign({pix:0,dinheiro:0},G.cfg.tx||{},{debito:n2(nv($('gcdeb').value)),cred:n2(nv($('gccred').value)),parc:n2(nv($('gcparc').value))})});
+ for(var pn=2;pn<=12;pn++){var pe=$('gcp'+pn);if(pe)c.tx['p'+pn]=n2(nv(pe.value))}
  ABRE=false;put(c).then(function(){toast('Ajustes salvos.')});
 }
 window.gesCfg=function(){return G.cfg};
@@ -2487,6 +2490,7 @@ document.addEventListener('click',function(e){
  else if(a==='rp'){var o3=find(id);if(!o3)return;FORM={k:'r',orc:o3.id,desc:'Nº '+(o3.num||'')+' · '+(o3.cli||''),cat:'Serviço',forma:'pix',dt:iso(Date.now())};render();$('gsform').scrollIntoView({block:'center'})}
  else if(a==='pg'){var h=findF(id);if(h){var x=Object.assign({},h,{pago:true,dt:iso(Date.now())});put(x).then(function(){toast(x.k==='r'?'Marcado como recebido.':'Marcado como pago.')})}}
  else if(a==='cs'){salvarCfg()}
+ else if(a==='ipf'){var IP={gcdeb:1.37,gccred:3.15,gcp2:5.39,gcp3:6.12,gcp4:6.85,gcp5:7.57,gcp6:8.28,gcp7:8.99,gcp8:9.69,gcp9:10.38,gcp10:11.06,gcp11:11.74,gcp12:12.40};Object.keys(IP).forEach(function(k){var e=$(k);if(e)e.value=String(IP[k].toFixed(2)).replace('.',',')});var e2=$('gcparc');if(e2&&!nv(e2.value))e2.value='6,12';toast('Taxas preenchidas. Confira e toque em Salvar ajustes.')}
  else if(window.gesClique)window.gesClique(a,id,b);
 });
 document.addEventListener('change',function(e){
@@ -2858,6 +2862,81 @@ var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{bot
 /* aviso de conflito ao salvar o orçamento */
 var _sv=salvar;salvar=function(){return _sv.apply(this,arguments).then(function(o){try{if(o&&ATV.indexOf(o.status)>-1){var c=conflitosDe(o);if(c.length)U.toast('Atenção: no mesmo horário de '+c.map(function(x){return x.cli||'?'}).join(', ')+'.')}}catch(e){}return o})};
 botoes();render();
+})();
+</script>
+
+<script>
+/* ===== Agenda: valores recebidos, forma de pagamento e taxas da maquininha =====
+   Cada serviço mostra quanto já foi recebido e quanto falta. "Receber" lança a entrada no Financeiro,
+   ligada ao orçamento, com a forma de pagamento e a taxa usada (a taxa fica guardada no lançamento). */
+(function(){
+if(!window.gesU||!$('agw'))return;
+var U=gesU,FM=[['pix','Pix'],['dinheiro','Dinheiro'],['debito','Débito'],['credito','Crédito']],FORA=['Enviado','Aguardando autorização','Recusado'];
+function recs(id){return ((window.GES&&GES.fin)||[]).filter(function(f){return f.k==='r'&&f.orc===id&&f.pago!==false})}
+function nomeFm(f){var x=FM.filter(function(y){return y[0]===f.forma})[0];return x?x[1]+(f.forma==='credito'&&+f.parc>1?' '+f.parc+'x':''):''}
+function sit(o){var l=recs(o.id),r=U.recOrc(o.id),c=cobraTZ(o),tx=l.reduce(function(a,f){return a+(+f.valor||0)-U.liq(f)},0);
+ return {r:r,c:c,f:U.n2(Math.max(0,c-r)),tx:U.n2(tx),fm:l.map(nomeFm).filter(function(v,i,a){return v&&a.indexOf(v)===i}).join(' + ')}}
+function linha(o){
+ if(FORA.indexOf(o.status)>-1)return '';
+ var s=sit(o),t=s.r>0&&s.f<0.01?'<span class="rcok">✓ Recebido '+esc(brl(s.r))+(s.fm?' · '+esc(s.fm):'')+'</span>'
+  :s.r>0?'<span class="rcpa">Recebido '+esc(brl(s.r))+(s.fm?' · '+esc(s.fm):'')+' · falta '+esc(brl(s.f))+'</span>'
+  :'<span class="rcno">Nada recebido ainda</span>';
+ return '<div class="agrc">'+t+(s.f>=0.01?'<button type="button" class="agrcb" data-rc="'+esc(o.id)+'">Receber</button>':'')+'</div>';
+}
+function resumo(ids){
+ var a={r:0,tx:0,f:0};ids.forEach(function(id){var o=find(id);if(!o||FORA.indexOf(o.status)>-1)return;var s=sit(o);a.r+=s.r;a.tx+=s.tx;if(o.status==='Executado')a.f+=s.f});
+ return '<div class="agrcw"><div class="agres agrcres"><div><small>Recebido</small><b>'+brl(U.n2(a.r))+'</b></div><div><small>Taxas</small><b>'+brl(U.n2(a.tx))+'</b></div><div class="ouro"><small>Líquido</small><b>'+brl(U.n2(a.r-a.tx))+'</b></div></div>'+
+  (a.f>=0.01?'<div class="note" style="text-align:left;margin:6px 0 0">Falta receber '+brl(U.n2(a.f))+' de serviços já feitos.</div>':'')+'</div>';
+}
+function semana(){
+ var ids=[];
+ [].forEach.call(document.querySelectorAll('#agwd .agw-card'),function(c){var it=c.querySelector('[data-ag]'),ac=c.querySelector('.agw-ac');if(!it||!ac)return;var o=find(it.dataset.ag);if(!o)return;
+  if(ids.indexOf(o.id)<0)ids.push(o.id);var v=ac.querySelector('.agrc');if(v)v.remove();ac.insertAdjacentHTML('afterbegin',linha(o))});
+ var rp=$('agrep');if(!rp)return;var w=rp.nextElementSibling;if(w&&w.classList.contains('agrcw'))w.remove();rp.insertAdjacentHTML('afterend',resumo(ids));
+}
+function dia(){
+ var bx=$('agx');if(!bx||bx.hidden||bx.querySelector('.agrcw'))return;var ids=[];
+ [].forEach.call(bx.querySelectorAll('.agc'),function(c){var b=c.querySelector('[data-ag2=ab]'),o=b&&find(b.dataset.id);if(!o)return;ids.push(o.id);c.insertAdjacentHTML('beforeend',linha(o))});
+ var rs=bx.querySelector('.agres');if(rs)rs.insertAdjacentHTML('afterend',resumo(ids));
+}
+function tudo(){try{semana()}catch(e){}try{dia()}catch(e){}}
+if(window.MutationObserver){new MutationObserver(function(){try{semana()}catch(e){}}).observe($('agwd'),{childList:true});if($('agx'))new MutationObserver(function(){try{dia()}catch(e){}}).observe($('agx'),{childList:true})}
+/* janela de recebimento */
+var RC=null;
+function txCfg(fo,p){return U.taxa({forma:fo,parc:fo==='credito'?p:1})}
+function rcCalc(){
+ var v=U.nv($('rcv').value),fo=$('rcf').value,p=+$('rcp').value||1;$('rcpw').hidden=fo!=='credito';
+ if(!RC.mx)$('rctx').value=String(txCfg(fo,p)).replace('.',',');
+ var tx=U.nv($('rctx').value),tv=U.n2(v*tx/100);
+ $('rcr').innerHTML=v>0?'Taxa '+esc(brl(tv))+' · Você recebe <b>'+esc(brl(U.n2(v-tv)))+'</b>':'';
+ $('rcn').textContent=(fo==='debito'||fo==='credito')&&!txCfg(fo,p)?'Taxa não cadastrada. Digite aqui ou cadastre em Gestão, Financeiro, "Meta, taxas…".':'';
+}
+function abrirRc(id){
+ var o=find(id);if(!o)return;var s=sit(o);RC={id:id,mx:false};
+ var ov=document.createElement('div');ov.id='agrcov';ov.className='gsov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Receber');
+ ov.innerHTML='<div class="gsovb" style="max-width:440px;margin-top:10vh"><div class="gsovh"><b>Receber</b><button class="btn sm" data-rcx="x">Fechar</button></div>'+
+ '<div class="note" style="text-align:left;margin:0 0 12px">Nº '+esc(o.num||'')+' · '+esc(o.cli||'')+' · total '+esc(brl(s.c))+(s.r>0?' · já recebido '+esc(brl(s.r)):'')+'</div>'+
+ '<div class="g2"><div><label>Valor recebido (R$)</label><input id="rcv" inputmode="decimal" value="'+String(s.f.toFixed(2)).replace('.',',')+'"></div><div><label>Forma</label><select id="rcf">'+U.opt(FM,'pix')+'</select></div></div>'+
+ '<div class="g2" style="margin-top:10px"><div id="rcpw" hidden><label>Parcelas</label><select id="rcp">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option value="'+n+'">'+(n===1?'À vista':n+'x')+'</option>'}).join('')+'</select></div><div><label>Data</label><input type="date" id="rcd" value="'+iso(Date.now())+'"></div></div>'+
+ '<div class="g2" style="margin-top:10px"><div><label>Taxa da maquininha (%)</label><input id="rctx" inputmode="decimal"></div><div class="agrcr" id="rcr"></div></div>'+
+ '<div class="note" id="rcn" style="text-align:left"></div><div class="msg" id="rcm" style="text-align:left"></div><button class="cta" data-rcx="s">Salvar recebimento</button></div>';
+ document.body.appendChild(ov);rcCalc();
+}
+function rcSalvar(){
+ var o=find(RC.id);if(!o)return;var s=sit(o),v=U.n2(U.nv($('rcv').value)),fo=$('rcf').value,p=fo==='credito'?(+$('rcp').value||1):1,m=$('rcm');
+ if(!(v>0)){m.textContent='Coloque um valor maior que zero.';return}
+ if(v>s.f+0.009){m.textContent='Esse serviço só tem '+brl(s.f)+' para receber.';return}
+ var f={tipo:'fin',id:'f'+Date.now(),k:'r',orc:o.id,desc:'Nº '+(o.num||'')+' · '+(o.cli||''),valor:v,dt:$('rcd').value||iso(Date.now()),cat:'Serviço',forma:fo,parc:p,tx:U.n2(U.nv($('rctx').value)),pago:true};
+ var b=document.querySelector('#agrcov [data-rcx=s]');if(b)b.disabled=true;
+ U.put(f).then(function(){var e=$('agrcov');if(e)e.remove();RC=null;try{window.gesAgRender&&gesAgRender()}catch(x){}tudo();U.toast('Recebido '+brl(v)+' no '+nomeFm(f)+'. Líquido '+brl(U.liq(f))+'.')});
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-rc]');if(b){e.preventDefault();e.stopPropagation();abrirRc(b.dataset.rc);return}
+ var x=e.target.closest('#agrcov [data-rcx]');if(x){if(x.dataset.rcx==='x'){$('agrcov').remove();RC=null}else rcSalvar()}
+},true);
+document.addEventListener('input',function(e){if(!RC)return;if(e.target.id==='rctx')RC.mx=true;if(/^rc(v|tx)$/.test(e.target.id))rcCalc()});
+document.addEventListener('change',function(e){if(!RC)return;if(e.target.id==='rcf'||e.target.id==='rcp'){RC.mx=false;rcCalc()}});
+tudo();
 })();
 </script>
 
@@ -3460,6 +3539,7 @@ window.gesClique=function(a,id,b){
 @keyframes agpulso{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--exec) 18%,transparent)}}
 .agw-leg i{width:8px!important;height:8px!important;border-radius:50%!important}
 /* Dia */
+.agrc{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 2px;font-size:.74rem;line-height:1.3;grid-column:1/-1}.agrc .rcok{color:#8fd6a3}.agrc .rcpa{color:var(--gold2)}.agrc .rcno{color:var(--muted)}.agrcb{all:unset;cursor:pointer;margin-left:auto;padding:5px 12px;border:1px solid var(--gold);border-radius:8px;color:var(--gold2);font-size:.74rem;font-weight:600}.agrcw{margin-bottom:10px}.agrcres{margin-top:0}#agx .agrcw{margin-top:8px}.agrcr{align-self:end;font-size:.85rem;color:var(--muted);padding-bottom:10px}.agrcr b{color:var(--gold2)}
 .agres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .agres>div{background:linear-gradient(180deg,#17171b,#111114);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}
 .agres small{display:block;color:var(--muted);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
