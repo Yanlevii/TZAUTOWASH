@@ -2343,6 +2343,7 @@ function vDash(){
  if(meta>0){var pc=Math.min(100,p.fat/meta*100);h+='<div class="t"><span>Meta do mês</span><span><b>'+brl(p.fat)+'</b> de '+brl(meta)+' · '+Math.round(p.fat/meta*100)+'%</span></div><div class="gspb"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+(p.fat<meta&&GM===0?'<div class="note" style="text-align:left">Faltam '+brl(meta-p.fat)+'.</div>':'')}
  else h+='<div class="t"><span>Meta do mês</span><span>sem meta</span></div><button class="btn sm" data-a="cfg">Definir meta</button>';
  h+='</div>';
+ if(window.gesSaldoMes)h+=window.gesSaldoMes(GM);
  if(window.gesDashExtra)h+=window.gesDashExtra();
  h+='<h2>Faturamento e despesas</h2><div class="card"><div class="gstb"><button data-a="gs"'+(FT!=='mesg'?' class="on"':'')+'>Semanas</button><button data-a="gm"'+(FT==='mesg'?' class="on"':'')+'>Meses</button></div>'+grafico()+'<div class="gsleg"><span><i></i>Faturamento</span><span><i class="d"></i>Despesas</span></div></div>';
  h+='<div class="gscols"><div><h2>Próximos agendamentos</h2><div class="card"><div class="gsl">'+proximos()+'</div></div></div><div><h2>Alertas</h2><div class="card"><div class="gsl">'+alertas(ar)+'</div></div></div></div>';
@@ -2820,6 +2821,7 @@ function vMes(){
   h+='<button data-ag2="vd" data-d="'+di+'" class="'+(di===hj?'hj ':'')+(di<hj?'pas ':'')+(l.length?'tem':'')+'" aria-label="'+d+(l.length?', '+l.length+(l.length===1?' serviço':' serviços'):'')+'"><b>'+d+(di===hj?'<small class="agmh">hoje</small>':'')+(vd?'<small class="agmv">R$ '+Math.round(vd).toLocaleString('pt-BR')+'</small>':'')+'</b><span>'+l.slice(0,4).map(function(o){return '<i class="st'+(COR[o.status]||'o')+'"></i>'}).join('')+'</span>'+(l.length>4?'<small>+'+(l.length-4)+'</small>':'')+(ch?'<div class="agmcs">'+ch+(l.length>3?'<small class="agmm">+'+(l.length-3)+' mais</small>':'')+'</div>':'')+'</button>'}
  h+='</div><div class="agm-leg"><span><i class="sta"></i>Pré-confirmado</span><span><i class="stc"></i>Confirmado</span><span><i class="ste"></i>Em execução</span><span><i class="stf"></i>Concluído</span><span><i class="sto"></i>Orçamento</span></div>';
  h+='<div class="note" style="text-align:left">'+n+(n===1?' serviço marcado':' serviços marcados')+' no mês · '+brl(tot)+'. Toque num dia para ver.</div>';
+ if(window.gesSaldoMes)h+=window.gesSaldoMes(MO);
  return h;
 }
 bar.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;AV=b.dataset.v;try{localStorage.setItem('tz-agv',AV)}catch(x){}render()});
@@ -2874,6 +2876,49 @@ botoes();render();
 </script>
 
 <script>
+/* ===== Saldo do mês: quanto entrou, quanto saiu, para onde foi (pizza) e como recebeu =====
+   Só usa o que já está lançado no Financeiro (recebimentos, taxas guardadas e despesas pagas). */
+(function(){
+if(!window.gesU||!window.gesPeriodo)return;
+var U=gesU,PAL=['#b08a40','#e8d29a','#d98b5f','#7fa7d9','#b48ad9','#5f8f7a','#c06c6c','#9aa0a6','#f3dc9b','#8a6a2f'];
+var FMN={pix:'Pix',dinheiro:'Dinheiro',debito:'Débito',credito:'Crédito'},FMC={pix:'#8fd6a3',dinheiro:'#e8d29a',debito:'#7fa7d9',credito:'#e0b85a'};
+function br(v){return 'R$ '+U.n2(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function pizza(fat,tit,cen){
+ var tot=fat.reduce(function(a,x){return a+x.v},0);if(tot<0.01)return '';
+ var R=42,C=2*Math.PI*R,ac=0,arcs=fat.map(function(x){var l=x.v/tot*C,a='<circle r="'+R+'" cx="55" cy="55" fill="none" stroke="'+x.c+'" stroke-width="16" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-ac).toFixed(2)+'" transform="rotate(-90 55 55)"><title>'+e(x.n)+': '+br(x.v)+'</title></circle>';ac+=l;return a}).join('');
+ return '<div class="smp"><h3>'+tit+'</h3><div class="smpw"><svg viewBox="0 0 110 110" role="img" aria-label="'+e(tit)+'"><circle r="'+R+'" cx="55" cy="55" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="16"/>'+arcs+
+  '<text x="55" y="52" text-anchor="middle" class="smt1">'+e(cen[0])+'</text><text x="55" y="66" text-anchor="middle" class="smt2">'+e(cen[1])+'</text></svg><ul>'+
+  fat.map(function(x){return '<li><i style="background:'+x.c+'"></i><span>'+e(x.n)+'</span><b>'+br(x.v)+'</b><small>'+Math.round(x.v/tot*100)+'%</small></li>'}).join('')+'</ul></div></div>';
+}
+window.gesSaldoMes=function(off){
+ var G=window.GES||{fin:[]},t=new Date(),a=new Date(t.getFullYear(),t.getMonth()+(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+1,0),de=iso(a),ate=iso(b),p=gesPeriodo(de,ate);
+ var cat={},fm={},h='';
+ (G.fin||[]).forEach(function(f){var d=f.dt||'';if(d<de||d>ate||f.pago===false)return;var v=+f.valor||0;
+  if(f.k==='d'){var c=f.cat||'Outros';cat[c]=(cat[c]||0)+v}
+  else if(f.k==='r'){var k=FMN[f.forma]?f.forma:'outro';fm[k]=(fm[k]||0)+v}});
+ var saiu=U.n2(p.tx+p.dpg),saldo=U.n2(p.rec-saiu),mx=Math.max(p.rec,saiu,1);
+ h+='<div class="card smes"><div class="smh"><small>Saldo do mês</small><b class="'+(saldo<0?'neg':'pos')+'">'+br(saldo)+'</b><span>o que entrou menos taxas e despesas pagas</span></div>';
+ if(p.rec<0.01&&saiu<0.01)return h+'<div class="note" style="text-align:left">Nada recebido nem pago neste mês ainda. Use o Receber nos serviços e lance as despesas no Financeiro.</div></div>';
+ h+='<div class="smb"><div><span>Entrou</span><i><em style="width:'+(p.rec/mx*100).toFixed(1)+'%;background:#8fd6a3"></em></i><b>'+br(p.rec)+'</b></div><div><span>Saiu</span><i><em style="width:'+(saiu/mx*100).toFixed(1)+'%;background:#d98b5f"></em></i><b>'+br(saiu)+'</b></div></div>';
+ if(p.des-p.dpg>=0.01)h+='<div class="note" style="text-align:left;margin:0 0 6px">Despesas ainda a pagar neste mês: '+br(p.des-p.dpg)+'.</div>';
+ var fat=[];if(p.tx>=0.01)fat.push({n:'Taxas da maquininha',v:p.tx,c:'#e0b85a'});
+ Object.keys(cat).sort(function(x,y){return cat[y]-cat[x]}).forEach(function(c,i){fat.push({n:c,v:cat[c],c:PAL[i%PAL.length]})});
+ if(saldo>=0.01)fat.push({n:'Sobrou',v:saldo,c:'#8fd6a3'});
+ h+=pizza(fat,'Para onde foi o dinheiro',[saldo>=0?Math.round(saldo/Math.max(p.rec,0.01)*100)+'%':'—',saldo>=0?'sobrou':'no vermelho']);
+ var fr=Object.keys(fm).filter(function(k){return fm[k]>=0.01}).map(function(k){return {n:FMN[k]||'Sem forma',v:fm[k],c:FMC[k]||'#9aa0a6'}});
+ h+=pizza(fr,'Como você recebeu',[br(p.rec).replace(',00',''),'recebido']);
+ var ws=[],d0=new Date(a);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ for(var d=new Date(d0);d<=b;d.setDate(d.getDate()+7)){var x=new Date(d),y=new Date(d);y.setDate(y.getDate()+6);var xi=iso(x)<de?de:iso(x),yi=iso(y)>ate?ate:iso(y),q=gesPeriodo(xi,yi);
+  ws.push({l:(+xi.slice(8))+'–'+(+yi.slice(8)),e:q.rec,s:U.n2(q.tx+q.dpg)})}
+ var wm=Math.max.apply(null,ws.map(function(w){return Math.max(w.e,w.s)}).concat([1]));
+ h+='<div class="smp"><h3>Semana a semana</h3><div class="smw">'+ws.map(function(w){return '<div title="Entrou '+br(w.e)+' · Saiu '+br(w.s)+'"><div class="bb"><i style="height:'+(w.e/wm*100).toFixed(1)+'%"></i><i class="s" style="height:'+(w.s/wm*100).toFixed(1)+'%"></i></div><span>'+w.l+'</span></div>'}).join('')+
+  '</div><div class="gsleg"><span><i style="background:#8fd6a3"></i>Entrou</span><span><i style="background:#d98b5f"></i>Saiu</span></div></div>';
+ return h+'</div>';
+};
+})();
+
 /* ===== Agenda: valores recebidos, forma de pagamento e taxas da maquininha =====
    Cada serviço mostra quanto já foi recebido e quanto falta. "Receber" lança a entrada no Financeiro,
    ligada ao orçamento, com a forma de pagamento e a taxa usada (a taxa fica guardada no lançamento). */
@@ -3550,6 +3595,13 @@ window.gesClique=function(a,id,b){
 @keyframes agpulso{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--exec) 18%,transparent)}}
 .agw-leg i{width:8px!important;height:8px!important;border-radius:50%!important}
 /* Dia */
+.smes{margin-top:12px}.smh{display:grid;gap:2px;margin-bottom:10px}.smh small{color:var(--muted);font-size:.78rem}.smh b{font-size:1.6rem;color:var(--gold2)}.smh b.neg{color:#e08a7a}.smh b.pos{color:#8fd6a3}.smh span{color:var(--muted);font-size:.74rem}
+.smb{display:grid;gap:8px;margin-bottom:10px}.smb>div{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;font-size:.82rem}.smb i{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.smb em{display:block;height:100%;border-radius:6px}.smb b{font-size:.82rem}
+.smp{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;margin-top:10px}.smp h3{font-size:.86rem;margin:0 0 8px;color:var(--gold2);font-weight:600;letter-spacing:.02em}
+.smpw{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.smpw svg{width:120px;height:120px}.smt1{fill:#f3dc9b;font-size:15px;font-weight:700}.smt2{fill:#999;font-size:8.5px}
+.smpw ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.smpw li{display:grid;grid-template-columns:10px 1fr auto;column-gap:6px;align-items:center;font-size:.76rem;line-height:1.2}.smpw li i{width:10px;height:10px;border-radius:3px}.smpw li b{font-weight:600}.smpw li small{grid-column:2/4;color:var(--muted);font-size:.68rem;margin-top:-2px}
+.smw{display:flex;align-items:flex-end;gap:8px;height:110px}.smw>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.smw .bb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}.smw .bb i{width:40%;max-width:16px;background:#8fd6a3;border-radius:4px 4px 0 0;min-height:2px}.smw .bb i.s{background:#d98b5f}.smw span{font-size:.66rem;color:var(--muted)}
+@media(max-width:360px){.smpw{grid-template-columns:1fr}.smpw svg{margin:auto}}
 .agrc{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 2px;font-size:.74rem;line-height:1.3;grid-column:1/-1}.agrc .rcok{color:#8fd6a3}.agrc .rcpa{color:var(--gold2)}.agrc .rcno{color:var(--muted)}.agrc .rcdt{flex:1 1 100%;color:var(--muted);font-size:.72rem}.agrc .rcdt b{color:#8fd6a3;font-weight:600}.agrc .agrcb{all:unset;cursor:pointer;margin-left:auto;padding:6px 14px!important;border:1px solid var(--gold)!important;border-radius:8px!important;background:rgba(201,162,75,.12)!important;color:var(--gold2)!important;font-size:.76rem!important;font-weight:600;flex:none!important;width:auto!important;height:auto!important;min-height:0!important}.agrcw{margin-bottom:10px}.agrcres{margin-top:0}#agx .agrcw{margin-top:8px}.agrcr{align-self:end;font-size:.85rem;color:var(--muted);padding-bottom:10px}.agrcr b{color:var(--gold2)}
 .agres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .agres>div{background:linear-gradient(180deg,#17171b,#111114);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}
