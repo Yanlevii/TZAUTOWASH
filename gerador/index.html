@@ -858,8 +858,8 @@ function itDesc(it){if(it.b)return itBr(it);var b=itBr(it),v=num(it.dv);return i
 function itFin(it){return Math.max(0,itBr(it)-itDesc(it))}
 /* Taxa de deslocamento: km (ida e volta ou total) × valor por km, com km grátis opcional. Valor por km e km grátis ficam salvos neste aparelho. */
 var DESL_RX=/^taxa de deslocamento/i;
-function kmCfg(){var c={v:2.5,g:0};try{var x=JSON.parse(localStorage.getItem('orc_km')||'{}');if(+x.v>0)c.v=+x.v;if(+x.g>=0)c.g=+x.g}catch(e){}return c}
-function kmSalva(k){try{localStorage.setItem('orc_km',JSON.stringify({v:num(k.v)||2.5,g:Math.max(0,num(k.g))}))}catch(e){}}
+function kmCfg(){var c={v:2.5,g:5};try{var x=JSON.parse(localStorage.getItem('orc_km')||'{}');if(+x.v>0)c.v=+x.v;if(x.g5&&+x.g>=0)c.g=+x.g}catch(e){}return c}
+function kmSalva(k){try{localStorage.setItem('orc_km',JSON.stringify({v:num(k.v)||2.5,g:Math.max(0,num(k.g)),g5:1}))}catch(e){}}
 function kmF(n){return String(Math.round(n*100)/100).replace('.',',')}
 function kmIni(it){if(!DESL_RX.test(it.n||''))return false;if(!it.km){var c=kmCfg();it.km={m:'iv',k:'',v:c.v,g:c.g}}return true}
 function kmConta(it){var k=it.km,km=num(k.k),tot=k.m==='iv'?km*2:km,g=Math.max(0,num(k.g)),cob=Math.max(0,tot-g),v=num(k.v);return {km:km,tot:tot,g:g,cob:cob,v:v,val:Math.round(cob*v*100)/100}}
@@ -907,7 +907,7 @@ function draw(){
   (KM?'<div class="g2"><div><label>Como informar</label><select data-ki="'+i+'" data-kk="m"><option value="iv">Km de ida (dobra pra volta)</option><option value="t">Km total (ida + volta)</option></select></div>'+
   '<div><label id="kml'+i+'">'+(it.km.m==='iv'?'Km de ida':'Km total')+'</label><input data-ki="'+i+'" data-kk="k" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ex.: 15"></div></div>'+
   '<div class="g2"><div><label>Valor por km (R$)</label><input data-ki="'+i+'" data-kk="v" type="number" min="0" step="0.01" inputmode="decimal"></div>'+
-  '<div><label>Km grátis</label><input data-ki="'+i+'" data-kk="g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></div></div>'+
+  '<div><label>Km grátis</label><input data-ki="'+i+'" data-kk="g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5"></div></div>'+
   '<div class="note" id="kmr'+i+'" style="text-align:left;margin:0 0 8px">'+kmRes(it)+'</div>':
   '<div class="g2"><div><label>'+(/por lugar/i.test(it.n||'')?'Lugares':'Quantidade')+'</label><input data-i="'+i+'" data-k="q" type="number" min="1" step="1" inputmode="numeric"></div>'+
   '<div><label>Preço unitário (R$)</label><input data-i="'+i+'" data-k="p" type="number" min="0" step="0.01" inputmode="decimal"></div></div>')+
