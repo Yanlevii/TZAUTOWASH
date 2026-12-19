@@ -749,13 +749,11 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261219p"></script>
+<script src="../dados.js?v=20261219q"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
-var EXTRAS=[
- {c:'Combos TZ',n:'TZ Proteção de Portas',sid:'combo-protecao-portas',p:150,d:['Limpeza e preparação das quinas e das conchas das maçanetas','Corte da película transparente na medida de cada peça','Aplicação nas quinas das 4 portas','Aplicação nas conchas das maçanetas das 4 portas','Acabamento das bordas e conferência final'].map(function(t,k){return (k+1)+'. '+t}).join('\n')+'\nCombo: de '+brl(300)+' por '+brl(150)+' (economia de '+brl(150)+'). Não inclui as soleiras.'}
-];
+var EXTRAS=[];
 /* Combos TZ: aplica os ajustes salvos no painel (preço, preço cheio, serviços, se aparece), guardados em tz-pub. */
 function combosDoPainel(){
  var o={};try{o=(JSON.parse(localStorage.getItem('tz-pub')||'{}')||{}).combos||{}}catch(e){}

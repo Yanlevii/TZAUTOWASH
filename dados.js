@@ -370,6 +370,16 @@ const CATEGORIAS = [
         beneficios: ['Proteção contra riscos leves', 'Redução do desgaste provocado pelo uso diário', 'Preservação da pintura nas áreas protegidas'],
       },
       {
+        id: 'tz-protecao-portas', fotoOferta: 't/p03',
+        etapas: ['Limpeza e preparação das quinas e das conchas das maçanetas', 'Corte da película transparente na medida de cada peça', 'Aplicação nas quinas das 4 portas', 'Aplicação nas conchas das maçanetas das 4 portas', 'Acabamento das bordas e conferência final (não inclui as soleiras)'],
+        oferta: 'Película transparente nas quinas e nas conchas das maçanetas das 4 portas, os pontos que mais lascam e riscam no dia a dia.', nome: 'TZ Proteção de Portas',
+        p: [['As 4 portas', 300, 150]],
+        destaques: ['Quinas das 4 portas', 'Conchas das 4 maçanetas'],
+        inclui: ['Aplicação nas quinas das 4 portas', 'Aplicação nas conchas das maçanetas das 4 portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
+        beneficios: ['Proteção contra lascas na quina quando a porta encosta', 'Menos marcas de unha e anel na concha da maçaneta', 'Preservação da pintura nas áreas protegidas'],
+        obs: ['Não inclui as soleiras.'],
+      },
+      {
         id: 'ppf-frontal', nome: 'PPF Frontal', nivel: 'Premium',
         etapas: ['Avaliação do veículo e da pintura', 'Lavagem e descontaminação das peças', 'Corte da película transparente na medida das peças da frente', 'Aplicação nas peças combinadas na avaliação', 'Acabamento das bordas e conferência final'],
         p: [['', 'Sob consulta']],
@@ -635,7 +645,7 @@ const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3, tax
   fotoOferta em um serviço escolhe a foto do card dele nas ofertas de Natal.
   oferta é a frase que explica o serviço no card da oferta; natal.nota explica o brinde.
 */
-const FOTOS_PROMO = ['t/f025', 't/f132', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005', 't/e88', 't/e87'];
+const FOTOS_PROMO = ['t/f025', 't/f132', 't/p03', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005', 't/e88', 't/e87'];
 
 /*
   Simulador de orçamento: serviços que combinam com cada serviço escolhido.
