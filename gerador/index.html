@@ -2492,7 +2492,7 @@ window.gesFq=fq;
 
 /* ---- financeiro ---- */
 var CATD=['Produtos e materiais','Combustível e deslocamento','Tráfego pago','Ferramentas e equipamentos','Ajudante e mão de obra','Repasse a parceiro','Aluguel e contas','Taxas e impostos','Alimentação','Outros'];
-var CATR=['Serviço','Diária','Uber','Venda de produto','Outros'];
+var CATR=['Serviço','Diária','Prestação de serviço','Uber','Venda de produto','Outros'];
 var FORMAS=[['pix','Pix'],['dinheiro','Dinheiro'],['debito','Débito'],['credito','Crédito']];
 function per(){
  var t=new Date(),y=t.getFullYear();
@@ -2509,7 +2509,7 @@ function vFin(){
  var ent=0,sai=0;G.fin.forEach(function(f){if(f.pago===false||f.dt<P.de||f.dt>P.ate)return;if(f.k==='r')ent+=liq(f);else sai+=+f.valor||0});
  h+='<div class="gsk">'+kpi('Entradas',brl(n2(ent)),'pos',p.tx>0?'já sem '+brl(p.tx)+' de taxas':'recebido')+kpi('Saídas',brl(n2(sai)),'neg','pago')+kpi('Saldo do período',brl(n2(ent-sai)),ent-sai<0?'neg':'')+
   kpi('A receber',brl(ar.reduce(function(a,x){return a+x.valor},0)),'',ar.length+' em aberto')+kpi('A pagar',brl(ap.reduce(function(a,f){return a+(+f.valor||0)},0)),'',ap.length+' em aberto')+kpi('Lucro líquido',brl(p.luc),p.luc<0?'neg':'pos','faturado menos despesas')+'</div>';
- h+='<div class="gsadd" style="margin-top:14px"><button class="sec" data-a="nr">+ Entrada</button><button class="sec" data-a="nd">+ Despesa</button></div>';
+ h+='<div class="gsadd" style="margin-top:14px"><button class="sec" data-a="nr">+ Entrada</button><button class="sec" data-a="nd">+ Despesa</button><button class="sec" data-a="nsa">+ Serviço avulso</button></div>';
  if(FORM)h+=form();
  h+='<div class="gstb"><button data-a="tf"'+(FT!=='pend'?' class="on"':'')+'>Fluxo de caixa</button><button data-a="tp"'+(FT==='pend'?' class="on"':'')+'>Pendências</button></div>';
  h+='<div class="card"><div class="gsl">'+(FT==='pend'?pend(ar,ap):fluxo(P))+'</div></div>';
@@ -2538,8 +2538,9 @@ function pend(ar,ap){
 function opt(l,v){return l.map(function(x){var k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return '<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(t)+'</option>'}).join('')}
 function form(){
  var f=FORM,r=f.k==='r';
- return '<div class="gsf" id="gsform"><b style="color:var(--g2)">'+(f.id&&findF(f.id)?'Editar ':'Nova ')+(r?'entrada':'despesa')+'</b>'+
- '<div><label>Descrição</label><input id="gfdesc" value="'+esc(f.desc||'')+'" placeholder="'+(r?'Ex.: venda de cera':'Ex.: shampoo automotivo 5 L')+'"></div>'+
+ return '<div class="gsf" id="gsform"><b style="color:var(--g2)">'+(f.id&&findF(f.id)?'Editar ':'Nova ')+(f.sa?'serviço avulso':r?'entrada':'despesa')+'</b>'+
+ (f.sa?'<div class="note" style="text-align:left">Para o que não é serviço do catálogo: diária numa estética, prestação de serviço, freela. Conta no faturamento e no recebimento do mês.</div>':'')+
+ '<div><label>Descrição</label><input id="gfdesc" value="'+esc(f.desc||'')+'" placeholder="'+(f.sa?'Ex.: diária na estética, prestação de serviço':r?'Ex.: venda de cera':'Ex.: shampoo automotivo 5 L')+'"></div>'+
  '<div class="g2"><div><label>Valor (R$)</label><input id="gfval" inputmode="decimal" value="'+(f.valor!=null&&f.valor!==''?String(f.valor).replace('.',','):'')+'"></div><div><label>Data</label><input type="date" id="gfdt" value="'+(f.dt||iso(Date.now()))+'"></div></div>'+
  '<div class="g2"><div><label>Categoria</label><select id="gfcat">'+opt(r?CATR:CATD,f.cat||(r?'Serviço':'Produtos e materiais'))+'</select></div>'+
  (r?'<div><label>Forma</label><select id="gffor">'+opt(FORMAS,f.forma||'pix')+'</select></div>':'<div><label>Situação</label><select id="gfpg">'+opt([['1','Pago'],['0','A pagar']],f.pago===false?'0':'1')+'</select></div>')+'</div>'+
@@ -2583,6 +2584,7 @@ window.gesCfg=function(){return G.cfg};
 window.gesAvalLink=function(o){var g=(G.cfg&&G.cfg.google)||{},l=g.avaliar||g.perfil,d=String(o&&o.tel||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);
  if(!l||!o||o.status!=='Executado'||d.length<10)return '';var n=String(o.cli||'').trim().split(/\s+/)[0];
  return 'https://wa.me/55'+d+'?text='+encodeURIComponent('Oi'+(n?', '+n:'')+'! Obrigado por confiar na TZ Auto Wash. Se puder, deixa sua avaliação no Google, ajuda muito: '+l)};
+window.gesNovoAvulso=function(){FORM={k:'r',cat:'Prestação de serviço',sa:1,forma:'pix'};ir('fin');var fm=$('gsform');if(fm){fm.scrollIntoView({block:'center'});var d=$('gfdesc');if(d)d.focus()}};
 window.gesU={put:put,del:del,render:render,toast:toast,nv:nv,n2:n2,fq:fq,taxa:taxa,liq:liq,ir:ir,kpi:kpi,opt:opt,recOrc:recOrc,mes:mes,periodo:periodo,MES:MES};
 
 /* ---- cliques ---- */
@@ -2596,6 +2598,7 @@ document.addEventListener('click',function(e){
  else if(a==='fr'){GV='fin';FT='pend';render()}
  else if(a==='ve'){ir('est')}
  else if(a==='tf'){FT='fluxo';render()}else if(a==='tp'){FT='pend';render()}
+ else if(a==='nsa'){window.gesNovoAvulso()}
  else if(a==='nr'||a==='nd'){FORM={k:a==='nr'?'r':'d'};render();var fm=$('gsform');if(fm)fm.scrollIntoView({block:'center'})}
  else if(a==='ef'){var f=findF(id);if(f){FORM=JSON.parse(JSON.stringify(f));render();$('gsform').scrollIntoView({block:'center'})}}
  else if(a==='fx'){FORM=null;render()}
@@ -2999,6 +3002,22 @@ function pizza(fat,tit,cen){
   '<text x="55" y="52" text-anchor="middle" class="smt1">'+e(cen[0])+'</text><text x="55" y="66" text-anchor="middle" class="smt2">'+e(cen[1])+'</text></svg><ul>'+
   fat.map(function(x){return '<li><i style="background:'+x.c+'"></i><span>'+e(x.n)+'</span><b>'+br(x.v)+'</b><small>'+Math.round(x.v/tot*100)+'%</small></li>'}).join('')+'</ul></div></div>';
 }
+/* Recebimento do mês: já recebido + previsto até o fim do mês (serviços marcados e feitos ainda não pagos, entradas a receber) */
+var PREVST=['Agendado','Confirmado','Em execução'];
+function previsto(G,de,ate,off,rec){
+ var hj=iso(new Date()),l=[],orcs=window.ORC||(typeof ORC!=='undefined'?ORC:[]);
+ if(off<0)return '';
+ orcs.forEach(function(o){var d=o.agd||o.dt||'',fz=o.status==='Executado';
+  if(!(PREVST.indexOf(o.status)>-1&&d>=de&&d<=ate)&&!(fz&&d<=ate&&(off===0||d>=de)))return;
+  var v=U.n2(cobraTZ(o)-U.recOrc(o.id));if(v>0.009)l.push({d:d,n:(o.cli||'Sem nome')+(fz?' · já feito, falta receber':o.status==='Agendado'?' · pré-confirmado':''),v:v})});
+ (G.fin||[]).forEach(function(f){var d=f.venc||f.dt||'';if(f.k!=='r'||f.pago!==false||d>ate||(off>0&&d<de))return;l.push({d:d,n:(f.desc||f.cat||'Entrada')+' · a receber',v:+f.valor||0})});
+ l.sort(function(a,b){return a.d<b.d?-1:1});
+ var pv=U.n2(l.reduce(function(a,x){return a+x.v},0)),fim=ate.slice(8)+'/'+ate.slice(5,7);
+ return '<div class="smpvh">Recebimento do mês</div><div class="smpv"><div><small>Já recebido</small><b>'+br(rec)+'</b></div><div><small>Previsto até '+fim+'</small><b>'+br(pv)+'</b></div><div class="ouro"><small>Total do mês</small><b>'+br(U.n2(rec+pv))+'</b></div></div>'+
+  (l.length?'<details class="smpvl"><summary>O que falta receber ('+l.length+')</summary>'+l.map(function(x){return '<div><span>'+(x.d?x.d.slice(8)+'/'+x.d.slice(5,7)+' · ':'')+e(x.n)+'</span><b>'+br(x.v)+'</b></div>'}).join('')+'</details>':'')+
+  '<button type="button" class="btn sm smsa" data-gsa="1">+ Serviço avulso</button>';
+}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-gsa]');if(b&&window.gesNovoAvulso)window.gesNovoAvulso()});
 window.gesSaldoMes=function(off){
  var G=window.GES||{fin:[]},t=new Date(),a=new Date(t.getFullYear(),t.getMonth()+(off||0),1),b=new Date(a.getFullYear(),a.getMonth()+1,0),de=iso(a),ate=iso(b),p=gesPeriodo(de,ate);
  var cat={},fm={},h='';
@@ -3007,7 +3026,8 @@ window.gesSaldoMes=function(off){
   else if(f.k==='r'){var k=FMN[f.forma]?f.forma:'outro';fm[k]=(fm[k]||0)+v}});
  var saiu=U.n2(p.tx+p.dpg),saldo=U.n2(p.rec-saiu),mx=Math.max(p.rec,saiu,1);
  h+='<div class="card smes"><div class="smh"><small>Saldo do mês</small><b class="'+(saldo<0?'neg':'pos')+'">'+br(saldo)+'</b><span>o que entrou menos taxas e despesas pagas</span></div>';
- if(p.rec<0.01&&saiu<0.01)return h+'<div class="note" style="text-align:left">Nada recebido nem pago neste mês ainda. Use o Receber nos serviços e lance as despesas no Financeiro.</div></div>';
+ h+=previsto(G,de,ate,off||0,p.rec);
+ if(p.rec<0.01&&saiu<0.01)return h+'<div class="note" style="text-align:left">Nada recebido nem pago neste mês ainda. Use o Receber nos serviços, o + Serviço avulso para diárias e prestação de serviço, e lance as despesas no Financeiro.</div></div>';
  h+='<div class="smb"><div><span>Entrou</span><i><em style="width:'+(p.rec/mx*100).toFixed(1)+'%;background:#8fd6a3"></em></i><b>'+br(p.rec)+'</b></div><div><span>Saiu</span><i><em style="width:'+(saiu/mx*100).toFixed(1)+'%;background:#d98b5f"></em></i><b>'+br(saiu)+'</b></div></div>';
  if(p.des-p.dpg>=0.01)h+='<div class="note" style="text-align:left;margin:0 0 6px">Despesas ainda a pagar neste mês: '+br(p.des-p.dpg)+'.</div>';
  var fat=[];if(p.tx>=0.01)fat.push({n:'Taxas da maquininha',v:p.tx,c:'#e0b85a'});
@@ -3702,6 +3722,7 @@ window.gesClique=function(a,id,b){
 @keyframes agpulso{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--exec) 18%,transparent)}}
 .agw-leg i{width:8px!important;height:8px!important;border-radius:50%!important}
 /* Dia */
+.smpvh{color:var(--muted);font-size:.78rem;margin:2px 0 6px}.smpv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.smpv>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;min-width:0}.smpv small{display:block;color:var(--muted);font-size:.68rem;line-height:1.2}.smpv b{font-size:.92rem;white-space:nowrap}.smpv .ouro b{color:var(--gold2)}.smpvl{font-size:.8rem;margin-bottom:8px}.smpvl summary{color:var(--gold2);cursor:pointer;padding:4px 0}.smpvl>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}.smpvl span{color:var(--muted);min-width:0}.smsa{margin:0 0 12px}
 .smes{margin-top:12px}.smh{display:grid;gap:2px;margin-bottom:10px}.smh small{color:var(--muted);font-size:.78rem}.smh b{font-size:1.6rem;color:var(--gold2)}.smh b.neg{color:#e08a7a}.smh b.pos{color:#8fd6a3}.smh span{color:var(--muted);font-size:.74rem}
 .smb{display:grid;gap:8px;margin-bottom:10px}.smb>div{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;font-size:.82rem}.smb i{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.smb em{display:block;height:100%;border-radius:6px}.smb b{font-size:.82rem}
 .smp{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;margin-top:10px}.smp h3{font-size:.86rem;margin:0 0 8px;color:var(--gold2);font-weight:600;letter-spacing:.02em}
