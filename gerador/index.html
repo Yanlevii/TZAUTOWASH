@@ -2445,7 +2445,7 @@ function vDash(){
  h+='<div class="gsmes"><button class="btn sm" data-a="m-1" aria-label="Mês anterior">‹</button><b>'+MES[m.d.getMonth()]+' '+m.d.getFullYear()+'</b><button class="btn sm" data-a="m1" aria-label="Próximo mês"'+(GM>=0?' disabled style="opacity:.3"':'')+'>›</button></div>';
  h+='<div class="gsk">'+kpi('Faturamento',brl(p.fat),'',p.n+(p.n===1?' serviço feito':' serviços feitos'))+kpi('Lucro líquido',brl(p.luc),p.luc<0?'neg':'pos','depois de despesas e taxas')+
   kpi('Despesas',brl(p.des),'',p.tx>0?'taxas de cartão '+brl(p.tx):'')+kpi('Ticket médio',brl(p.tick),'','por serviço')+
-  kpi('Recebido no mês',brl(p.rec))+kpi('A receber',brl(art),art>0?'neg':'',ar.length?ar.length+(ar.length===1?' pendência':' pendências'):'nada pendente')+'</div>';
+  kpi('Recebido no mês',brl(p.rec))+kpi('Serviços feitos sem pagar',brl(art),art>0?'neg':'',ar.length?ar.length+(ar.length===1?' pendência':' pendências'):'nada pendente')+'</div>';
  h+='<div class="card gsmeta">';
  if(meta>0){var pc=Math.min(100,p.fat/meta*100);h+='<div class="t"><span>Meta do mês</span><span><b>'+brl(p.fat)+'</b> de '+brl(meta)+' · '+Math.round(p.fat/meta*100)+'%</span></div><div class="gspb"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+(p.fat<meta&&GM===0?'<div class="note" style="text-align:left">Faltam '+brl(meta-p.fat)+'.</div>':'')}
  else h+='<div class="t"><span>Meta do mês</span><span>sem meta</span></div><button class="btn sm" data-a="cfg">Definir meta</button>';
@@ -3002,19 +3002,22 @@ function pizza(fat,tit,cen){
   '<text x="55" y="52" text-anchor="middle" class="smt1">'+e(cen[0])+'</text><text x="55" y="66" text-anchor="middle" class="smt2">'+e(cen[1])+'</text></svg><ul>'+
   fat.map(function(x){return '<li><i style="background:'+x.c+'"></i><span>'+e(x.n)+'</span><b>'+br(x.v)+'</b><small>'+Math.round(x.v/tot*100)+'%</small></li>'}).join('')+'</ul></div></div>';
 }
-/* Recebimento do mês: já recebido + previsto até o fim do mês (serviços marcados e feitos ainda não pagos, entradas a receber) */
+/* Recebimento do mês: já recebido + a receber até o fim do mês.
+   A receber = só serviços pré-confirmados, confirmados ou em execução, com data de hoje até o fim do mês, ainda não pagos,
+   mais entradas lançadas como "A receber". Orçamento solto, cancelado ou com data passada sem reagendar fica de fora. */
 var PREVST=['Agendado','Confirmado','Em execução'];
 function previsto(G,de,ate,off,rec){
  var hj=iso(new Date()),l=[],orcs=window.ORC||(typeof ORC!=='undefined'?ORC:[]);
  if(off<0)return '';
- orcs.forEach(function(o){var d=o.agd||o.dt||'',fz=o.status==='Executado';
-  if(!(PREVST.indexOf(o.status)>-1&&d>=de&&d<=ate)&&!(fz&&d<=ate&&(off===0||d>=de)))return;
-  var v=U.n2(cobraTZ(o)-U.recOrc(o.id));if(v>0.009)l.push({d:d,n:(o.cli||'Sem nome')+(fz?' · já feito, falta receber':o.status==='Agendado'?' · pré-confirmado':''),v:v})});
- (G.fin||[]).forEach(function(f){var d=f.venc||f.dt||'';if(f.k!=='r'||f.pago!==false||d>ate||(off>0&&d<de))return;l.push({d:d,n:(f.desc||f.cat||'Entrada')+' · a receber',v:+f.valor||0})});
+ var ini=de>hj?de:hj;
+ orcs.forEach(function(o){var d=o.agd||'',f=o.agf&&o.agf>d?o.agf:d;
+  if(PREVST.indexOf(o.status)<0||!d||d>ate||f<ini)return;
+  var v=U.n2(cobraTZ(o)-U.recOrc(o.id));if(v>0.009)l.push({d:d,n:(o.cli||'Sem nome')+(o.status==='Agendado'?' · pré-confirmado':o.status==='Em execução'?' · em execução':' · confirmado'),v:v})});
+ (G.fin||[]).forEach(function(f){var d=f.venc||f.dt||'';if(f.k!=='r'||f.pago!==false||f.orc||d>ate||(off>0&&d<de))return;l.push({d:d,n:(f.desc||f.cat||'Entrada')+' · a receber',v:+f.valor||0})});
  l.sort(function(a,b){return a.d<b.d?-1:1});
  var pv=U.n2(l.reduce(function(a,x){return a+x.v},0)),fim=ate.slice(8)+'/'+ate.slice(5,7);
- return '<div class="smpvh">Recebimento do mês</div><div class="smpv"><div><small>Já recebido</small><b>'+br(rec)+'</b></div><div><small>Previsto até '+fim+'</small><b>'+br(pv)+'</b></div><div class="ouro"><small>Total do mês</small><b>'+br(U.n2(rec+pv))+'</b></div></div>'+
-  (l.length?'<details class="smpvl"><summary>O que falta receber ('+l.length+')</summary>'+l.map(function(x){return '<div><span>'+(x.d?x.d.slice(8)+'/'+x.d.slice(5,7)+' · ':'')+e(x.n)+'</span><b>'+br(x.v)+'</b></div>'}).join('')+'</details>':'')+
+ return '<div class="smpvh">Recebimento do mês</div><div class="smpv"><div><small>Já recebido</small><b>'+br(rec)+'</b></div><div><small>A receber até '+fim+'</small><b>'+br(pv)+'</b></div><div class="ouro"><small>Total do mês</small><b>'+br(U.n2(rec+pv))+'</b></div></div>'+
+  (l.length?'<details class="smpvl"><summary>Agendados e confirmados a receber ('+l.length+')</summary>'+l.map(function(x){return '<div><span>'+(x.d?x.d.slice(8)+'/'+x.d.slice(5,7)+' · ':'')+e(x.n)+'</span><b>'+br(x.v)+'</b></div>'}).join('')+'</details>':'')+
   '<button type="button" class="btn sm smsa" data-gsa="1">+ Serviço avulso</button>';
 }
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-gsa]');if(b&&window.gesNovoAvulso)window.gesNovoAvulso()});
