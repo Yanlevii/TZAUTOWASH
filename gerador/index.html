@@ -51,6 +51,9 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 .sec{width:100%;margin-top:10px;background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:13px;font:inherit;letter-spacing:.06em;cursor:pointer}
 .empty{color:var(--muted);font-size:.88rem;text-align:center;padding:10px 0}
 .hf{display:grid;grid-template-columns:1fr 130px;gap:10px;margin-bottom:12px}
+.hchip{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}.hchip button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:.8rem}.hchip button.on{border-color:var(--gold);color:var(--gold2)}
+.hgrp{color:var(--gold2);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:16px 2px 8px}.hgrp:first-child{margin-top:4px}
+.hfal{font-size:.78rem;color:#e0a07a;margin-top:4px}.hfal.ab{color:var(--muted)}.hc.hinc{border-left-color:#e0a07a}
 .sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);margin-bottom:12px}
 .sum b{color:var(--gold2);font-weight:600}
 .hc{border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px;background:#0d0d0d}
@@ -726,9 +729,9 @@ header{position:relative}
 <div class="card" id="hbar"></div>
 <h2>Orçamentos salvos</h2>
 <div class="card">
-<div class="hf"><input id="hq" placeholder="Buscar cliente, placa ou nº"><select id="hfs"><option value="">Todos</option><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Em execução</option><option>Executado</option><option>Recusado</option></select></div>
+<div class="hf"><input id="hq" placeholder="Buscar cliente, carro, serviço ou nº"><select id="hfs"><option value="">Todos</option><option value="__ab">Em aberto</option><option value="__inc">Incompletos</option><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Em execução</option><option>Executado</option><option>Recusado</option></select></div>
 <div id="hprox"></div>
-<div class="sum" id="hsum"></div>
+<div class="hchip" id="hchip"></div><div class="sum" id="hsum"></div>
 <div id="hl"></div>
 <div class="note" id="hn">Carregando...</div>
 </div>
@@ -1080,6 +1083,14 @@ function fdia(d,h,longo){
  if(longo)return wd+', '+fd(d)+(h?' às '+h:'');
  return (df===0?'Hoje':df===1?'Amanhã':wd+', '+fd(d).slice(0,5))+(h?' · '+h:'');
 }
+/* lista de orçamentos: grupos por quando foi feito, em aberto e incompletos */
+function emAberto(o){return o.status==='Enviado'||o.status==='Aguardando autorização'}
+function falta(o){var l=[];if(!String(o.cli||'').trim())l.push('nome');if(!String(o.tel||'').trim())l.push('telefone');if(!String(o.vei||'').trim())l.push('veículo');if(!(o.itens||[]).length)l.push('serviço');else if(!(+o.total>0)&&!(+o.vint>0))l.push('preço');return l}
+function diaCri(o){return o.criado?iso(o.criado):(o.dt||'')}
+function grupo(c){if(!c)return 'Sem data';var d=new Date(c),h=new Date();h.setHours(0,0,0,0);var d0=new Date(d);d0.setHours(0,0,0,0);var df=Math.round((h-d0)/864e5),sw=(h.getDay()+6)%7;
+ if(df<=0)return 'Hoje';if(df===1)return 'Ontem';if(df<=sw)return 'Esta semana';if(df<=sw+7)return 'Semana passada';
+ var M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return M[d.getMonth()].replace(/^./,function(x){return x.toUpperCase()})+(d.getFullYear()!==h.getFullYear()?' de '+d.getFullYear():'')}
+function quando(o){if(!o.criado)return 'em '+fd(o.dt);var d=new Date(o.criado),g=grupo(o.criado),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);return g==='Hoje'?'hoje às '+hm:g==='Ontem'?'ontem às '+hm:'em '+fd(iso(o.criado))}
 function renderHist(){
  var q=norm($('hq').value),f=$('hfs').value,S=STS;
  var cnt={},fech=0;S.forEach(function(k){cnt[k]=0});
@@ -1087,18 +1098,26 @@ function renderHist(){
  $('hsum').innerHTML=ORC.length?S.filter(function(k){return cnt[k]}).map(function(k){return esc(k)+': <b>'+cnt[k]+'</b>'}).join('')+'<span>Fechado: <b>'+brl(fech)+'</b></span>':'';
  var hj=hojeIso(),px=ORC.filter(function(o){return o.agd&&o.agd>=hj&&(o.status==='Agendado'||o.status==='Confirmado')}).sort(function(a,b){return (a.agd+(a.agh||'')).localeCompare(b.agd+(b.agh||''))});
  $('hprox').innerHTML=px.length?'<div class="hprox"><h4>Próximos serviços</h4>'+px.slice(0,6).map(function(o){return '<button data-op="'+esc(o.id)+'"><span>'+esc(o.cli||'Sem nome')+(o.vei?' · '+esc(o.vei):'')+'</span><b>'+esc(fdia(o.agd,o.agh))+(o.status==='Agendado'?' (a confirmar)':'')+'</b></button>'}).join('')+'</div>':'';
- var ag=f==='Agendado'||f==='Confirmado';
+ var ag=f==='Agendado'||f==='Confirmado',nab=ORC.filter(emAberto).length,ninc=ORC.filter(function(o){return falta(o).length&&o.status!=='Recusado'}).length;
+ $('hchip').innerHTML=[['','Todos'],['__ab','Em aberto · '+nab],['__inc','Incompletos · '+ninc]].map(function(c){return '<button type="button" data-hch="'+c[0]+'"'+(f===c[0]?' class="on"':'')+'>'+c[1]+'</button>'}).join('');
+ [].forEach.call($('hchip').querySelectorAll('[data-hch]'),function(b){b.onclick=function(){$('hfs').value=b.dataset.hch;renderHist()}});
  var l=ORC.slice().sort(function(a,b){return ag?(a.agd||'9').localeCompare(b.agd||'9'):(b.criado||0)-(a.criado||0)}).filter(function(o){
-  return (!f||o.status===f)&&(!q||norm([o.num,o.cli,o.vei,o.tel].join(' ')).indexOf(q)>-1)});
+  var okf=!f||(f==='__ab'?emAberto(o):f==='__inc'?falta(o).length&&o.status!=='Recusado':o.status===f);
+  return okf&&(!q||norm([o.num,o.cli,o.vei,o.tel,(o.itens||[]).map(function(x){return x.n}).join(' ')].join(' ')).indexOf(q)>-1)});
+ var gAnt='';
  $('hl').innerHTML=l.length?l.map(function(o){
+  var g=ag?'':grupo(o.criado),gh=g&&g!==gAnt?'<div class="hgrp">'+esc(g)+'</div>':'';gAnt=g||gAnt;return gh+card(o)}).join('')
+  :'<div class="empty">'+(ORC.length?'Nenhum orçamento encontrado.':'Nenhum orçamento salvo ainda. Ao gerar o PDF, ele é salvo aqui.')+'</div>';
+ function card(o){
   var ops=S.slice();if(ops.indexOf(o.status)<0)ops.unshift(o.status);
   var temAg=['Aguardando autorização','Agendado','Confirmado'].indexOf(o.status)>-1||o.agd;
-  return '<div class="hc"><div class="hh"><b>Nº '+esc(o.num)+' · '+esc(o.cli||'Sem nome')+'</b><span>'+brl(valorInt(o))+'</span></div>'+
-  '<small>'+esc([o.vei,'orçado em '+fd(o.dt)].filter(Boolean).join(' · '))+'</small>'+
+  var fl=o.status==='Recusado'?[]:falta(o);
+  return '<div class="hc'+(fl.length?' hinc':emAberto(o)?' hab':'')+'"><div class="hh"><b>Nº '+esc(o.num)+' · '+esc(o.cli||'Sem nome')+'</b><span>'+brl(valorInt(o))+'</span></div>'+
+  '<small>'+esc([o.vei,'feito '+quando(o)].filter(Boolean).join(' · '))+'</small>'+
+  (fl.length?'<div class="hfal">Falta: '+esc(fl.join(', '))+'</div>':emAberto(o)?'<div class="hfal ab">Sem resposta do cliente ainda</div>':'')+
   (temAg?'<div class="hag">'+(o.agd?'<b>'+esc(fdia(o.agd,o.agh))+'</b>':'Data do serviço:')+'<input type="date" data-ag="'+esc(o.id)+'" value="'+esc(o.agd||'')+'" aria-label="Data do serviço"></div>':'')+
   '<div class="ha"><select class="'+stc(o.status)+'" data-st="'+esc(o.id)+'">'+ops.map(function(k){return '<option'+(k===o.status?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select>'+
-  '<button data-op="'+esc(o.id)+'">Abrir</button><button data-du="'+esc(o.id)+'">Duplicar</button><button class="del" data-de="'+esc(o.id)+'">Excluir</button></div></div>'}).join('')
-  :'<div class="empty">'+(ORC.length?'Nenhum orçamento encontrado.':'Nenhum orçamento salvo ainda. Ao gerar o PDF, ele é salvo aqui.')+'</div>';
+  '<button data-op="'+esc(o.id)+'">Abrir</button><button data-du="'+esc(o.id)+'">Duplicar</button><button class="del" data-de="'+esc(o.id)+'">Excluir</button></div></div>'}
  [].forEach.call($('hl').querySelectorAll('[data-ag]'),function(e){e.onchange=function(){mudarData(e.dataset.ag,e.value)}});
  [].forEach.call($('hprox').querySelectorAll('[data-op]'),function(e){e.onclick=function(){abrir(e.dataset.op,false)}});
  [].forEach.call($('hl').querySelectorAll('[data-st]'),function(e){e.onchange=function(){mudarStatus(e.dataset.st,e.value)}});
