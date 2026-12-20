@@ -2191,7 +2191,8 @@ async function importar(d){
     if(!lsSet(a)||!cliLsSet(c))throw new Error('Sem espaço no navegador');
     ORC=a;CLI=c;renderHist();proxNum();
    }
-   $('bkm').textContent='Importei '+no+(no===1?' orçamento':' orçamentos')+' e '+nc+(nc===1?' cliente.':' clientes.');
+   var nf=ok.filter(function(o){return o.tipo==='fin'}).length;
+   $('bkm').textContent=no||nc||!nf?'Importei '+no+(no===1?' orçamento':' orçamentos')+' e '+nc+(nc===1?' cliente.':' clientes.')+(nf?' E '+nf+(nf===1?' lançamento no financeiro.':' lançamentos no financeiro.'):''):'Lancei '+nf+(nf===1?' entrada no financeiro.':' entradas no financeiro.');
    return true;
   }catch(e){$('bkm').textContent='Não foi possível importar: '+((e&&(e.message||e.code))||e);return false}
 }
@@ -2205,7 +2206,7 @@ async function decodificar(t){
 }
 function importarPendente(){
  if(!PEND||(!COL&&!LOCAL))return;var t=PEND;PEND=null;try{sessionStorage.removeItem('tz-imp')}catch(e){}
- decodificar(t).then(importar).then(function(ok){if(ok){aba('ag');var e=document.createElement('div');e.className='toast';e.textContent=$('bkm').textContent+' Já estão na sua agenda.';document.body.appendChild(e);setTimeout(function(){e.remove()},7000)}})
+ decodificar(t).then(importar).then(function(ok){if(ok){var so=$('bkm').textContent.indexOf('Lancei')===0;if(so&&window.gesIr)gesIr('fin');else aba('ag');var e=document.createElement('div');e.className='toast';e.textContent=$('bkm').textContent+(so?' Confira no Financeiro.':' Já estão na sua agenda.');document.body.appendChild(e);setTimeout(function(){e.remove()},7000)}})
   .catch(function(){$('bkm').textContent='Não consegui abrir os dados desse link.'});
 }
 
@@ -2610,7 +2611,7 @@ function salvarForm(){
  var o=Object.assign({},findF(f.id)||{},{tipo:'fin',id:f.id||('f'+Date.now()),k:f.k,desc:$('gfdesc').value.trim(),valor:n2(v),dt:$('gfdt').value||iso(Date.now()),cat:$('gfcat').value,pago:$('gfpg').value!=='0',venc:$('gfvenc').value||''});
  if(f.orc)o.orc=f.orc;
  if(f.repasseOrc)o.repasseOrc=f.repasseOrc;
- if(f.k==='r'){var at=$('gfate')&&$('gfate').value;if(at&&at>o.dt){o.ate=at;o.dias=faixa(o.dt,at).filter(function(k){return !(f.off||{})[k]});if(!o.dias.length){m.textContent='Deixe pelo menos um dia marcado.';return}}else{delete o.ate;delete o.dias}
+ if(f.k==='r'){var at=$('gfate')&&$('gfate').value;if(at&&at>o.dt){o.ate=at;o.dias=faixa(o.dt,at).filter(function(k){return !(f.off||{})[k]});if(!o.dias.length){m.textContent='Deixe pelo menos um dia marcado.';return}}else if(f.ate){delete o.ate;delete o.dias}
   o.forma=$('gffor').value;o.parc=Math.max(1,parseInt($('gfpar').value,10)||1);if(o.tx!=null&&(o.forma!==f.forma||o.parc!==(+f.parc||1)))delete o.tx}
  if(f.orc){var o2=find(f.orc),fal=n2(cobraTZ(o2)-recOrc(f.orc)+(findF(f.id)&&findF(f.id).pago!==false?+findF(f.id).valor:0));if(o.valor>fal+0.009){m.textContent='Esse orçamento só tem '+brl(fal)+' para receber.';return}}
  FORM=null;put(o).then(function(){toast(f.k==='r'?'Entrada salva.':'Despesa salva.')});
