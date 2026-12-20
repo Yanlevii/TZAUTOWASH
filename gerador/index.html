@@ -3941,5 +3941,138 @@ if(typeof abrir==='function'){var ab=abrir;abrir=function(){var r=ab.apply(this,
 })();
 </script>
 <!-- fim painel-facil-v1 -->
+<!-- agenda-google-v1: o painel manda os agendamentos pro Google Agenda (pedido do Yan, 20/12/2026). Para desfazer: apagar este bloco até "fim agenda-google-v1". -->
+<style id="agenda-google-v1-css">
+#gcal ol{margin:8px 0 10px 18px;padding:0;color:var(--fg);font-size:.85rem;line-height:1.45}
+#gcal input{margin:6px 0 8px}
+#gcal .gcst{margin:8px 0;color:var(--fg)}
+#gcal .gcst.ok{color:#7fe0a0}
+#gcal .gcst.er{color:#ff8a80}
+#gcal .row2{margin-top:6px}
+</style>
+<script id="agenda-google-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var on=$('nvon');if(!on)return;
+var STS_AG=['Agendado','Confirmado','Em execução','Executado'];
+var COR={'Agendado':'5','Confirmado':'10','Em execução':'9','Executado':'8'};
+var LH='tz-gcal-h',LS='tz-gcal-st';
+function cfg(){var c=(window.GES&&GES.cfg)||{};return c.gcal||{}}
+function d10(ms){var d=new Date(ms-3*36e5);return d.toISOString().slice(0,10)} /* data em Fortaleza (UTC-3, sem horário de verão) */
+function mais1(s){var d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function evs(){
+ var de=d10(Date.now()-864e5),l=[];
+ (window.ORC||[]).forEach(function(o){
+  if(!o||!o.id||!/^\d{4}-\d{2}-\d{2}$/.test(o.agd||'')||STS_AG.indexOf(o.status)<0)return;
+  var ate=(o.agf&&o.agf>o.agd)?o.agf:o.agd;if(ate<de)return;
+  var it=o.itens||[],svc=it.filter(function(x){return x&&!x.km&&x.n}).map(function(x){return String(x.n).trim()}),km=it.filter(function(x){return x&&x.km&&x.d})[0];
+  var tit=[String(o.cli||'').trim()||'Cliente',String(o.vei||'').trim()].filter(Boolean).join(' · ');
+  var desc=[svc.join(', '),o.status+(o.num?' · Nº '+o.num:'')].filter(Boolean).join('\n');
+  var x={id:o.id,titulo:tit.slice(0,200),desc:desc.slice(0,1500),loc:km?String(km.d).slice(0,200):'',cor:COR[o.status]||''};
+  if(/^\d{2}:\d{2}$/.test(o.agh||'')){x.dia=false;x.ini=o.agd+'T'+o.agh+':00-03:00';x.fim=ate>o.agd?ate+'T18:00:00-03:00':new Date(Date.parse(x.ini)+2*36e5).toISOString()}
+  else{x.dia=true;x.ini=o.agd;x.fim=mais1(ate)}
+  x.h=hash(JSON.stringify(x));l.push(x);
+ });
+ l.sort(function(a,b){return a.id<b.id?-1:1});return {de:de,ev:l};
+}
+var snapOk=false,tm=null,rodando=false,denovo=false;
+function st(t,cls){try{localStorage.setItem(LS,JSON.stringify({t:t,c:cls||'',em:Date.now()}))}catch(e){}pintar()}
+async function sync(forca){
+ var c=cfg();if(!c.url||!c.k||!window.COL||!snapOk)return;
+ if(rodando){denovo=true;return}
+ var p=evs(),h=hash(c.url+JSON.stringify(p));
+ if(!forca&&localStorage.getItem(LH)===h)return;
+ rodando=true;
+ try{
+  var r=await fetch(c.url,{method:'POST',body:JSON.stringify({k:c.k,op:'sync',de:p.de,ev:p.ev})});
+  var j=await r.json();
+  if(!j||!j.ok)throw new Error(j&&j.erro==='chave'?'o código do Google está diferente do painel. Copie o código de novo e cole no Google.':'resposta estranha do Google.');
+  localStorage.setItem(LH,h);
+  st('Ligado. '+p.ev.length+(p.ev.length===1?' agendamento':' agendamentos')+' na agenda "'+(j.cal||'TZ Auto Wash')+'".','ok');
+ }catch(e){st('Não consegui mandar pro Google: '+((e&&e.message)||e)+' Tento de novo na próxima mudança.','er')}
+ finally{rodando=false;if(denovo){denovo=false;agendar()}}
+}
+function agendar(){clearTimeout(tm);tm=setTimeout(function(){sync(false)},2500)}
+/* Toda mudança na agenda passa pelo renderHist; o snapshot da nuvem só vale quando não veio do cache (evita apagar eventos com dados velhos). */
+if(typeof renderHist==='function'){var _rh=renderHist;renderHist=function(){var r=_rh.apply(this,arguments);try{agendar()}catch(e){}return r}}
+if(typeof aplicarSnap==='function'){var _ap=aplicarSnap;aplicarSnap=function(s){try{if(s&&s.metadata&&!s.metadata.fromCache)snapOk=true}catch(e){}var r=_ap.apply(this,arguments);try{agendar()}catch(e){}return r}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)agendar()});
+function codigo(k){
+ return ["/* TZ Auto Wash: recebe os agendamentos do painel e coloca na agenda \"TZ Auto Wash\" do Google. */",
+ "const CHAVE = '"+k+"';",
+ "const NOME = 'TZ Auto Wash';",
+ "function agenda_() {",
+ "  const p = PropertiesService.getScriptProperties();",
+ "  let c = p.getProperty('cal') && CalendarApp.getCalendarById(p.getProperty('cal'));",
+ "  if (!c) {",
+ "    c = CalendarApp.getCalendarsByName(NOME)[0] || CalendarApp.createCalendar(NOME, { color: CalendarApp.Color.YELLOW });",
+ "    c.setTimeZone('America/Fortaleza');",
+ "    p.setProperty('cal', c.getId());",
+ "  }",
+ "  return c;",
+ "}",
+ "function teste() { Logger.log('Agenda pronta: ' + agenda_().getName()); }",
+ "function doGet() { return saida_({ ok: true, app: 'tz-agenda' }); }",
+ "function doPost(e) {",
+ "  const b = JSON.parse(e.postData.contents);",
+ "  if (b.k !== CHAVE) return saida_({ ok: false, erro: 'chave' });",
+ "  const trava = LockService.getScriptLock(); trava.waitLock(25000);",
+ "  try {",
+ "    const c = agenda_(), de = new Date(b.de + 'T00:00:00-03:00'), ate = new Date(de.getTime() + 400 * 864e5);",
+ "    const tem = {}, quer = {}; let n = 0;",
+ "    c.getEvents(de, ate).forEach(function (ev) { const id = ev.getTag('tz'); if (id) (tem[id] = tem[id] || []).push(ev); });",
+ "    (b.ev || []).forEach(function (x) {",
+ "      quer[x.id] = 1; const l = tem[x.id] || [];",
+ "      if (l.length === 1 && l[0].getTag('h') === x.h) return;",
+ "      l.forEach(function (ev) { ev.deleteEvent(); });",
+ "      const op = { description: x.desc || '', location: x.loc || '' };",
+ "      const ev = x.dia",
+ "        ? c.createAllDayEvent(x.titulo, new Date(x.ini + 'T12:00:00-03:00'), new Date(x.fim + 'T12:00:00-03:00'), op)",
+ "        : c.createEvent(x.titulo, new Date(x.ini), new Date(x.fim), op);",
+ "      ev.setTag('tz', x.id); ev.setTag('h', x.h); if (x.cor) ev.setColor(x.cor); n++;",
+ "    });",
+ "    Object.keys(tem).forEach(function (id) { if (!quer[id]) tem[id].forEach(function (ev) { ev.deleteEvent(); n++; }); });",
+ "    return saida_({ ok: true, n: n, cal: c.getName() });",
+ "  } finally { trava.releaseLock(); }",
+ "}",
+ "function saida_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }"].join('\n');
+}
+function chave(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+function salvarG(g){var c=Object.assign({},(window.GES&&GES.cfg)||{id:'config',tipo:'cfg'},{tipo:'cfg',id:'config',gcal:g});return window.gesPut?gesPut(c):Promise.reject(new Error('Gestão não carregou'))}
+var box=document.createElement('details');box.className='nvr';box.id='gcal';
+box.innerHTML='<summary>Google Agenda (widget no iPhone)</summary>'+
+ '<p class="gcst" id="gcst"></p>'+
+ '<ol><li>Toque em <b>Copiar código</b>.</li><li>Abra <b>script.google.com</b> com a conta do Google Agenda, toque em <b>Novo projeto</b>, apague o que tiver e cole.</li><li>Salve, depois <b>Implantar &gt; Nova implantação &gt; App da Web</b>. Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>. Implantar e autorizar.</li><li>Copie o link do App da Web e cole aqui embaixo.</li></ol>'+
+ '<button class="btn sm" id="gcc">Copiar código</button>'+
+ '<input id="gcu" placeholder="Link do App da Web (termina em /exec)" autocomplete="off" inputmode="url">'+
+ '<div class="row2"><button class="sec" id="gcs">Salvar e mandar agora</button><button class="sec del" id="gcx">Desligar</button></div>';
+on.appendChild(box);
+function pintar(){
+ var c=cfg(),e=$('gcst'),s={};try{s=JSON.parse(localStorage.getItem(LS)||'{}')}catch(x){}
+ if(!e)return;
+ if(!c.url){e.className='gcst';e.textContent='Desligado. Cada agendamento do painel pode ir sozinho pro Google Agenda, numa agenda "TZ Auto Wash".';}
+ else{e.className='gcst '+(s.c||'');e.textContent=s.t||'Ligado. Mando na próxima mudança.'}
+ if(c.url&&$('gcu')&&!$('gcu').value)$('gcu').value=c.url;
+ $('gcx').hidden=!c.url;
+}
+$('gcc').onclick=function(){
+ var c=cfg(),b=this,k=c.k||chave(),p=c.k?Promise.resolve():salvarG(Object.assign({},c,{k:k}));
+ p.then(function(){var t=codigo(k);return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()})
+  .then(function(){b.textContent='Código copiado'})
+  .catch(function(){var pre=document.createElement('pre');pre.textContent=codigo(k);b.after(pre);b.textContent='Copie o código abaixo'});
+};
+$('gcs').onclick=function(){
+ var u=$('gcu').value.trim(),c=cfg();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)){st('Esse link não parece o do App da Web. Ele começa com https://script.google.com/macros/s/ e termina em /exec.','er');return}
+ if(!c.k){st('Toque em Copiar código primeiro e cole o código no Google.','er');return}
+ st('Mandando...','');salvarG(Object.assign({},c,{url:u})).then(function(){setTimeout(function(){sync(true)},300)});
+};
+$('gcx').onclick=function(){var c=cfg();salvarG({k:c.k}).then(function(){try{localStorage.removeItem(LH);localStorage.removeItem(LS)}catch(e){}$('gcu').value='';pintar()})};
+pintar();
+window.tzGcal={evs:evs,sync:sync,codigo:codigo};
+})();
+</script>
+<!-- fim agenda-google-v1 -->
 </body>
 </html>
