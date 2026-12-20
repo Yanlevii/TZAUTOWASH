@@ -2348,6 +2348,9 @@ function lsG(){try{localStorage.setItem('tz-ges',JSON.stringify(G))}catch(e){}}
 function n2(v){return Math.round((+v||0)*100)/100}
 function nv(v){var s=String(v==null?'':v).replace(/[^0-9,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');var n=parseFloat(s);return isFinite(n)?n:0}
 function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},4000)}
+function toastDesf(t,fn){var e=document.createElement('div');e.className='toast';e.textContent=t+' ';var b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.style.cssText='margin-left:10px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;padding:3px 10px;font-weight:700';b.onclick=function(){e.remove();fn()};e.appendChild(b);document.body.appendChild(e);setTimeout(function(){e.remove()},8000)}
+/* conta a pagar fora das pendências: excluída pelo botão ou ligada a serviço cancelado */
+function despFora(f){if(!f||f.k!=='d')return false;if(f.disp)return true;if(f.pago!==false||!f.repasseOrc)return false;var o=find(f.repasseOrc);return !!o&&o.status==='Recusado'}
 window.GES=G;
 /* ---- salvar / apagar (Firestore quando logado; navegador como reserva) ---- */
 function put(o){
@@ -2404,7 +2407,7 @@ function repassePendente(o){
  return findF(id)?null:{id:id,k:'d',repasseOrc:o.id,cat:'Repasse a parceiro',desc:'Repasse Nº '+o.num+(o.repasse.nome?' · '+o.repasse.nome:''),valor:repasseValor(o),dt:dOrc(o),pago:false};
 }
 function aPagar(){
- return G.fin.filter(function(f){return f.k==='d'&&f.pago===false})
+ return G.fin.filter(function(f){return f.k==='d'&&f.pago===false&&!despFora(f)})
   .concat(ORC.map(repassePendente).filter(Boolean)).sort(function(a,b){return (a.venc||a.dt||'').localeCompare(b.venc||b.dt||'')});
 }
 function periodo(de,ate){
@@ -2412,7 +2415,7 @@ function periodo(de,ate){
  var av=0,rec=0,tx=0,des=0,dpg=0,trf=0;
  G.fin.forEach(function(f){var d=f.dt||'';if(d<de||d>ate)return;var v=+f.valor||0;
   if(f.k==='r'){if(!f.orc)av+=v;if(f.pago!==false){rec+=v;tx+=v-liq(f)}}
-  else if(f.k==='d'){des+=v;if(f.pago!==false)dpg+=v;if(f.cat==='Tráfego pago')trf+=v}});
+  else if(f.k==='d'&&!despFora(f)){des+=v;if(f.pago!==false)dpg+=v;if(f.cat==='Tráfego pago')trf+=v}});
  fat+=av;
  return {n:fe.length,fat:n2(fat),serv:n2(fat-av),rec:n2(rec),tx:n2(tx),des:n2(des),dpg:n2(dpg),trf:n2(trf),luc:n2(fat-tx-des),tick:fe.length?n2((fat-av)/fe.length):0};
 }
@@ -2531,7 +2534,7 @@ function pend(ar,ap){
  });
  ap.forEach(function(f){
   var previsto=f.repasseOrc&&!findF(f.id);
-  h+='<div class="gsi wrap"><div class="tx"><b>'+esc(f.desc||f.cat||'Despesa')+'</b><small>'+(previsto?'Repasse previsto · ':'A pagar · vence ')+fd(f.venc||f.dt).slice(0,5)+'</small></div><span class="v d">'+brl(+f.valor||0)+'</span><div class="ac">'+(previsto?'<button data-a="frp" data-id="'+esc(f.repasseOrc)+'">Lançar repasse</button>':'<button class="ok" data-a="pg" data-id="'+f.id+'">Paguei</button><button data-a="ef" data-id="'+f.id+'">Editar</button>')+'</div></div>';
+  h+='<div class="gsi wrap"><div class="tx"><b>'+esc(f.desc||f.cat||'Despesa')+'</b><small>'+(previsto?'Repasse previsto · ':'A pagar · vence ')+fd(f.venc||f.dt).slice(0,5)+'</small></div><span class="v d">'+brl(+f.valor||0)+'</span><div class="ac">'+(previsto?'<button data-a="frp" data-id="'+esc(f.repasseOrc)+'">Lançar repasse</button>':'<button class="ok" data-a="pg" data-id="'+f.id+'">Paguei</button><button data-a="ef" data-id="'+f.id+'">Editar</button>')+'<button data-a="fdis" data-id="'+esc(f.id)+'" data-o="'+esc(previsto?f.repasseOrc:'')+'">Excluir</button></div></div>';
  });
  return h;
 }
@@ -2607,6 +2610,12 @@ document.addEventListener('click',function(e){
  else if(a==='frp'){var f=repassePendente(find(id));if(!f)return;FORM=Object.assign(f,{dt:iso(Date.now())});render();$('gsform').scrollIntoView({block:'center'})}
  else if(a==='rt'){var o=find(id);if(!o||cobraTZ(o)<=recOrc(o.id))return;put({tipo:'fin',id:'f'+Date.now(),k:'r',orc:o.id,desc:'Nº '+(o.num||'')+' · '+(o.cli||''),valor:n2(cobraTZ(o)-recOrc(o.id)),dt:iso(Date.now()),cat:'Serviço',forma:'pix',parc:1,pago:true}).then(function(){toast('Recebimento salvo como Pix. Toque em Editar no fluxo para mudar a forma.')})}
  else if(a==='rp'){var o3=find(id);if(!o3)return;FORM={k:'r',orc:o3.id,desc:'Nº '+(o3.num||'')+' · '+(o3.cli||''),cat:'Serviço',forma:'pix',dt:iso(Date.now())};render();$('gsform').scrollIntoView({block:'center'})}
+ else if(a==='fdis'){
+  if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='Toque de novo para excluir';return}
+  var oid=b.dataset.o,ant=findF(id);
+  if(oid){var rp=repassePendente(find(oid));if(!rp)return;var nv2=Object.assign(rp,{tipo:'fin',disp:true,dispEm:iso(Date.now())});put(nv2).then(function(){toastDesf('Conta excluída das pendências.',function(){var z=findF(nv2.id);if(z)del(z).then(function(){toast('Conta voltou para as pendências.')})})})}
+  else if(ant){var bk=JSON.parse(JSON.stringify(ant));put(Object.assign({},ant,{disp:true,dispEm:iso(Date.now())})).then(function(){toastDesf('Conta excluída das pendências.',function(){put(bk).then(function(){toast('Conta voltou para as pendências.')})})})}
+ }
  else if(a==='pg'){var h=findF(id);if(h){var x=Object.assign({},h,{pago:true,dt:iso(Date.now())});put(x).then(function(){toast(x.k==='r'?'Marcado como recebido.':'Marcado como pago.')})}}
  else if(a==='cs'){salvarCfg()}
  else if(a==='ipf'){var IP={gcdeb:1.37,gccred:3.15,gcp2:5.39,gcp3:6.12,gcp4:6.85,gcp5:7.57,gcp6:8.28,gcp7:8.99,gcp8:9.69,gcp9:10.38,gcp10:11.06,gcp11:11.74,gcp12:12.40};Object.keys(IP).forEach(function(k){var e=$(k);if(e)e.value=String(IP[k].toFixed(2)).replace('.',',')});var e2=$('gcparc');if(e2&&!nv(e2.value))e2.value='6,12';toast('Taxas preenchidas. Confira e toque em Salvar ajustes.')}
