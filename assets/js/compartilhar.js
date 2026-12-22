@@ -8,7 +8,7 @@
   var BASE = document.querySelector('base') ? document.baseURI : location.href;
   var url = function (p) { return new URL(p, BASE).href; };
   var EMP = typeof EMPRESA === 'object' && EMPRESA ? EMPRESA : { nome: 'TZ Auto Wash', telefone: '(85) 9 9655-8272', instagram: 'tzautowash', whatsapp: '5585996558272' };
-  var SITE = 'yanlevii.github.io/TZAUTOWASH';
+  var SITE = 'tzautowash.com.br';
   var OURO = '#d8b062', OURO2 = '#f2d79b', OURO3 = '#a98337', TXT = '#f4f2ee', MUT = '#b3aea5';
   var FT = "'Barlow Condensed', 'Arial Narrow', sans-serif", FI = "Inter, system-ui, sans-serif";
   var FORMATOS = { story: { w: 1080, h: 1920, nome: 'Story' }, post: { w: 1080, h: 1350, nome: 'Conversa e post' } };
@@ -290,8 +290,10 @@
   }
 
   /* ---------- Folha de compartilhar ---------- */
-  var css = '.tzc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid rgba(216,176,98,.45);background:transparent;color:#f2d79b;font:600 14px/1.1 Inter,system-ui,sans-serif;cursor:pointer}'
-    + '.tzc-btn:hover{background:rgba(216,176,98,.1)}.tzc-btn svg{width:18px;height:18px}'
+  var css = '.tzc-btn{position:absolute;top:12px;right:12px;z-index:3;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(7,7,8,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2d79b;cursor:pointer;transition:background .25s,border-color .25s}'
+    + '.tzc-btn:hover{background:rgba(216,176,98,.28);border-color:rgba(216,176,98,.7)}.tzc-btn svg{width:18px;height:18px}'
+    /* Card sem foto: o texto do alto deixa espaço para o botão. */
+    + '.card:not(.com-fotos):not(.combo-card)>:is(.selos,.kicker,h3){padding-right:44px}'
     + '.tzc{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);display:flex;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}'
     + '.tzc-p{width:100%;max-width:520px;max-height:94vh;overflow:auto;background:#111113;border:1px solid rgba(216,176,98,.3);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));color:#f4f2ee;font:15px/1.4 Inter,system-ui,sans-serif}'
     + '@media(min-width:700px){.tzc{align-items:center}.tzc-p{border-radius:22px}}'
@@ -302,7 +304,7 @@
     + '.tzc-prev{display:flex;justify-content:center;align-items:center;min-height:240px;background:#070708;border-radius:14px;margin-bottom:12px;overflow:hidden}.tzc-prev img{display:block;max-width:100%;max-height:52vh;border-radius:10px}'
     + '.tzc-acoes{display:grid;gap:8px}.tzc-acoes button{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#17171a;color:#f4f2ee;font:600 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}'
     + '.tzc-acoes svg{width:20px;height:20px;flex:none}.tzc-acoes .tzc-pri{background:linear-gradient(90deg,#f2d79b,#d8b062 55%,#a98337);color:#111;border:0;font-weight:700}.tzc-acoes button:disabled{opacity:.5}'
-    + '.tzc-cat{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(216,176,98,.55);background:rgba(216,176,98,.08);color:#f2d79b;font:600 14px/1.1 Inter,system-ui,sans-serif;cursor:pointer}.tzc-cat:hover{background:rgba(216,176,98,.16)}.tzc-cat svg{width:18px;height:18px}'
+    + '.tzc-cat-p{margin-top:6px!important}.tzc-cat{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:#b3aea5;font:500 14px/1.1 Inter,system-ui,sans-serif;cursor:pointer;transition:color .25s}.tzc-cat:hover{color:#f2d79b}.tzc-cat svg{width:17px;height:17px;color:#d8b062}'
     + '.tzc-info{margin:-4px 0 12px;color:#b3aea5;font-size:14px}.tzc-varias{justify-content:flex-start;gap:10px;overflow-x:auto;padding:10px;scroll-snap-type:x mandatory}.tzc-varias img{flex:none;scroll-snap-align:center;max-width:78%}.tzc-varias img:only-child{margin:auto;max-width:100%}'
     + '.tzc-msg{min-height:20px;margin-top:10px;color:#b3aea5;font-size:13px;text-align:center}';
   var ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
@@ -602,15 +604,14 @@
     };
   }
 
-  /* ---------- Botão em cada card ---------- */
+  /* ---------- Botão em cada card: só o ícone, no canto de cima ---------- */
   function colocar(raiz) {
     Array.prototype.forEach.call((raiz || document).querySelectorAll('article.oferta, article.card'), function (art) {
       if (art.querySelector('.tzc-btn') || !art.querySelector('h3') || !art.querySelector('.precos')) return;
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'tzc-btn';
-      b.innerHTML = ICO + 'Compartilhar<span class="sr">: ' + txt(art.querySelector('h3')).replace(/[<>&]/g, '') + '</span>';
-      var alvo = art.querySelector('.oferta-acoes');
-      if (alvo) alvo.appendChild(b); else art.appendChild(b);
+      b.type = 'button'; b.className = 'tzc-btn'; b.title = 'Compartilhar';
+      b.innerHTML = ICO + '<span class="sr">Compartilhar: ' + txt(art.querySelector('h3')).replace(/[<>&]/g, '') + '</span>';
+      art.appendChild(b);
     });
     /* Catálogo inteiro: um botão no topo de cada categoria e das ofertas de Natal */
     Array.prototype.forEach.call((raiz || document).querySelectorAll('section[data-cat], section#natal'), function (sec) {

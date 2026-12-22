@@ -8,6 +8,8 @@
       'Sob orçamento' → texto
   Linha de preço: [rótulo, preço, preçoNatal, condiçãoNatal]
   oculto: true  → não vira card nem serviço principal; só aparece como adicional (ex.: corrente da moto).
+  foraNoNatal: true → o combo sai do site enquanto a campanha de Natal estiver no ar (a oferta de Natal tem o mesmo conteúdo por menos)
+                e volta sozinho quando ela acaba. No gerador de orçamentos ele continua disponível.
   opcional: 'id' → caixinha discreta no card para incluir esse adicional no pedido pelo WhatsApp.
   Brindes de Natal (natal.inclui) entram no desconto: o "De" mostra o preço do serviço + o valor dos brindes.
   Ex.: Polimento Técnico R$ 499 + Fusso Coat R$ 100 = de R$ 599 por R$ 380. Preço "a partir de" conta pelo mínimo.
@@ -32,6 +34,10 @@ const EMPRESA = {
             ficam fora do ar até a data ser corrigida.
 */
 const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
+
+/* Perfil no Google: aparece no topo e nos depoimentos. O que estiver salvo no painel (tela Site) vale mais do que isto aqui.
+   perfil: página da TZ no Google Maps. avaliar: link que já abre a caixa de escrever a avaliação (termina em /review). */
+const GOOGLE = { perfil: 'https://maps.app.goo.gl/QRhtW2Kx672pR6yo8', avaliar: 'https://g.page/r/CeQ6n00FW2XCEBM/review', nota: 5, qtd: 11 };
 
 // Rótulos de veículo (o formulário usa estes rótulos para escolher o preço certo).
 const HS = 'Hatch e sedan';
@@ -78,14 +84,14 @@ const CATEGORIAS = [
     notas: ['Valores sujeitos a avaliação prévia do veículo.', 'Os combos não se somam às ofertas de Natal: vale o desconto do combo ou o da oferta.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'combo-brilho-plus', combo: true, nome: 'TZ Brilho Plus', lema: 'Brilho renovado, pintura protegida.', foto: 't/f101',
+        id: 'combo-brilho-plus', combo: true, foraNoNatal: true, nome: 'TZ Brilho Plus', lema: 'Brilho renovado, pintura protegida.', foto: 't/f101',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Aplicação da Fusso Coat'],
         p: [[HS, 449], [SUV, 499], [CAM, 599]], cheio: [599, 699, 799],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Proteção com Fusso Coat'],
         jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso'],
       },
       {
-        id: 'combo-ceramic', combo: true, destaque: 'Destaque', nome: 'TZ Ceramic', lema: 'Brilho intenso e proteção cerâmica duradoura.', foto: 't/f117',
+        id: 'combo-ceramic', combo: true, foraNoNatal: true, destaque: 'Destaque', nome: 'TZ Ceramic', lema: 'Brilho intenso e proteção cerâmica duradoura.', foto: 't/f117',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Limpeza dos resíduos do polimento e preparação da superfície', 'Aplicação do vitrificador na pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Tempo de cura e orientação dos cuidados'],
         p: [[HS, 999], [SC, 1199]], cheio: [1249, 1449],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
@@ -100,7 +106,7 @@ const CATEGORIAS = [
         obs: ['Mesmo valor para todos os portes.'],
       },
       {
-        id: 'combo-full-protection', combo: true, destaque: 'Mais completo', nome: 'TZ Full Protection', lema: 'Proteção avançada para quem exige mais.', foto: 't/f121',
+        id: 'combo-full-protection', combo: true, destaque: 'Mais completo', nome: 'TZ Full Protection', lema: 'Proteção avançada para quem exige mais.', foto: 't/f122',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Limpeza dos resíduos do polimento e preparação da superfície', 'Aplicação do vitrificador na pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Aplicação do PPF nas soleiras, nas conchas das maçanetas e nas quinas das portas', 'Aplicação do PPF na tela da multimídia', 'Tempo de cura e orientação dos cuidados'],
         p: [[HS, 1399], [SC, 1599]], cheio: [2049, 2249],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'PPF nas soleiras', 'PPF nas conchas das maçanetas', 'PPF nas quinas das portas', 'PPF na tela da multimídia'],
@@ -108,7 +114,7 @@ const CATEGORIAS = [
         obs: ['Não inclui PPF na carroceria inteira, só nas áreas listadas.'],
       },
       {
-        id: 'combo-novo-de-novo', combo: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
+        id: 'combo-novo-de-novo', combo: true, foraNoNatal: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
         etapas: ['Aspiração completa do interior', 'Higienização dos bancos: produto pra soltar a sujeira, escovação com escova na parafusadeira e extração', 'Higienização do teto', 'Higienização dos carpetes e do porta-malas', 'Limpeza dos acabamentos internos e sanitização', 'Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Aplicação da Fusso Coat'],
         /* cheio: higienização completa (a partir de 300) + teto (a partir de 100) + polimento técnico (499/599/699) + Fusso Coat (100). */
         p: [[HS, 749], [SUV, 899], [CAM, 999]], cheio: [999, 1099, 1199],

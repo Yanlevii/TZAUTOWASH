@@ -8,7 +8,7 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
 - `gerenciar.html`: área da equipe com o gerador de orçamento em PDF (seção abaixo).
 - `assets/`: imagens, fontes (`fonts/`, licença OFL) e o jsPDF (`js/`, licença MIT).
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `.nojekyll`: arquivos de publicação.
-- `polimento/`, `vitrificacao/`, `ppf/`, `higienizacao/`: páginas próprias de cada serviço, geradas a partir do `index.html` por `tools/paginas.js`. Não edite essas cópias: depois de mudar o `index.html`, rode `node tools/paginas.js` (também atualiza o `sitemap.xml`).
+- `polimento/`, `vitrificacao/`, `ppf/`, `higienizacao/`, `lavagem/`, `pelicula/`, `sofa/`, `motos/`: páginas próprias de cada serviço, geradas a partir do `index.html` por `tools/paginas.js`. Não edite essas cópias: depois de mudar o `index.html`, rode `node tools/paginas.js` (também atualiza o `sitemap.xml`).
 
 ## Tarefa
 
@@ -29,7 +29,7 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
 - Não acumular descontos. O Pix vale apenas para o PPF Kit Básico (R$ 349).
 - Não publicar valor fixo para remoção de pelos de animais.
 - Não prometer remoção total de riscos, manchas ou defeitos.
-- Fotos: nenhuma placa legível e nenhuma marca que não seja a da TZ Auto Wash. Isso inclui emblemas de montadoras, logos de outros estúdios e rótulos de produtos. Toda foto nova precisa passar por essa checagem antes de entrar no site.
+- Fotos: nenhuma placa legível e nenhuma marca de outra estética ou empresa para quem o dono prestou serviço (inclusive na blusa). Marcas de produtos e nomes de lojas ao fundo podem aparecer. Toda foto nova precisa passar por essa checagem antes de entrar no site.
 
 ## Campanha de Natal (`dados.js`, objeto `CAMPANHA`)
 
@@ -38,39 +38,39 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
   - Vazio: as ofertas ficam no ar, sem data exibida.
   - Data passada: as ofertas saem do ar sozinhas.
   - Formato errado ou data inexistente (ex.: `'31/12/2026'`, `'2026-02-30'`): as ofertas saem do ar e um aviso aparece no console. Preferimos esconder a oferta a deixá-la no ar sem prazo.
+- `foraNoNatal: true` num combo tira o combo do site enquanto a campanha estiver no ar e devolve sozinho depois. Hoje: TZ Brilho Plus, TZ Ceramic e TZ Novo de Novo, que têm o mesmo conteúdo das ofertas de Natal por um preço maior. No gerador de orçamentos eles continuam disponíveis.
 
 ## Imagens (`assets/`)
 
-Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e proporção.
-
 | Arquivo | Uso | Tamanho |
 |---|---|---|
-| `porsche-1`, `porsche-2`, `porsche-3` (`.webp` e `.jpg`) | Fotos de fundo do topo, em sequência | 960 × 1280 (a 2 tem 960 × 1130) |
-| `galeria-1.jpg` a `galeria-7.jpg` | Faixa "Trabalhos da TZ". A 1 e a 2 também são o fundo dos cards de destaque de Vitrificação e PPF (`CAT_FOTO` no `index.html`) | 480 × 640 |
-| `logo-tz.svg` | Monograma TZ sozinho, para usar fora do site (redes, impressos). É o mesmo desenho do menu e do rodapé | vetor, 120 × 100 |
-| `favicon.svg` | Ícone da aba do navegador: TZ branco e prata sobre quadrado preto | vetor |
-| `tz-icone.png` | Ícone da tela inicial do celular (`apple-touch-icon`) e reserva do favicon | 180 × 180 |
+| `hero-1` (`.webp`, `.jpg`) | Porsche do topo da página inicial | 960 × 1280 |
+| `hero-1-fosco.webp` | A mesma foto sem os reflexos da pintura, usada só na abertura (seção Animações). Se a `hero-1` mudar, refazer esta no mesmo enquadramento ou tirar o `data-fosco` do `.hero-slide` (aí o efeito escurece a própria foto) | 960 × 1280 |
+| `fotos/cat/<categoria>` | Capa de cada card de "Escolha o serviço". `pelicula` é uma ilustração, porque ainda não há foto do serviço | 540 × 720 (`adicionais`: 720 × 460) |
+| `videos/cat/<categoria>.mp4` | Vídeo curto dos cards, sem som, até ~270 KB (lista em `CAT_CLIPE`, no `index.html`) | 360 × 480, ~4 s |
+| `fotos/farol-antes`, `fotos/farol-depois` (e `-m`, para celular) | Comparador de antes e depois. É o mesmo farol, com as duas fotos alinhadas | 1000 × 1000 e 640 × 640 |
+| `fotos/t/`, `videos/t/` | Fotos e vídeos dos serviços (`MIDIA_CAT`), das ofertas, dos combos e de "Trabalhos" | 720 × 960 / 540 × 960 |
+| `logo-tz.svg`, `favicon.svg`, `tz-icone.png` | Monograma para uso fora do site, ícone da aba e ícone da tela inicial | vetor / 180 × 180 |
 
-- A 1ª foto do topo carrega com a página (`fetchpriority="high"`). As outras são criadas pelo script depois do carregamento, a partir de `data-foto` (nome do arquivo sem extensão).
-- O enquadramento de cada foto do topo fica no `style` de cada `.hero-slide`:
-  - `--pos`: enquadramento no computador;
-  - `--pos-m`: enquadramento no celular e no tablet;
-  - `--origem`: ponto para onde o zoom lento caminha.
+- **Nenhuma foto se repete na página inicial.** Antes de usar uma foto em outra parte dela, conferir se já não aparece.
+- O enquadramento da foto do topo fica no `style` do `.hero-slide`: `--pos` (computador), `--pos-m` (celular e tablet) e `--origem` (ponto para onde o zoom lento caminha).
 
-## Catálogo de serviços (Carro, Moto e categorias)
+## Página inicial (versão de 22/12/2026)
 
-- Em vez de mostrar todas as categorias uma embaixo da outra, a área "Serviços e preços" pede primeiro o veículo (Carro ou Moto) e depois a categoria. Só a categoria escolhida aparece embaixo; as outras ficam no HTML com `hidden`.
-- Categorias com `destaque: true` em `dados.js` (hoje Vitrificação e PPF) aparecem primeiro, em cards grandes com foto e o selo "Destaque". As outras aparecem em cards pequenos com ícone. Os veículos vêm do campo `veiculo` de cada categoria; um veículo com uma categoria só (Moto) mostra direto os serviços.
-- Ao abrir o site, aparece a primeira categoria em destaque (Vitrificação).
-- Qualquer link para uma categoria ou para um serviço (menu, cards de Natal, `#svc-...`) mostra a categoria certa antes de rolar até ela. Um endereço aberto com `#ppf` ou `#svc-ppf-kit-basico` também funciona, assim como o botão voltar do navegador.
-- No fim de cada categoria, o botão "Ver outras categorias" volta para a escolha.
-- Na impressão, todas as categorias aparecem.
+- Ordem: topo, garantias, fitas, **Escolha o serviço** (`#servicos` / `#categorias`), ofertas de Natal, pacotes do painel, combos (`#combosHome`), antes e depois (`#teste`), 8 etapas, últimos serviços, trabalhos, quem faz, depoimentos, como funciona, orçamento, dúvidas (com as condições de atendimento dobradas) e chamada final.
+- "Nem todo risco sai no polimento" (`#camadas`, com `data-so-pagina`) só aparece na página de polimento.
+- **Primeira tela do celular:** título e "Monte seu orçamento" sempre visíveis sem rolar, mesmo com a faixa de cookies aberta. As medidas estão no `estilo.css` (`--bloco`, `--aviso` e `--alto`). Se o texto do topo crescer, ajustar o `--bloco`.
+- Ofertas, pacotes e combos usam `faixaHTML()`: grade no computador (os últimos cards dividem a linha, sem card sozinho) e faixa que desliza no celular, com setas e contador.
+- Preços: `.linha` é uma grade (rótulo, valor e botão "+"). No celular, o valor antigo fica em cima do novo.
+- Compartilhar: só um ícone no canto de cada card (`assets/js/compartilhar.js`).
+- Google: nota no topo e nos depoimentos. O padrão está em `GOOGLE` (`dados.js`) e o painel tem prioridade. Se os dois links vierem trocados, o site e o painel corrigem: o de avaliar termina em `/review`.
+- Orçamento: a barra de baixo (`.orc-pe`) mostra sempre o total, ou "a partir de" quando algum item tem valor inicial, e o botão de enviar.
+- Cookies: faixa fina com Aceitar e Recusar. O Meta Pixel só carrega depois do aceite. O texto completo abre em "Saiba mais" e em "Cookies e privacidade", no rodapé.
 
-## Visual (versão de dez/2026)
+## Visual
 
 - Fontes: Barlow Condensed (títulos, caixa alta), Inter (texto) e Poppins 600 (só no "AUTO WASH" da logo). Hospedadas em `assets/fonts`.
 - Preto, prata e dourado. O dourado é um degradê (`--grad-ouro`) usado em botões principais, destaques de título e detalhes.
-- Seções, em ordem: topo com fotos e números, faixa de garantias, fitas diagonais com os serviços, Natal, catálogo, "O brilho que a luz revela" (comparação 50/50 desenhada em canvas, marcada como simulação), "Nem todo risco sai no polimento" (camadas da pintura, textos em `RISCOS`), polimento técnico em 8 etapas (`ETAPAS_POLIMENTO`), trabalhos, como funciona, orçamento, dúvidas, chamada final e rodapé com a marca grande vazada.
 - Os números do topo: a quantidade de serviços é contada do `dados.js`; "até 3 anos" vem da vitrificação TZ Protection.
 
 ## Área da equipe (`gerenciar.html`)
@@ -99,8 +99,12 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e proporção.
 
 ## Animações
 
-- Topo: fotos em sequência (7 s cada) com zoom lento e barras de progresso, entrada do texto em cascata, brilho no destaque dourado do título e reflexo no botão principal. As barras e o botão de pausa ficam centralizados embaixo da foto (longe do botão do WhatsApp); até 960 px, logo abaixo do menu.
-- Página: blocos e cards aparecem ao rolar, cards sobem no hover, faixa da galeria corre sozinha (para com o mouse em cima), neve na seção de Natal (uma vez, menos de 5 s), pulso no botão do WhatsApp (2 vezes), sombra e linha de progresso no menu.
+- Gosto do dono: animação sim, exagero não. Nada de fotos passando sozinhas.
+- Topo, uma vez por abertura: o carro aparece fosco, uma luz atravessa a tela e a pintura acende, com um brilho rápido em três pontos (`data-brilhos`, em pixels da foto). Depois, uma faixa de luz suave passa a cada 9 s.
+- Cards de serviço: entram apagados e acendem um a um quando aparecem. No celular, um vídeo por vez, uma vez só; no computador, com o mouse em cima. Nada baixa com economia de dados, internet lenta, animações pausadas ou menos movimento pedido no aparelho.
+- Antes e depois: arrastar em qualquer ponto da foto (ou setas do teclado). A linha faz um movimento de dica uma vez.
+- 8 etapas: a linha acende conforme a página rola (vertical no celular, horizontal no computador).
+- Página: blocos aparecem ao rolar, neve na seção de Natal (uma vez, menos de 5 s), pulso no botão do WhatsApp (2 vezes), sombra e linha de progresso no menu.
 - Acessibilidade, que precisa ser mantida:
   - Quem pede menos movimento no sistema não vê animação nenhuma. Tudo depende da classe `anima` no `<html>`, ligada pelo script do `<head>`. Sem ela, a galeria vira uma faixa com rolagem lateral.
   - Botões de pausa no topo e na galeria param tudo o que se repete (exigência WCAG 2.2.2). A escolha fica salva no navegador (`localStorage`, chave `tz-animacoes`).
@@ -109,23 +113,22 @@ Para trocar uma foto, substitua o arquivo mantendo o mesmo nome e proporção.
 - As fotos do topo terminam 24 px antes do fim do topo (`.hero-fundo { bottom: 24px }`) e as máscaras usam `mask-repeat: no-repeat`. As duas coisas são de propósito. Sem elas, aparece uma linha fina embaixo da foto em telas com escala de 125% ou 150%.
 - O formulário abre o WhatsApp em outra aba. Se o navegador bloquear e a página estiver dentro de uma moldura (iframe), aparece o link "Abrir a conversa com a mensagem pronta" logo abaixo do botão.
 
-## Antes de publicar
+## Publicação
 
-- Com o endereço final em mãos, trocar `SEU-ENDERECO` no `<head>` do `index.html` (canonical, og:url, og:image já prontos e comentados), no `robots.txt` e no `sitemap.xml`. A imagem de compartilhamento é `assets/og-tz.jpg` (1200 × 630).
+- Endereço: `https://tzautowash.com.br` (arquivo `CNAME`), publicado pelo GitHub Pages a partir da branch `main`. O endereço está em `index.html` (canonical, og:url, og:image), `tools/paginas.js` (`SITE`), `robots.txt`, `assets/js/compartilhar.js`, `gerador/index.html` e `README.md`.
+- Ao mudar `estilo.css`, `dados.js` ou `compartilhar.js`, trocar o `?v=` no `index.html`, no `gerador/index.html` e no `404.html`, e rodar `node tools/paginas.js`.
+- O login do painel é com Google (Firebase): o domínio precisa estar em Authentication > Configurações > Domínios autorizados.
 - O número do WhatsApp fica em `EMPRESA` (`dados.js`). Ele também aparece fixo no `index.html` (texto do `<noscript>`, mensagem de falha ao carregar os dados, `href` iniciais dos botões e o link alternativo do formulário, `zapAltLink`). Se o número mudar, atualizar esses pontos também.
 
-## Testes já feitos
+## O que testar depois de mexer
 
-- 26 cards de serviço e 4 cards de Natal, com os 6 preços promocionais e os 2 destaques. Conferido que cada preço "de" e "por", cada tamanho de veículo, o "no Pix", os brindes e as observações aparecem nos cards de Natal.
-- Formulário: todos os tipos de veículo e serviços, com adicionais.
-- Campanha ligada, desligada, com data passada e com data inválida. A data definida (31/12/2026) aparece na seção de Natal.
-- Larguras de 320, 360, 375, 414, 768, 1024, 1107, 1280 e 1440 px sem rolagem lateral, em todas as categorias.
-- Gerador de PDF: itens do catálogo por tipo de veículo, Natal, desconto, PDF de 2 páginas com condições, histórico.
-- Catálogo: troca Carro/Moto, cards de categoria, links do menu, "Ver detalhes" do Natal, "Ver outras categorias" e endereço com `#svc-...` mostram a categoria certa e rolam até ela, abaixo da barra.
-- Menu no computador e no celular: abre, fecha com Esc, fecha ao clicar fora e fecha ao escolher um link (que rola até a seção certa, abaixo da barra).
-- Barra sem fundo no topo (sem linha embaixo) e translúcida ao rolar.
-- Pausa das animações e modo sem animação.
-- Nenhum erro no console.
+- Celular (360 × 640 e 390 × 664): título e botão de orçamento na primeira tela, com e sem a faixa de cookies.
+- Larguras de 320 a 1440 px sem rolagem lateral e sem texto cortado, na inicial e nas 8 páginas de serviço.
+- Campanha de Natal ligada, no último dia e depois da data: as ofertas somem e os 3 combos voltam sozinhos.
+- Orçamento: total na barra de baixo, valor "a partir de", envio com campo faltando e mensagem do WhatsApp.
+- Comparador com o dedo, o mouse e o teclado; faixas com o dedo e com as setas.
+- Links com `#svc-...` nas páginas de serviço param no card certo, abaixo da barra.
+- Pausa das animações, menos movimento no sistema e nenhum erro no console.
 
 ## Painel comercial antigo (tarefa separada, só se o dono pedir)
 

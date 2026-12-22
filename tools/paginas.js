@@ -5,7 +5,7 @@
    <html data-pagina="categoria"> (o script mostra só aquela categoria), outro título, descrição e foto do topo,
    e sem as seções que não têm a ver com o serviço. Sem dependências: só Node. */
 const fs = require('fs'), path = require('path');
-const RAIZ = path.join(__dirname, '..'), SITE = 'https://yanlevii.github.io/TZAUTOWASH/';
+const RAIZ = path.join(__dirname, '..'), SITE = 'https://tzautowash.com.br/';
 const PAGINAS = [
   { pasta: 'polimento', cat: 'polimentos', nome: 'Polimento', foto: 't/f135', pos: '35% 62%',
     titulo: 'Polimento automotivo a domicílio em Fortaleza | TZ Auto Wash',
@@ -180,7 +180,8 @@ for (const p of PAGINAS) {
   s = troca(s, '</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`, 'head');
   s = troca(s, '<a class="marca" href="#inicio"', '<a class="marca" href="./"', 'marca');
   s = troca(s, /<div class="topo-atalhos">[\s\S]*?<\/div>/, `<div class="topo-atalhos"><a href="./">Início</a><a href="#sobre">O que é</a><a href="#${p.cat}">Preços</a><a href="#perguntas">Dúvidas</a></div>`, 'atalhos');
-  if (p.foto) s = troca(s, /(<div class="hero-slide ativo" style=")[^"]*(">\s*<picture>)<source type="image\/webp" srcset="assets\/hero-1\.webp"><img src="assets\/hero-1\.jpg" alt="" width="960" height="1280"/,
+  /* data-fosco e data-brilhos são da foto da página inicial; sem eles, o topo escurece a própria foto para fazer o efeito do brilho. */
+  if (p.foto) s = troca(s, /(<div class="hero-slide ativo" style=")[^"]*" data-fosco="[^"]*" data-brilhos="[^"]*(">\s*<picture>)<source type="image\/webp" srcset="assets\/hero-1\.webp"><img src="assets\/hero-1\.jpg" alt="" width="960" height="1280"/,
     `$1--pos:${p.pos};--pos-m:${p.pos};--origem:50% 50%$2<source type="image/webp" srcset="assets/fotos/${p.foto}.webp"><img src="assets/fotos/${p.foto}.jpg" alt="" width="720" height="960"`, 'hero foto');
   s = troca(s, /<h1><span class="l">[^<]*<\/span> <span class="l l2">[^<]*<\/span> <span class="l l3">[^<]*<\/span><\/h1>/,
     `<h1><span class="l">${esc(p.h1[0])}</span> <span class="l l2">${esc(p.h1[1])}</span> <span class="l l3">${esc(p.h1[2])}</span></h1>`, 'h1');

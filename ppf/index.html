@@ -9,9 +9,9 @@
 <meta name="description" content="PPF kit básico, frontal, full ou localizado em Fortaleza: película transparente contra riscos leves e o desgaste do uso diário. Veja o que inclui e os preços.">
 <meta name="theme-color" content="#070708">
 <meta name="color-scheme" content="dark">
-<link rel="canonical" href="https://yanlevii.github.io/TZAUTOWASH/ppf/">
-<meta property="og:url" content="https://yanlevii.github.io/TZAUTOWASH/ppf/">
-<meta property="og:image" content="https://yanlevii.github.io/TZAUTOWASH/assets/og-tz.jpg">
+<link rel="canonical" href="https://tzautowash.com.br/ppf/">
+<meta property="og:url" content="https://tzautowash.com.br/ppf/">
+<meta property="og:image" content="https://tzautowash.com.br/assets/og-tz.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="TZ Auto Wash">
@@ -27,11 +27,11 @@
 <link rel="preload" as="image" href="assets/fotos/t/f132.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
-<script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261222b">
+<script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
+<link rel="stylesheet" href="estilo.css?v=20261222c">
 <style>
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"PPF","serviceType":"PPF","url":"https://yanlevii.github.io/TZAUTOWASH/ppf/","description":"PPF kit básico, frontal, full ou localizado em Fortaleza: película transparente contra riscos leves e o desgaste do uso diário. Veja o que inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"PPF","item":"https://yanlevii.github.io/TZAUTOWASH/ppf/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"PPF","serviceType":"PPF","url":"https://tzautowash.com.br/ppf/","description":"PPF kit básico, frontal, full ou localizado em Fortaleza: película transparente contra riscos leves e o desgaste do uso diário. Veja o que inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"PPF","item":"https://tzautowash.com.br/ppf/"}]}]}</script>
 </head>
 <body>
 <!-- Logo TZ: monograma em que a barra do T continua no Z, em branco e prata.
@@ -60,17 +60,59 @@
 <nav class="barra-cat" id="barraCat" aria-label="Categorias de serviço"><div class="wrap"><div class="cat-lista"></div></div></nav>
 
 <header class="hero" id="inicio">
-  <!-- Foto fixa do topo (assets/hero-1). --pos e --pos-m enquadram a foto no computador e no celular. A faixa de luz (.hero-luz) passa de tempos em tempos sobre o carro. -->
+  <!-- Foto fixa do topo (assets/hero-1). --pos e --pos-m enquadram a foto no computador e no celular.
+       Ao abrir, o carro começa fosco (data-fosco: a mesma foto sem os reflexos) e uma luz passa devolvendo o brilho.
+       data-brilhos: pontos da foto (x,y em pixels) onde a pintura cintila. Depois, a faixa de luz (.hero-luz) passa de tempos em tempos. -->
   <div class="hero-fundo" aria-hidden="true">
     <div class="hero-slide ativo" style="--pos:50% 50%;--pos-m:50% 50%;--origem:50% 50%">
       <picture><source type="image/webp" srcset="assets/fotos/t/f132.webp"><img src="assets/fotos/t/f132.jpg" alt="" width="720" height="960" fetchpriority="high"></picture>
     </div>
     <div class="hero-luz"></div>
   </div>
+  <script>
+  /* Brilho do topo. Fica aqui (e não no fim da página) para a foto fosca aparecer junto com a principal. Sem animação, mostra direto a foto pronta. */
+  (function () {
+    var h = document.documentElement, hero = document.getElementById('inicio'), s = hero.querySelector('.hero-slide');
+    if (!s || !h.classList.contains('anima')) return;
+    try { if (localStorage.getItem('tz-animacoes') === 'pausadas') return; } catch (e) {}
+    var foto = s.querySelector('img'), capa = document.createElement('div'), f = new Image(), feixe = document.createElement('div'), t0 = Date.now(), fim = false;
+    capa.className = 'hero-fosco' + (s.dataset.fosco ? '' : ' filtro');
+    capa.innerHTML = '<div class="hero-fosco-in"></div>';
+    feixe.className = 'hero-feixe';
+    f.alt = ''; f.decoding = 'async';
+    f.src = s.dataset.fosco || (s.querySelector('source') || {}).srcset || foto.src;
+    capa.firstChild.appendChild(f);
+    s.appendChild(capa); s.appendChild(feixe);
+    var acabar = function () { if (fim) return; fim = true; capa.remove(); feixe.remove(); hero.classList.remove('passando'); hero.classList.add('acesa'); };
+    var pronta = function (i) { return new Promise(function (ok, no) { if (i.complete && i.naturalWidth) return ok(); i.addEventListener('load', ok, { once: true }); i.addEventListener('error', no, { once: true }); }); };
+    f.addEventListener('error', acabar, { once: true });
+    var cintilar = function () {
+      var W = foto.naturalWidth, H = foto.naturalHeight, w = s.offsetWidth, a = s.offsetHeight, k = Math.max(w / W, a / H), p = getComputedStyle(foto).objectPosition.split(' ').map(parseFloat);
+      (s.dataset.brilhos || '').split(';').filter(Boolean).forEach(function (x, i) {
+        var c = x.split(',').map(Number), e = document.createElement('i');
+        e.className = 'hero-cintila';
+        e.style.cssText = 'left:' + ((w - W * k) * p[0] / 100 + c[0] * k) + 'px;top:' + ((a - H * k) * p[1] / 100 + c[1] * k) + 'px;--d:' + [1.95, 1.4, 1.15][i % 3] + 's';
+        e.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 0c.6 7.6 4.4 11.4 12 12-7.6.6-11.4 4.4-12 12-.6-7.6-4.4-11.4-12-12 7.6-.6 11.4-4.4 12-12z"/></svg>';
+        s.appendChild(e);
+        e.addEventListener('animationend', function () { e.remove(); });
+      });
+    };
+    Promise.all([pronta(foto), pronta(f)]).then(function () {
+      setTimeout(function () {
+        if (fim) return;
+        if (h.classList.contains('pausado')) { acabar(); return; }
+        cintilar();
+        hero.classList.add('passando');
+        capa.addEventListener('animationend', function (e) { if (e.target === capa) acabar(); });
+        setTimeout(acabar, 5000);
+      }, Math.max(0, 650 - (Date.now() - t0)));
+    }).catch(function () { if (f.complete && !f.naturalWidth) acabar(); });
+  })();
+  </script>
   <div class="wrap hero-conteudo">
     <div class="hero-texto">
       <nav class="migalhas" aria-label="Você está em"><a href="./"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Início</a><span aria-hidden="true">/</span><span aria-current="page">PPF</span></nav>
-      <p><span class="pill"><i aria-hidden="true"></i><span><span data-cidade-curta>Fortaleza</span> · a domicílio ou no nosso espaço</span></span><a class="pill-natal" id="pillNatal" href="#natal" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.8 12 6.2l2.5-2.4M9.5 20.2l2.5-2.4 2.5 2.4"/></g></svg><span>Ofertas de Natal</span></a></p>
+      <p class="pills"><span class="pill"><i aria-hidden="true"></i><span><span data-cidade-curta>Fortaleza</span><span class="so-larga"> · a domicílio ou no nosso espaço</span></span></span><a class="pill pill-nota" id="pillNota" href="#clientes" target="_blank" rel="noopener" hidden></a><a class="pill-natal" id="pillNatal" href="#natal" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.8 12 6.2l2.5-2.4M9.5 20.2l2.5-2.4 2.5 2.4"/></g></svg><span><span class="so-larga">Ofertas de </span>Natal</span></a></p>
       <h1><span class="l">PPF</span> <span class="l l2">película transparente</span> <span class="l l3">para a sua pintura.</span></h1>
       <p class="lead">Película de proteção transparente contra riscos leves e o desgaste do uso diário. Kit básico, frontal, full ou só na peça que você quer proteger.</p>
       <div class="acoes">
@@ -108,10 +150,7 @@
 <main id="conteudo" tabindex="-1">
   <noscript><p class="wrap noscript">Para ver os serviços e preços, ative o JavaScript ou fale com a TZ Auto Wash pelo WhatsApp: <a href="https://wa.me/5585996558272">(85) 9 9655-8272</a>.</p></noscript>
 
-  <section id="natal" class="wrap natal-sec" aria-labelledby="t-natal" hidden></section>
-
-  <section id="pacotes" class="wrap pac-sec" aria-labelledby="t-pacotes" hidden></section>
-
+  <!-- Página inicial: primeiro os serviços (#categorias), depois as ofertas e os combos. Nas páginas de serviço, #servicos traz os preços da categoria. -->
   <section id="sobre" class="secao lp-sobre" aria-labelledby="t-sobre">
     <div class="wrap lp-sobre-grid">
       <div>
@@ -143,7 +182,14 @@
   </section>
   <div id="servicos"></div>
 
+  <section id="natal" class="wrap natal-sec" aria-labelledby="t-natal" hidden></section>
 
+  <section id="pacotes" class="wrap pac-sec" aria-labelledby="t-pacotes" hidden></section>
+
+  <div id="combosHome"></div>
+
+
+  <!-- Só aparece na página de polimento (data-so-pagina). -->
 
 
 
@@ -356,8 +402,7 @@
       </header>
       <div>
         <div class="faq" id="faq"></div>
-        <h3 class="regras-t">Condições de atendimento</h3>
-        <ul class="regras" id="regras"></ul>
+        <details class="faq-regras"><summary>Condições de atendimento</summary><ul class="regras" id="regras"></ul></details>
       </div>
     </div>
   </section>
@@ -388,7 +433,7 @@
     <div>
       <h4>Site</h4>
       <ul>
-        <li><a href="#teste">Polimento técnico</a></li>
+        <li><a href="#etapas">Polimento em 8 etapas</a></li>
         <li><a href="#trabalhos">Trabalhos</a></li><li><a href="#clientes">Clientes</a></li>
         <li><a href="#como-funciona">Como funciona</a></li>
         <li><a href="#orcamento">Orçamento</a></li>
@@ -468,11 +513,15 @@
           </fieldset>
           <label class="campo"><span>Observações <span class="opc">(opcional)</span></span><textarea id="obs" rows="3" maxlength="400" placeholder="Ex.: excesso de pelos, garagem coberta"></textarea></label>
           <label class="campo"><span>Código de indicação <span class="opc">(opcional)</span></span><input id="codInd" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: JOSY10"><small class="nota-cod">Indicado por um cliente? Você ganha 10% no primeiro serviço (lavagem, polimento, vitrificação ou higienização). A TZ confirma no orçamento.</small></label>
-          <button class="btn btn-zap" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg>Enviar pelo WhatsApp</button>
           <p class="zap-alt" id="zapAlt" hidden>O WhatsApp não abriu? <a id="zapAltLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">Abrir a conversa com a mensagem pronta</a></p>
         </form>
-        <aside class="resumo" id="resumo" aria-live="polite" aria-label="Resumo do orçamento"></aside>
+        <aside class="resumo" id="resumo" aria-live="polite" aria-label="Resumo do orçamento" tabindex="-1"></aside>
       </div>
+    </div>
+    <!-- Rodapé fixo do orçamento: o valor acompanha cada escolha e o envio fica sempre à mão. -->
+    <div class="orc-pe">
+      <button class="orc-pe-total" id="orcPeTotal" type="button" disabled></button>
+      <button class="btn btn-zap" type="submit" form="form"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg><span>Enviar<span class="orc-pe-l"> pelo WhatsApp</span></span></button>
     </div>
   </div>
 </div>
@@ -480,13 +529,13 @@
 <button class="orc-flutua" id="orcFlutua" type="button" aria-controls="orcPainel" aria-expanded="false" aria-label="Abrir o seu orçamento"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#tz"/></svg><span class="orc-flutua-n" id="orcN" hidden></span></button>
 <a class="zap-flutua" id="flutua" data-zap href="https://wa.me/5585996558272" target="_blank" rel="noopener" aria-label="Falar com a TZ Auto Wash no WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg><span>WhatsApp</span></a>
 
-<div class="cookies" id="cookies" role="region" aria-labelledby="t-cookies" hidden>
-  <p class="cookies-tit" id="t-cookies">Cookies e privacidade</p>
-  <p>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
-  <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
+<div class="cookies" id="cookies" role="region" aria-label="Cookies e privacidade" hidden>
+  <p>Podemos usar cookies da Meta para medir os nossos anúncios? <button class="cookies-mais" id="cookMais" type="button" aria-expanded="false" aria-controls="cookTexto">Saiba mais</button></p>
+  <div class="cookies-acoes"><button class="btn btn-p" id="cookNao" type="button">Recusar</button><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button></div>
+  <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261222b"></script>
+<script src="dados.js?v=20261222c"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -563,7 +612,7 @@ function precoTexto(p) {
   return String(p).toLowerCase();
 }
 function valorHTML(preco, promo, cond, de) {
-  if (natal && promo != null) return `<span class="sr">De </span><s>${real(de != null ? de : preco)}</s><span class="sr"> por </span><b>${real(promo)}</b>${cond ? ` <small>${esc(cond)}</small>` : ''}`;
+  if (natal && promo != null) return `<span class="de"><span class="sr">De </span><s>${real(de != null ? de : preco)}</s><span class="sr"> por </span></span><b>${real(promo)}</b>${cond ? ` <small class="cond">${esc(cond)}</small>` : ''}`;
   if (typeof preco === 'number') return `<b>${real(preco)}</b>`;
   if (preco && preco.min != null) return `<small>a partir de</small> <b>${real(preco.min)}</b>`;
   return `<b class="txt">${esc(preco)}</b>`;
@@ -702,7 +751,7 @@ function abHTML(lados, l) {
   const camada = ([t, a], i) => {
     const rot = `${l}, ${i ? 'depois' : 'antes'}`;
     return `<div class="ab-camada${i ? '' : ' ativo'}" data-lado="${i}"${i ? ' aria-hidden="true"' : ''}>${t === 'v'
-      ? `<video class="vid-ab" muted playsinline preload="none" poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(rot)}"></video>`
+      ? `<video class="vid-ab" muted playsinline preload="none" data-poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(rot)}"></video>`
       : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(rot)}" width="720" height="960" loading="lazy" decoding="async"></picture>`}</div>`;
   };
   return `<figure class="midia ab" data-ab>${lados.map(camada).join('')}<div class="ab-botoes" role="group" aria-label="Ver antes ou depois"><button type="button" class="ab-bt ativo" data-lado="0" aria-pressed="true">Antes</button><button type="button" class="ab-bt" data-lado="1" aria-pressed="false">Depois</button></div><figcaption>${esc(l)}</figcaption></figure>`;
@@ -715,7 +764,7 @@ function midiaHTML(id) {
   const foto = (a, alt) => `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(alt)}" width="720" height="960" loading="lazy" decoding="async"></picture>`;
   return `<div class="midia-bloco"><div class="midia-topo"><p>Veja o serviço na prática</p><div class="midia-setas">${seta(-1, 'Ver anteriores')}${seta(1, 'Ver próximos')}</div></div><div class="midia-cat" aria-label="Exemplos reais do serviço">${m.map(([t, a, l, tag]) => (t === 'p' || t === 'ab') ? abHTML(t === 'p' ? a.map(x => ['f', x]) : a, l)
     : `<figure class="midia">${t === 'v'
-    ? `<video class="vid-auto" muted loop playsinline preload="none" poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(l)}"></video>`
+    ? `<video class="vid-auto" muted loop playsinline preload="none" data-poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(l)}"></video>`
     : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`}${selo(t, tag)}<figcaption>${esc(l)}</figcaption></figure>`).join('')}</div></div>`;
 }
 /* Fotos dentro de um card: setas trocam a foto; os pontos acompanham o arraste. */
@@ -739,13 +788,44 @@ document.addEventListener('click', e => {
   const faixa = b.closest('.midia-bloco').querySelector('.midia-cat');
   faixa.scrollBy({ left: Number(b.dataset.dir) * faixa.clientWidth * 0.8, behavior: ANIMA ? 'smooth' : 'auto' });
 });
+/* Faixa de cards: no computador é uma grade; no celular, os cards ficam lado a lado, com setas e contador. */
+const SETA = d => `<svg aria-hidden="true" viewBox="0 0 16 16"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function faixaHTML(cls, itens, rot) {
+  const ctl = itens.length > 1 ? `<div class="faixa-ctl" role="group" aria-label="${esc(rot)}"><button type="button" class="faixa-bt" data-dir="-1" aria-label="Anterior" disabled>${SETA(-1)}</button><span class="faixa-n">1 de ${itens.length}</span><button type="button" class="faixa-bt" data-dir="1" aria-label="Próximo">${SETA(1)}</button></div>` : '';
+  return `<div class="faixa"><div class="${cls} faixa-trilho">${itens.join('')}</div>${ctl}</div>`;
+}
+function faixaPos(tr) {
+  const c = [...tr.children].filter(x => !x.hidden);
+  if (c.length < 2) return { i: 0, c };
+  const passo = c[1].offsetLeft - c[0].offsetLeft || 1, fim = tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 4;
+  return { i: fim ? c.length - 1 : Math.min(c.length - 1, Math.round(tr.scrollLeft / passo)), c, passo };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.faixa-bt');
+  if (!b) return;
+  const tr = b.closest('.faixa').querySelector('.faixa-trilho'), p = faixaPos(tr);
+  tr.scrollTo({ left: Math.max(0, p.i + Number(b.dataset.dir)) * p.passo, behavior: ANIMA ? 'smooth' : 'auto' });
+});
+document.addEventListener('scroll', e => {
+  const tr = e.target;
+  if (!tr.classList || !tr.classList.contains('faixa-trilho') || tr._raf) return;
+  tr._raf = requestAnimationFrame(() => {
+    tr._raf = 0;
+    const ctl = tr.parentElement.querySelector('.faixa-ctl');
+    if (!ctl) return;
+    const p = faixaPos(tr), bt = ctl.querySelectorAll('.faixa-bt');
+    ctl.querySelector('.faixa-n').textContent = `${p.i + 1} de ${p.c.length}`;
+    bt[0].disabled = p.i === 0;
+    bt[1].disabled = p.i === p.c.length - 1;
+  });
+}, true);
 /* Combos TZ: card com foto, preço cheio riscado, preço do combo, % e economia (só quando o valor separado está confirmado). */
 function comboCardHTML(s) {
   const linhas = s.p.map((l, i) => {
     const preco = l[1], de = s.cheio && s.cheio[i], min = typeof preco === 'number' ? null : preco && preco.min, num = typeof preco === 'number' ? preco : min || null;
     const temDe = num != null && de > num;
-    const valor = `${temDe ? `<span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>` : ''}${min ? '<small>a partir de</small> ' : ''}<b>${real(num)}</b>`;
-    const eco = temDe ? `<span class="cb-eco"><b>${Math.round((de - num) / de * 1000) / 10}% off</b> economia de ${real(de - num)}</span>`.replace(/(\d)\.(\d)%/, '$1,$2%') : '';
+    const valor = `${temDe ? `<span class="de"><span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>${min ? '<small>a partir de</small>' : ''}</span>` : min ? '<small>a partir de</small> ' : ''}<b>${real(num)}</b>`;
+    const eco = temDe ? `<span class="cb-eco"><b>${Math.floor((de - num) / de * 100)}% off</b> economia de ${real(de - num)}</span>` : '';
     return `<div class="linha cb-linha${l[0] ? '' : ' unica'}">${l[0] ? `<span class="rot">${esc(l[0])}</span>` : ''}<span class="valor">${valor}</span>${eco}</div>`;
   }).join('');
   const inc = s.inclui || [], vis = inc.slice(0, 4), resto = inc.slice(4);
@@ -763,7 +843,7 @@ function comboCardHTML(s) {
     ${(s.obs || []).map(o => `<p class="combo-obs">${esc(o)}</p>`).join('')}
     <p class="combo-obs">Valores sujeitos a avaliação prévia do veículo.</p>
     <div class="combo-acoes">
-      <button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">Simular orçamento<span class="sr">: ${esc(s.nome)}</span></button>
+      <button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}"><span>Simular<span class="so-larga"> orçamento</span></span><span class="sr">: ${esc(s.nome)}</span></button>
       <a class="btn btn-p" data-msg="${esc(msg)}" href="${zap(msg)}" target="_blank" rel="noopener">${ICONE.chat}WhatsApp</a>
     </div>
   </article>`;
@@ -779,7 +859,7 @@ function aplicarCombos() {
       s.p = s._base.p.map((l, i) => { const n = l.slice(); const v = o.preco && o.preco[i]; if (v > 0) n[1] = s.aPartir ? { min: v } : v; return n; });
       s.cheio = s._base.p.map((l, i) => (o.cheio && o.cheio[i] ? o.cheio[i] : s._base.cheio ? s._base.cheio[i] : null));
       s.inclui = o.inclui && o.inclui.length ? o.inclui : s._base.inclui;
-      return o.ativo !== false;
+      return o.ativo !== false && !(s.foraNoNatal && natalLigado());
     });
   }
 }
@@ -794,31 +874,91 @@ function aPartirCat(c) {
   for (const s of c.servicos) if (!s.oculto) { (s.p || []).forEach(l => { add(l[1]); if (natal && typeof l[2] === 'number') add(l[2]); }); (s.lista || []).forEach(i => add(i.preco)); }
   return v.length ? Math.min(...v) : null;
 }
+/* Capa de cada card (assets/fotos/cat) e vídeo curto e leve, sem som (assets/videos/cat). Capa só daqui: não repetir foto usada em outra parte da página. */
+const CAT_CLIPE = ['lavagens', 'polimentos', 'ppf', 'higienizacao', 'estofados', 'motos'];
 function categoriasHomeHTML() {
-  const cards = ATALHO_ORDEM.concat(CATEGORIAS.map(c => c.id)).filter((id, i, a) => a.indexOf(id) === i && id !== 'combos' && PAGINAS[id])
-    .map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean).map((c, i) => {
-      const f = (MIDIA_CAT[c.id] || []).find(m => m[0] === 'f');
-      const min = aPartirCat(c), n = c.servicos.filter(s => !s.oculto).reduce((t, s) => t + (s.lista ? s.lista.length : 1), 0);
-      return `<a class="cat-card revelar${f ? "" : " sem-foto"}" style="--atraso:${(i % 3) * 0.08}s" href="${PAGINAS[c.id]}">
-        ${f ? `<picture class="cat-card-foto"><source type="image/webp" srcset="assets/fotos/${f[1]}.webp"><img src="assets/fotos/${f[1]}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>` : ''}
+  const cats = ATALHO_ORDEM.concat(CATEGORIAS.map(c => c.id)).filter((id, i, a) => a.indexOf(id) === i && id !== 'combos' && PAGINAS[id]).map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean);
+  const cards = cats.map((c, i) => {
+    const min = aPartirCat(c), n = c.servicos.filter(s => !s.oculto).reduce((t, s) => t + (s.lista ? s.lista.length : 1), 0);
+    /* O último card, quando sobraria sozinho na linha, vira uma faixa larga. */
+    const larga = i === cats.length - 1 && cats.length % 2 === 1;
+    return `<a class="cat-card revelar${larga ? ' larga' : ''}" style="--atraso:${(i % 4) * 0.08}s" href="${PAGINAS[c.id]}"${CAT_CLIPE.includes(c.id) ? ` data-clipe="assets/videos/cat/${c.id}.mp4"` : ''}>
+        <span class="cat-card-foto"><picture><source type="image/webp" srcset="assets/fotos/cat/${c.id}.webp"><img src="assets/fotos/cat/${c.id}.jpg" alt="" width="540" height="${larga ? 345 : 720}" loading="lazy" decoding="async"></picture></span>
         <span class="cat-card-ico">${CAT_ICONE[c.id] ? ICO(CAT_ICONE[c.id]) : ''}</span>
         <span class="cat-card-txt"><b>${esc(c.menu)}</b><small>${esc(c.intro || '')}</small>
         <span class="cat-card-pe"><span>${n} ${n === 1 ? 'opção' : 'opções'}${min ? ` · a partir de <b>${real(min)}</b>` : ''}</span><span class="cat-card-ir" aria-hidden="true">→</span></span></span>
       </a>`;
-    }).join('');
+  }).join('');
   return `<section class="secao cat-home" id="categorias" aria-labelledby="t-categorias">
     <div class="wrap">
-      <header class="secao-cab"><p class="eyebrow">Serviços</p><h2 id="t-categorias">Escolha o <span class="ouro">serviço</span></h2><p class="intro">Cada serviço tem a sua página, com o que está incluído, as opções e os preços.</p></header>
+      <header class="secao-cab"><p class="eyebrow">Serviços e preços</p><h2 id="t-categorias">Escolha o <span class="ouro">serviço</span></h2><p class="intro">Toque no serviço para ver o que está incluído, as opções e os preços.</p></header>
       <div class="cat-grade">${cards}</div>
     </div>
   </section>`;
+}
+/* Vídeo curto dos cards. No celular, um de cada vez, uma vez só, conforme os cards aparecem; no computador, com o mouse em cima.
+   Não baixa nada com animações pausadas, menos movimento pedido no aparelho, economia de dados ou internet lenta. */
+function ligarClipes() {
+  const cards = [...document.querySelectorAll('.cat-card[data-clipe]')].filter(c => !c._clipe && (c._clipe = 1));
+  const rede = navigator.connection || {};
+  if (!cards.length || !ANIMA || !('IntersectionObserver' in window) || rede.saveData || /2g|3g/.test(rede.effectiveType || '')) return;
+  const pausado = () => document.documentElement.classList.contains('pausado');
+  let atual = null;
+  const parar = () => {
+    if (!atual) return;
+    const { v, tempo } = atual;
+    atual = null;
+    clearTimeout(tempo);
+    v.classList.remove('on');
+    setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }, 450);
+  };
+  const tocar = (c, fim) => {
+    parar();
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    v.className = 'cat-clipe';
+    const eu = atual = { c, v, tempo: 0 };
+    const acabou = () => { if (atual === eu) { parar(); fim(); } };
+    v.addEventListener('playing', () => { v.classList.add('on'); clearTimeout(eu.tempo); eu.tempo = setTimeout(acabou, 7000); }, { once: true });
+    v.addEventListener('ended', acabou);
+    v.addEventListener('error', acabou);
+    eu.tempo = setTimeout(acabou, 6000);
+    v.src = c.dataset.clipe;
+    c.querySelector('.cat-card-foto').appendChild(v);
+    const pr = v.play();
+    if (pr) pr.catch(acabou);
+  };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    for (const c of cards) {
+      c.addEventListener('mouseenter', () => { if (!pausado()) tocar(c, () => {}); });
+      c.addEventListener('mouseleave', () => { if (atual && atual.c === c) parar(); });
+    }
+    return;
+  }
+  const vendo = new Set(), feitos = new Set();
+  let espera = 0;
+  const proximo = () => {
+    clearTimeout(espera);
+    if (atual || pausado()) return;
+    const c = cards.find(x => vendo.has(x) && !feitos.has(x));
+    if (c) espera = setTimeout(() => { if (!atual && vendo.has(c) && !feitos.has(c)) { feitos.add(c); tocar(c, proximo); } }, 700);
+  };
+  const obs = new IntersectionObserver(es => {
+    for (const e of es) {
+      if (e.isIntersecting) vendo.add(e.target);
+      else { vendo.delete(e.target); if (atual && atual.c === e.target) parar(); }
+    }
+    proximo();
+  }, { threshold: 0.7 });
+  for (const c of cards) obs.observe(c);
 }
 function categoriaHTML(c) {
   return `<section class="secao" id="${c.id}" data-cat aria-labelledby="t-${c.id}">
     <div class="wrap">
       <header class="secao-cab">${PAGINA === c.id ? '<p class="eyebrow">Serviços e preços</p>' : ''}<h2 id="t-${c.id}">${esc(c.titulo)}</h2>${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}${!PAGINA && PAGINAS[c.id] ? `<p class="cat-pagina"><a href="${PAGINAS[c.id]}">Página completa de ${esc(c.menu)} <span aria-hidden="true">→</span></a></p>` : ''}</header>
       ${PAGINA === c.id && document.getElementById('midiaLP') ? '' : midiaHTML(c.id)}
-      <div class="grade${c.combos ? ' combos-grade' : ''}">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s, c.id))).join('')}</div>
+      ${c.combos ? faixaHTML('grade combos-grade', c.servicos.filter(s => !s.oculto).map(comboCardHTML), 'Combos') : `<div class="grade">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s, c.id))).join('')}</div>`}
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
       ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
@@ -930,6 +1070,21 @@ function categoriaDoAlvo(hash) {
   const sec = alvo && alvo.closest('#servicos .secao[data-cat]');
   return sec ? sec.id : '';
 }
+/* Página aberta com #destino: vai direto até ele e confere de novo quando as fontes e a página terminam de carregar, a menos que a pessoa já tenha rolado. */
+function irAoAlvo(id) {
+  /* Botão voltar: o navegador devolve a pessoa para onde ela estava. */
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') return;
+  try { history.scrollRestoration = 'manual'; addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; }); } catch (e) {}
+  let mexeu = false;
+  const parar = () => { mexeu = true; };
+  for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, parar, { once: true, passive: true });
+  const ir = () => { const el = !mexeu && document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+  ir();
+  setTimeout(ir, 60);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ir).catch(() => {});
+  if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(ir, 60), { once: true });
+}
 const rolar = el => el.scrollIntoView({ behavior: ANIMA && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'auto', block: 'start' });
 function ligarCatalogo() {
   /* Links para uma categoria ou serviço: tira filtro e busca para o destino estar visível antes da rolagem. */
@@ -963,7 +1118,8 @@ function ligarCatalogo() {
   /* Endereço com #categoria ou #svc-...: o conteúdo é montado pelo script, então a rolagem até ele é feita aqui. */
   let alvo = null;
   try { alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { /* endereço inválido */ }
-  if (alvo) alvo.scrollIntoView();
+  if (!alvo && natal && /^#svc-combo-/.test(location.hash)) alvo = $('natal');
+  if (alvo) irAoAlvo(alvo.id);
 }
 
 /* Natal: um card por serviço em oferta (com preço promocional ou com destaque de Natal), da oferta de maior valor para a menor (ancoragem).
@@ -992,21 +1148,21 @@ function natalHTML() {
     const sub = s.oferta ? `<p class="sub">${esc(s.oferta)}</p>`
       : s.natal ? `<p class="sub brinde-txt">${esc(s.natal.brinde)}</p>`
       : s.destaques ? `<p class="sub">${s.destaques.map(esc).join(' · ')}</p>` : '';
-    const feito = (s.inclui || []).length ? `<div class="oferta-feito"><p class="oferta-rot">O que é feito</p><ul>${s.inclui.map(t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`).join('')}</ul></div>` : '';
+    const obsNatal = s.natal ? (s.natal.obs || []).map(o => `<p class="obs">${esc(o)}</p>`).join('') : '';
+    const feito = (s.inclui || []).length ? `<details class="oferta-feito"><summary><span>O que é feito <span class="qtd">(${s.inclui.length} itens)</span></span></summary><ul>${s.inclui.map(t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`).join('')}</ul>${obsNatal}</details>` : obsNatal;
     const brindes = s.natal ? (s.natal.inclui || []).map(id => ITENS[id] && ITENS[id].nome).filter(Boolean) : [];
     const ganha = brindes.length ? `<div class="oferta-brinde"><p class="oferta-rot">De brinde no combo</p><ul>${brindes.map(n => `<li>${ICONE.check}<span>${esc(n)}</span></li>`).join('')}</ul>${s.natal.valorBrinde ? `<p class="oferta-vb">Valor normal do brinde: ${real(s.natal.valorBrinde)}</p>` : ''}${s.natal.nota ? `<p class="oferta-vb">${esc(s.natal.nota)}</p>` : ''}</div>` : '';
     return `<article class="oferta">
       ${fotoPromoHTML(PUB.fotosNatal[s.id] || (fotoOk(s.fotoOferta) ? s.fotoOferta : ''))}
       <h3>${esc(titulo)}</h3>
       ${sub}
-      ${feito}
       ${ganha}
       ${linhas.length ? `<div class="precos">${linhas.map(l => linhaHTML(l)).join('')}</div>` : ''}
       ${economia ? `<p class="economia">${esc(economia)}</p>` : ''}
-      ${s.natal ? (s.natal.obs || []).map(o => `<p class="obs">${esc(o)}</p>`).join('') : ''}
+      ${feito}
       <div class="oferta-acoes">
-        <a class="btn btn-p" href="${zap(msg)}" target="_blank" rel="noopener">${ICONE.chat}Quero esta oferta<span class="sr">: ${esc(titulo)}</span></a>
-        <a class="detalhes" href="${svcHref(s.id)}">Ver detalhes<span class="sr"> de ${esc(titulo)}</span></a>
+        <a class="btn btn-p btn-ouro" href="${zap(msg)}" target="_blank" rel="noopener">${ICONE.chat}Quero esta oferta<span class="sr">: ${esc(titulo)}</span></a>
+        <a class="btn btn-p" href="${svcHref(s.id)}">Ver detalhes<span class="sr"> de ${esc(titulo)}</span></a>
       </div>
     </article>`;
   };
@@ -1019,7 +1175,7 @@ function natalHTML() {
       <h2 id="t-natal">Ofertas de Natal TZ</h2>
       <p>${fim ? `Válidas até ${fim.toLocaleDateString('pt-BR')}. ` : ''}Promoções não cumulativas, válidas somente para os serviços indicados.</p>
     </div>
-    <div class="ofertas">${servicos.map(oferta).join('')}</div>
+    ${faixaHTML('ofertas', servicos.map(oferta), 'Ofertas de Natal')}
   </div>`;
 }
 
@@ -1044,7 +1200,7 @@ function montarPagina() {
   if (pacotes.length) links.push('<a href="#pacotes">Pacotes</a>');
   if (PAGINA) links.unshift('<a href="./">Início</a>');
   for (const c of CATEGORIAS) links.push(`<a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : '#' + c.id}">${esc(c.menu)}</a>`);
-  links.push('<a href="#teste">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
+  links.push('<a href="#etapas">Processo</a>', '<a href="#trabalhos">Trabalhos</a>', '<a href="#duvidas">Dúvidas</a>', '<a class="so-mobile" href="#orcamento">Orçamento</a>', '<a class="link-equipe" href="gerenciar.html">Área da equipe</a>');
   $('menu').innerHTML = links.join('');
   const atalhos = atalhosHTML();
   document.querySelectorAll('.cat-lista').forEach(el => { el.innerHTML = atalhos; });
@@ -1056,9 +1212,11 @@ function montarPagina() {
   if (catPagina) $('servicos').innerHTML = [catPagina, ...EXTRA.map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean)].map(categoriaHTML).join('');
   if (catPagina && $('midiaLP')) $('midiaLP').innerHTML = midiaHTML(catPagina.id);
   else if (!PAGINA) {
-    /* Página inicial: combos e as categorias, cada uma levando para a página própria. Preços e detalhes ficam nas páginas. */
+    /* Página inicial: as categorias primeiro, cada uma levando para a página própria (preços e detalhes ficam lá). As ofertas e os combos vêm depois. */
     const combos = CATEGORIAS.find(c => c.id === 'combos');
-    $('servicos').innerHTML = (combos ? categoriaHTML(combos) : '') + categoriasHomeHTML();
+    $('servicos').innerHTML = categoriasHomeHTML();
+    $('combosHome').innerHTML = combos && combos.servicos.length ? categoriaHTML(combos) : '';
+    ligarClipes();
   }
   $('faq').innerHTML = PERGUNTAS.filter(q => (q[2] !== 'natal' || natal) && faqNaPagina(q[0]))
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
@@ -1185,7 +1343,7 @@ function calcular(tipo, sel) {
     .sort((a, b) => b.v.eco - a.v.eco);
   const usados = new Set(), aplicados = [];
   for (const c of cands) if (c.p.itens.every(id => !usados.has(id))) { aplicados.push(c); for (const id of c.p.itens) usados.add(id); }
-  let cheio = 0, final = 0, natalEco = 0, fechado = true;
+  let cheio = 0, final = 0, natalEco = 0, fechado = true, inicial = 0, semValor = false;
   const linhas = sel.map(x => {
     const ap = aplicados.find(a => a.p.itens.includes(x.item.id));
     if (ap) {
@@ -1193,8 +1351,11 @@ function calcular(tipo, sel) {
       cheio += n;
       return { ...x, pac: ap.p, mostra: real(n) };
     }
-    if (!exato(x.v)) fechado = false;
-    else {
+    if (!exato(x.v)) {
+      fechado = false;
+      const l = linhaDoTipo(x.item, tipo), m = x.v.numero != null ? x.v.numero : l && l[1] && l[1].min;
+      if (m > 0) inicial += m; else semValor = true;
+    } else {
       const l = linhaDoTipo(x.item, tipo), c = x.v.emPromo ? (l.de != null ? l.de : l[1]) : x.v.numero;
       cheio += c;
       final += x.v.numero;
@@ -1206,7 +1367,8 @@ function calcular(tipo, sel) {
   const pacEco = aplicados.reduce((t, a) => t + a.v.eco, 0);
   const principal = sel[0] && sel[0].item;
   const brinde = principal && !aplicados.some(a => a.p.itens.includes(principal.id)) && natalVale(principal) ? brindeNatal(principal) : '';
-  return { linhas, aplicados, cheio, natalEco, pacEco, brinde, total: fechado && sel.length ? final : null };
+  /* minimo: soma dos valores iniciais, só quando todos os itens têm algum valor. */
+  return { linhas, aplicados, cheio, natalEco, pacEco, brinde, total: fechado && sel.length ? final : null, minimo: !fechado && !semValor ? final + inicial : 0 };
 }
 function maxParcelas() {
   return typeof PAGAMENTO !== 'undefined' && PAGAMENTO.parcelasSemJuros > 1 ? Math.min(12, Math.floor(PAGAMENTO.parcelasSemJuros)) : 1;
@@ -1259,6 +1421,14 @@ function montarSugestoes(c) {
   box.innerHTML = out.length ? `<p class="sug-tit">Combina com o seu pedido</p>${out.join('')}` : '';
   box.hidden = !out.length;
 }
+/* Rodapé fixo do orçamento: total (ou o valor inicial, quando algum item é "a partir de") e economia. Toque nele para ir ao resumo. */
+function montarPe(c) {
+  const el = $('orcPeTotal'), eco = c ? c.pacEco + c.natalEco : 0;
+  el.disabled = !c;
+  if (!c) { el.innerHTML = '<small>Seu orçamento</small><b class="pe-txt">Escolha o serviço</b>'; return; }
+  const valor = c.total != null ? `<small>Estimativa</small><b>${real(c.total)}</b>` : c.minimo ? `<small>A partir de</small><b>${real(c.minimo)}</b>` : '<small>Total</small><b class="pe-txt">Na avaliação</b>';
+  el.innerHTML = `${valor}${eco > 0 && c.total != null ? `<em>Economia de ${real(eco)}</em>` : '<em class="pe-ver">Ver resumo</em>'}`;
+}
 function atualizarResumo() {
   const tipo = tipoAtual(), id = $('servico').value;
   let corpo, c = null;
@@ -1283,11 +1453,12 @@ function atualizarResumo() {
     corpo = `<ul>${itens}</ul>
       ${c.brinde ? `<p class="brinde-resumo">Brinde de Natal: ${esc(c.brinde)}</p>` : ''}
       ${contas.length ? `<div class="contas">${contas.join('')}</div>` : ''}
-      <p class="total">${c.total != null ? `Estimativa<b>${real(c.total)}</b>` : 'Total confirmado na avaliação'}</p>
+      <p class="total">${c.total != null ? `Estimativa<b>${real(c.total)}</b>` : c.minimo ? `<span>A partir de<small>O total é confirmado na avaliação</small></span><b>${real(c.minimo)}</b>` : 'Total confirmado na avaliação'}</p>
       ${parcela}
       ${c.pacEco + c.natalEco > 0 && c.total != null ? `<p class="economia-total">Você economiza ${real(c.pacEco + c.natalEco)}</p>` : ''}
       ${c.linhas[0].item.avulso ? '<p class="nota">Serviços avulsos podem sofrer ajustes conforme o deslocamento.</p>' : ''}`;
   }
+  montarPe(c);
   $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${corpo}<p class="nota">O valor final é confirmado após a avaliação das condições do veículo e do local de atendimento.</p>`;
   return c;
 }
@@ -1387,7 +1558,7 @@ function mensagem() {
     for (const a of c.aplicados) linhas.push(`Pacote: ${a.p.nome}, de ${real(a.v.soma)} por ${real(a.v.preco)} (economia de ${real(a.v.eco)}, ${a.v.pct}% off)`);
     if (c.brinde) linhas.push(`Brinde de Natal: ${c.brinde}`);
     if (c.total != null && c.pacEco + c.natalEco > 0) linhas.push(`Valor normal: ${real(c.cheio)}`, `Descontos: ${real(c.pacEco + c.natalEco)}`);
-    linhas.push(c.total != null ? `Estimativa: ${real(c.total)}` : 'Total: a confirmar na avaliação');
+    linhas.push(c.total != null ? `Estimativa: ${real(c.total)}` : c.minimo ? `Total: a partir de ${real(c.minimo)}, a confirmar na avaliação` : 'Total: a confirmar na avaliação');
     if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${real2(totalParcelado(c, PARC) / PARC)}${juros(c)}, total ${real2(totalParcelado(c, PARC))}` : 'à vista'}`);
   }
   const bairro = limpar($('bairro').value), obs = limpar($('obs').value);
@@ -1478,6 +1649,7 @@ function contarOrc() {
   const n = itensNoOrc(), qtd = n === 1 ? '1 serviço' : `${n} serviços`;
   $('orcN').textContent = n;
   $('orcN').hidden = !n;
+  $('orcFlutua').classList.toggle('tem', n > 0);
   $('orcQtd').textContent = n ? `(${qtd})` : '';
   $('orcFlutua').setAttribute('aria-label', n ? `Abrir o seu orçamento, ${qtd}` : 'Abrir o seu orçamento');
 }
@@ -1572,6 +1744,7 @@ function ligarFormulario() {
   $('servico').addEventListener('change', () => { atualizarTudo(); iniciouOrcamento(); });
   $('servicoMais').addEventListener('change', e => { if (e.target.value) somarServico(e.target.value); });
   $('listaAdicionais').addEventListener('change', atualizarTudo);
+  $('orcPeTotal').addEventListener('click', () => { $('resumo').scrollIntoView({ behavior: ANIMA && !reduzido() ? 'smooth' : 'auto', block: 'start' }); $('resumo').focus({ preventScroll: true }); });
   $('pagOp').addEventListener('change', e => { if (e.target.name === 'parc') { PARC = +e.target.value || 1; atualizarResumo(); } });
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-add], [data-abrir-orc], [data-fechar-orc], #orcFlutua, a[href="#orcamento"]');
@@ -1622,7 +1795,7 @@ function ligarFormulario() {
 /* Pacotes promocionais, fotos das ofertas e Meta Pixel: definidos no painel (documento público site/publico do Firestore).
    Só entram aqui pacotes válidos: serviços do catálogo com preço fechado, preço do pacote menor que a soma e fotos da lista FOTOS_PROMO. */
 const NUVEM = 'https://firestore.googleapis.com/v1/projects/tzautowash-1b286/databases/(default)/documents/site/publico?key=AIzaSyApfphPisRfmaA3gP_iw_lWDNh4lC9zCyc';
-let PUB = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, ultimos: [] };
+let PUB = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, ultimos: [], google: typeof GOOGLE === 'object' ? GOOGLE : null };
 const dataOk = t => /^\d{4}-\d{2}-\d{2}$/.test(t || '');
 const fotoOk = f => typeof FOTOS_PROMO !== 'undefined' && FOTOS_PROMO.includes(f);
 const dataBR = t => t.split('-').reverse().join('/');
@@ -1637,7 +1810,12 @@ function urlGoogle(u) {
     return x.protocol === 'https:' && /(^|\.)google\.[a-z.]+$|^g\.page$|^maps\.app\.goo\.gl$|^goo\.gl$|^g\.co$/.test(x.hostname) ? x.href : '';
   } catch (e) { return ''; }
 }
-/* Nota e botões do Perfil no Google, na seção de clientes. Some quando não há link salvo no painel. */
+/* Os dois links do Google podem vir trocados do painel: o de avaliar abre direto a caixa de escrever (termina em /review). */
+const pedeAvaliacao = u => /\/review\/?($|\?)|writereview/.test(u);
+function linksGoogle(g) {
+  const us = [g.perfil, g.avaliar].filter(Boolean), avaliar = us.find(pedeAvaliacao) || '';
+  return avaliar ? { perfil: us.find(u => u !== avaliar && !pedeAvaliacao(u)) || '', avaliar } : { perfil: g.perfil || '', avaliar: g.avaliar || '' };
+}
 /* Últimos serviços: a lista do painel, se houver; se não, a do dados.js. */
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function montarUltimos() {
@@ -1652,13 +1830,23 @@ function montarUltimos() {
       <div class="ult-info">${i === 0 ? '<span class="ult-selo">Mais recente</span>' : ''}<h3>${esc(u.carro)}</h3>${u.servico ? `<p class="ult-serv">${esc(u.servico)}</p>` : ''}${mes ? `<p class="ult-mes">${mes}</p>` : ''}</div></li>`;
   }).join('');
 }
+/* Nota no topo e botões do Perfil no Google na seção de clientes. Somem quando não há link salvo no painel. */
 function montarGoogle() {
-  const el = $('googleNota'), g = PUB.google;
+  const el = $('googleNota'), g = PUB.google, pill = $('pillNota');
+  if (pill) {
+    pill.hidden = !(g && g.nota && g.perfil);
+    if (!pill.hidden) {
+      const nota = g.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+      pill.href = g.perfil;
+      pill.setAttribute('aria-label', `Nota ${nota} no Google${g.qtd ? `, ${g.qtd} avaliações` : ''}. Abrir o perfil`);
+      pill.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="m12 2.6 2.9 6.1 6.7.9-4.9 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6-4.9-4.6 6.7-.9z"/></svg><span><b>${nota}</b> no Google${g.qtd ? `<span class="so-larga"> · ${g.qtd} ${g.qtd === 1 ? 'avaliação' : 'avaliações'}</span>` : ''}</span>`;
+    }
+  }
   if (!el) return;
   el.hidden = !g;
   if (!g) { el.innerHTML = ''; return; }
   const cheias = Math.round(g.nota), estrelas = g.nota ? '<span class="gn-estrelas" aria-hidden="true">' + '★'.repeat(cheias) + '<i>' + '★'.repeat(5 - cheias) + '</i></span>' : '';
-  const nota = g.nota ? `<p class="gn-nota">${estrelas}<b>${String(g.nota).replace('.', ',')}</b> no Google${g.qtd ? ` · ${g.qtd} ${g.qtd === 1 ? 'avaliação' : 'avaliações'}` : ''}</p>` : '<p class="gn-nota">A TZ Auto Wash também está no Google.</p>';
+  const nota = g.nota ? `<p class="gn-nota">${estrelas}<b>${g.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}</b> no Google${g.qtd ? ` · ${g.qtd} ${g.qtd === 1 ? 'avaliação' : 'avaliações'}` : ''}</p>` : '<p class="gn-nota">A TZ Auto Wash também está no Google.</p>';
   el.innerHTML = nota + '<div class="gn-acoes">' +
     (g.perfil ? `<a class="btn btn-p" href="${esc(g.perfil)}" target="_blank" rel="noopener">Ver no Google</a>` : '') +
     (g.avaliar ? `<a class="btn btn-p btn-ouro" href="${esc(g.avaliar)}" target="_blank" rel="noopener">Avaliar a TZ no Google</a>` : '') + '</div>';
@@ -1674,7 +1862,7 @@ function validarPublico(o) {
   }
   if (o.google && typeof o.google === 'object') {
     const g = o.google, n = Math.round(Number(g.nota) * 10) / 10, q = parseInt(g.qtd, 10);
-    const x = { perfil: urlGoogle(g.perfil), avaliar: urlGoogle(g.avaliar), nota: n >= 1 && n <= 5 ? n : 0, qtd: q > 0 && q < 100000 ? q : 0 };
+    const x = { ...linksGoogle({ perfil: urlGoogle(g.perfil), avaliar: urlGoogle(g.avaliar) }), nota: n >= 1 && n <= 5 ? n : 0, qtd: q > 0 && q < 100000 ? q : 0 };
     if (x.perfil || x.avaliar) r.google = x;
   }
   if (o.combos && typeof o.combos === 'object') for (const [k, v] of Object.entries(o.combos)) {
@@ -1736,7 +1924,7 @@ function pacoteCardHTML(p) {
     <h3>${esc(p.nome)}</h3>
     ${p.desc ? `<p class="sub">${esc(p.desc)}</p>` : ''}
     <ul class="pac-itens">${p.itens.map(id => `<li>${ICONE.check}<span>${esc(ITENS[id].nome)}</span></li>`).join('')}</ul>
-    <div class="precos">${linhas.map(([t, v]) => `<div class="linha${unica ? ' unica' : ''}">${unica ? '' : `<span class="rot">${esc(TIPOS[t])}</span>`}<span class="valor"><span class="sr">De </span><s>${real(v.soma)}</s><span class="sr"> por </span><b>${real(v.preco)}</b></span></div>`).join('')}</div>
+    <div class="precos">${linhas.map(([t, v]) => `<div class="linha${unica ? ' unica' : ''}">${unica ? '' : `<span class="rot">${esc(TIPOS[t])}</span>`}<span class="valor"><span class="de"><span class="sr">De </span><s>${real(v.soma)}</s><span class="sr"> por </span></span><b>${real(v.preco)}</b></span></div>`).join('')}</div>
     <p class="economia">Economia de ${igual ? '' : 'até '}${real(maior[1].eco)} · ${maior[1].pct}% de desconto</p>
     ${p.fim ? `<p class="obs">Válido até ${dataBR(p.fim)}.</p>` : ''}
     <div class="oferta-acoes">
@@ -1747,7 +1935,7 @@ function pacoteCardHTML(p) {
 }
 function pacotesHTML(lista) {
   return `<header class="secao-cab"><p class="eyebrow">Pacotes promocionais</p><h2 id="t-pacotes">Pacotes TZ</h2><p class="intro">Serviços combinados por um valor menor do que separados. Promoções não cumulativas.</p></header>
-    <div class="ofertas">${lista.map(pacoteCardHTML).join('')}</div>`;
+    ${faixaHTML('ofertas', lista.map(pacoteCardHTML), 'Pacotes')}`;
 }
 function lerPublico() {
   let cache = '';
@@ -1759,7 +1947,7 @@ function lerPublico() {
     .then(d => {
       let txt = (((d || {}).fields || {}).json || {}).stringValue || '{}';
       try { txt = JSON.stringify(JSON.parse(txt)); } catch (e) { txt = '{}'; }
-      if (txt === (cache || '{}')) return;
+      if (cache ? txt === cache : txt === '{}' && !PUB.google) return;
       try { localStorage.setItem('tz-pub', txt); } catch (e) {}
       PUB = validarPublico(JSON.parse(txt));
       montarPagina();
@@ -1826,9 +2014,13 @@ function iniciouOrcamento() {
   orcamentoIniciado = true;
   medir('InitiateCheckout', { content_category: 'Orçamento' });
 }
-function mostrarCookies(sim) {
+function detalharCookies(sim) { $('cookTexto').hidden = !sim; $('cookMais').hidden = sim; $('cookMais').setAttribute('aria-expanded', String(sim)); }
+function mostrarCookies(sim, detalhe) {
   $('cookies').hidden = !sim;
-  if (sim) $('cookSim').focus({ preventScroll: true });
+  document.documentElement.classList.toggle('com-aviso', sim);
+  if (!sim) return;
+  detalharCookies(!!detalhe);
+  if (detalhe) $('cookNao').focus({ preventScroll: true });
 }
 function prepararMedicao() {
   const tem = !!PUB.pixel;
@@ -1841,7 +2033,8 @@ function prepararMedicao() {
 function ligarMedicao() {
   $('cookSim').addEventListener('click', () => { guardarCookies('sim'); mostrarCookies(false); if (pixelLigado) window.fbq('consent', 'grant'); else ligarPixel(); });
   $('cookNao').addEventListener('click', () => { guardarCookies('nao'); mostrarCookies(false); if (pixelLigado && window.fbq) window.fbq('consent', 'revoke'); });
-  $('abrirCookies').addEventListener('click', () => mostrarCookies(true));
+  $('abrirCookies').addEventListener('click', () => mostrarCookies(true, true));
+  $('cookMais').addEventListener('click', () => { detalharCookies(true); $('cookNao').focus({ preventScroll: true }); });
   /* Serviço aberto no catálogo. */
   document.addEventListener('toggle', e => {
     const d = e.target;
@@ -1894,6 +2087,7 @@ function ligarContatos() {
     const obs = new IntersectionObserver(entradas => {
       for (const e of entradas) e.isIntersecting ? vendo.add(e.target) : vendo.delete(e.target);
       $('flutua').classList.toggle('oculto', vendo.size > 0);
+      $('orcFlutua').classList.toggle('no-topo', vendo.size > 0);
     }, { threshold: 0.05 });
     const acoesTopo = document.querySelector('.hero .acoes');
     if (acoesTopo) obs.observe(acoesTopo);
@@ -1917,7 +2111,7 @@ function dadosEstruturados() {
 }
 /* Animações. Com html.anima desligado (menos movimento pedido no sistema), nada aqui se move e a página fica estática. */
 const ANIMA = document.documentElement.classList.contains('anima');
-const REVELAR = '.fb, .ult li, .quem-foto, .quem-txt, .lp-op, .lp-lista, .lp-texto, .lp-mais, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
+const REVELAR = '.fb, .ult li, .quem-foto, .quem-txt, .lp-op, .lp-lista, .lp-texto, .lp-mais, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .faq-regras, .galeria, .galeria-rodape, .video, .confianca li, .etapas-nota, .teste .acoes, .comparar, .obras-mais, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
 let revelador = null;
 /* Blocos aparecem ao entrar na tela; os que entram juntos vêm em sequência. */
 function prepararEntradas() {
@@ -2066,94 +2260,73 @@ function ligarNumeros() {
   for (const el of alvos) obs.observe(el);
 }
 
-/* Teste 50/50: pintura desenhada em canvas (simulação, não é foto).
-   "Antes" tem riscos circulares e hologramas em volta do reflexo; "Depois" tem o reflexo limpo. */
-function desenharPainel(cv, comRiscos) {
-  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-  const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
-  cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  /* Pintura preta com curvatura de painel */
-  let fundo = g.createLinearGradient(0, 0, 0, H);
-  fundo.addColorStop(0, '#16171a'); fundo.addColorStop(.45, '#07080a'); fundo.addColorStop(1, '#0c0d10');
-  g.fillStyle = fundo; g.fillRect(0, 0, W, H);
-  const brilhoLat = g.createRadialGradient(W * .7, H * .38, 0, W * .7, H * .38, W * .6);
-  brilhoLat.addColorStop(0, 'rgba(255,255,255,.09)'); brilhoLat.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = brilhoLat; g.fillRect(0, 0, W, H);
-  /* Vinco do painel */
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 2 * dpr;
-  g.beginPath(); g.moveTo(0, H * .78); g.bezierCurveTo(W * .35, H * .7, W * .65, H * .7, W, H * .8); g.stroke();
-  /* Reflexo das luzes de LED (três tubos inclinados) */
-  const cx = W * .52, cy = H * .4;
-  g.save(); g.translate(cx, cy); g.rotate(-0.22);
-  for (let i = -1; i <= 1; i++) {
-    const y = i * H * .13, w = W * (.62 - Math.abs(i) * .08), h = H * .028;
-    g.shadowColor = comRiscos ? 'rgba(255,255,255,.35)' : 'rgba(255,250,235,.85)';
-    g.shadowBlur = (comRiscos ? 28 : 18) * dpr;
-    g.fillStyle = comRiscos ? 'rgba(235,235,235,.72)' : 'rgba(255,253,245,.97)';
-    g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, y - h / 2, w, h, h / 2); else g.rect(-w / 2, y - h / 2, w, h); g.fill();
-  }
-  g.restore(); g.shadowBlur = 0;
-  if (!comRiscos) {
-    /* Profundidade: um leve reflexo dourado e nada mais */
-    const ouro = g.createRadialGradient(cx, cy, 0, cx, cy, W * .45);
-    ouro.addColorStop(0, 'rgba(216,176,98,.06)'); ouro.addColorStop(1, 'rgba(216,176,98,0)');
-    g.fillStyle = ouro; g.fillRect(0, 0, W, H);
-    return;
-  }
-  /* Véu opaco da pintura sem polimento */
-  g.fillStyle = 'rgba(120,120,125,.06)'; g.fillRect(0, 0, W, H);
-  /* Riscos circulares (swirls) em volta do reflexo: aleatório com semente fixa, sempre igual. */
-  let s = 7;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const max = Math.hypot(W, H) * .6;
-  for (let raio = 8 * dpr; raio < max; raio += (1.6 + rnd() * 3.2) * dpr) {
-    const a0 = rnd() * Math.PI * 2, len = .25 + rnd() * 1.1;
-    const alfa = .55 * Math.exp(-raio / (W * .32)) + .03;
-    g.strokeStyle = `rgba(255,255,255,${alfa.toFixed(3)})`;
-    g.lineWidth = (.6 + rnd() * .7) * dpr;
-    g.beginPath(); g.arc(cx + (rnd() - .5) * 6 * dpr, cy + (rnd() - .5) * 6 * dpr, raio, a0, a0 + len); g.stroke();
-  }
-  /* Hologramas: faixas tênues em arco */
-  for (let k = 0; k < 5; k++) {
-    g.strokeStyle = `rgba(200,210,255,${(.05 + rnd() * .05).toFixed(3)})`; g.lineWidth = (6 + rnd() * 10) * dpr;
-    const raio = W * (.12 + k * .07), a0 = rnd() * 6;
-    g.beginPath(); g.arc(cx, cy, raio, a0, a0 + .9); g.stroke();
-  }
-  /* Riscos retos finos */
-  for (let k = 0; k < 26; k++) {
-    const x = rnd() * W, y = rnd() * H, ang = rnd() * Math.PI, l = (20 + rnd() * 90) * dpr;
-    g.strokeStyle = `rgba(255,255,255,${(.05 + rnd() * .12).toFixed(3)})`; g.lineWidth = .7 * dpr;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l); g.stroke();
-  }
-}
+/* Antes e depois com fotos reais: arraste em qualquer ponto da imagem (ou use as setas do teclado). A rolagem da página para cima e para baixo continua livre. */
 function ligarComparador() {
   const box = $('comparar');
   if (!box) return;
-  const [antes, depois] = box.querySelectorAll('canvas'), range = box.querySelector('input');
-  const desenhar = () => { desenharPainel(antes, true); desenharPainel(depois, false); };
-  const por = v => box.style.setProperty('--c', v + '%');
-  range.addEventListener('input', () => por(range.value));
-  let espera = 0;
-  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(desenhar, 150); });
-  let desenhado = false, mexeu = false;
-  range.addEventListener('pointerdown', () => { mexeu = true; }, { once: true });
+  const range = box.querySelector('input');
+  let mexeu = false, x0 = 0, arrastando = false;
+  const por = v => { v = Math.min(100, Math.max(0, v)); box.style.setProperty('--c', v.toFixed(2) + '%'); range.value = v; };
+  const doPonto = e => { const r = box.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+  range.addEventListener('input', () => { mexeu = true; box.classList.remove('macio'); por(+range.value); });
+  box.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    mexeu = true; x0 = e.clientX; arrastando = e.pointerType === 'mouse';
+    box.classList.remove('macio');
+    try { box.setPointerCapture(e.pointerId); } catch (er) {}
+    if (arrastando) { e.preventDefault(); por(doPonto(e)); }
+    range.focus({ preventScroll: true });
+  });
+  box.addEventListener('pointermove', e => {
+    if (!box.hasPointerCapture || !box.hasPointerCapture(e.pointerId)) return;
+    if (!arrastando && Math.abs(e.clientX - x0) < 4) return;
+    arrastando = true;
+    por(doPonto(e));
+  });
+  box.addEventListener('pointerup', e => { if (!arrastando) { box.classList.add('macio'); por(doPonto(e)); } arrastando = false; });
+  box.addEventListener('pointercancel', () => { arrastando = false; });
+  if (!ANIMA) return;
+  /* Uma dica de movimento, uma vez só, quando a foto aparece: a linha vai e volta devagar. */
   const obs = new IntersectionObserver(es => {
     if (!es[es.length - 1].isIntersecting) return;
-    if (!desenhado) { desenhar(); desenhado = true; }
-    /* Uma dica de movimento, uma vez só: a linha vai e volta devagar. */
-    if (!ANIMA || mexeu || document.documentElement.classList.contains('pausado')) { obs.disconnect(); return; }
     obs.disconnect();
-    const ini = performance.now(), dur = 2600;
-    const passo = t => {
-      if (mexeu) return;
-      const k = Math.min(1, (t - ini) / dur), v = 50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k * .3);
-      por(k < 1 ? v.toFixed(1) : 50); range.value = k < 1 ? v : 50;
-      if (k < 1) requestAnimationFrame(passo);
-    };
-    setTimeout(() => requestAnimationFrame(passo), 400);
-  }, { threshold: 0.35 });
+    const fotos = [...box.querySelectorAll('img')];
+    Promise.all(fotos.map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(() => {
+      if (mexeu || document.documentElement.classList.contains('pausado')) return;
+      let ini = 0;
+      const dur = 3200, passo = t => {
+        if (mexeu) return;
+        ini = ini || t;
+        const k = Math.min(1, (t - ini) / dur);
+        por(50 + Math.sin(k * Math.PI * 2) * 34 * (1 - k * .25));
+        if (k < 1) requestAnimationFrame(passo); else por(50);
+      };
+      setTimeout(() => requestAnimationFrame(passo), 500);
+    });
+  }, { threshold: 0.45 });
   obs.observe(box);
+}
+/* As 8 etapas: a linha acende conforme a página rola (no celular, de cima para baixo; no computador, da esquerda para a direita). */
+function ligarEtapas() {
+  const lista = $('listaEtapas');
+  if (!lista || !lista.children.length) return;
+  const itens = [...lista.children], n = itens.length;
+  const pintar = p => { lista.style.setProperty('--p', p.toFixed(4)); itens.forEach((li, i) => li.classList.toggle('acesa', p >= (i + .15) / n)); };
+  if (!ANIMA) { pintar(1); return; }
+  lista.classList.add('viva');
+  let raf = 0, perto = false, maior = 0;
+  const medirP = () => {
+    raf = 0;
+    const r = lista.getBoundingClientRect(), vh = innerHeight, deitada = r.width > r.height * 2;
+    const p = document.documentElement.classList.contains('pausado') ? 1 : deitada ? (vh * .9 - r.top) / (vh * .5) : (vh * .72 - r.top) / r.height;
+    maior = Math.max(maior, Math.min(1, Math.max(0, p)));
+    pintar(maior);
+  };
+  const pedir = () => { if (perto && !raf) raf = requestAnimationFrame(medirP); };
+  new IntersectionObserver(es => { perto = es[es.length - 1].isIntersecting; pedir(); }, { rootMargin: '10% 0px' }).observe(lista);
+  addEventListener('scroll', pedir, { passive: true });
+  addEventListener('resize', pedir);
+  pintar(0);
 }
 
 /* Camadas da pintura: cada botão mostra a profundidade do risco e o que dá para fazer. */
@@ -2174,13 +2347,21 @@ function ligarRiscos() {
 
 function montarExtras() {
   if (typeof ETAPAS_POLIMENTO !== 'undefined' && $('listaEtapas'))
-    $('listaEtapas').innerHTML = ETAPAS_POLIMENTO.map(([t, d], i) => `<li class="etapa"><span class="fita-n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
+    $('listaEtapas').innerHTML = ETAPAS_POLIMENTO.map(([t, d], i) => `<li class="etapa"><span class="etapa-n" aria-hidden="true">${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('');
   else if ($('etapas')) $('etapas').hidden = true;
   $('rodapeServicos').innerHTML = CATEGORIAS.map(c => `<li><a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : (PAGINA ? './' : '') + '#' + c.id}">${esc(c.menu)}</a></li>`).join('');
   for (const e of document.querySelectorAll('[data-cidade-curta]')) e.textContent = EMPRESA.cidade.split(' - ')[0];
   ligarRiscos();
   ligarNumeros();
   ligarComparador();
+  ligarEtapas();
+  const mais = $('obrasMais');
+  if (mais) mais.addEventListener('click', () => {
+    $('obras').classList.add('tudo');
+    mais.parentElement.hidden = true;
+    const f = $('obras').querySelector('li:nth-child(7)');
+    if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); }
+  });
 }
 
 
@@ -2194,7 +2375,16 @@ function ligarLocal() {
   for (const r of document.querySelectorAll('input[name="local"]')) r.addEventListener('change', atualizar);
   atualizar();
 }
+/* Capas dos vídeos: baixam só quando chegam perto da tela. */
+function ligarCapas() {
+  const vs = [...document.querySelectorAll('video[data-poster]:not([poster])')];
+  const por = v => { v.poster = v.dataset.poster; };
+  if (!('IntersectionObserver' in window)) { vs.forEach(por); return; }
+  const obs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { obs.unobserve(e.target); por(e.target); } }, { rootMargin: '700px 400px' });
+  for (const v of vs) obs.observe(v);
+}
 function ligarVideos() {
+  ligarCapas();
   const vs = [...document.querySelectorAll('.video video, video.vid-auto')].filter(v => !v.dataset.lig && (v.dataset.lig = '1'));
   if (!vs.length) return;
   const pausado = () => document.documentElement.classList.contains('pausado');
@@ -2331,7 +2521,7 @@ function ligarPaginaServico() {
   if (location.hash.length > 1) {
     let alvo = null;
     try { alvo = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (er) {}
-    if (alvo) setTimeout(() => alvo.scrollIntoView({ block: 'start' }), 60);
+    if (alvo) irAoAlvo(alvo.id);
   }
 }
 
@@ -2347,6 +2537,6 @@ if (typeof CATEGORIAS === 'undefined') {
 }
 </script>
 <script>try{if(localStorage.getItem('tz-aparelho')==='liberado'){var m=document.querySelector('.minha-area');if(m)m.hidden=false}}catch(e){}</script>
-<script src="assets/js/compartilhar.js?v=20261215f" defer></script>
+<script src="assets/js/compartilhar.js?v=20261222c" defer></script>
 </body>
 </html>

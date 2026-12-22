@@ -4,12 +4,10 @@ O site é estático (só arquivos), então funciona em qualquer hospedagem gratu
 
 ## Antes de publicar (5 minutos)
 
-1. Decida o endereço final (ex.: `https://tzautowash.com.br` ou `https://yanlevii.github.io/tz-autowash`).
-2. Troque `SEU-ENDERECO` por esse endereço em:
-   - `index.html` (3 linhas comentadas no `<head>`: canonical, og:url e og:image; tire o `<!--` e `-->`);
-   - `robots.txt` e `sitemap.xml`.
-3. Apague o arquivo `_versao-anterior.zip` (é só o backup do layout antigo).
-4. Abra `index.html` no navegador e confira preços e WhatsApp.
+O endereço do site já está definido: `https://tzautowash.com.br` (lista dos arquivos em INSTRUCOES-CODEX.md, seção Publicação).
+
+1. Abra `index.html` no navegador e confira preços e WhatsApp.
+2. Se o `index.html` mudou, rode `node tools/paginas.js` para atualizar as páginas de serviço.
 
 ## Opção A: GitHub Pages (mesmo esquema dos outros sites)
 
@@ -18,7 +16,7 @@ O site é estático (só arquivos), então funciona em qualquer hospedagem gratu
 3. Em Settings > Pages: Source = "Deploy from a branch", branch `main`, pasta `/ (root)`.
 4. Em 1 ou 2 minutos o link aparece ali mesmo.
 
-Observação: a página `404.html` usa caminhos que começam com `/`. Ela fica perfeita com domínio próprio. No endereço `usuario.github.io/repositorio`, a página de erro aparece sem estilo, mas o resto do site funciona normal.
+Observação: a página `404.html` descobre sozinha se está no domínio próprio ou no `github.io`.
 
 ## Opção B: Netlify (arrastar e soltar)
 
@@ -26,7 +24,12 @@ Entre em app.netlify.com/drop e arraste esta pasta inteira. O link sai na hora.
 
 ## Domínio próprio (opcional, tem custo anual)
 
-Registre em registro.br e aponte o domínio para a hospedagem escolhida (cada uma explica o passo a passo em "Custom domain").
+O domínio é `tzautowash.com.br`, registrado no Registro.br. Na zona de DNS, para o GitHub Pages:
+
+- `tzautowash.com.br`, tipo A: `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153` (quatro registros);
+- `www.tzautowash.com.br`, tipo CNAME: `yanlevii.github.io`.
+
+Depois que o endereço abrir, marque "Enforce HTTPS" em Settings > Pages.
 
 ## Área da equipe (gerenciar.html)
 

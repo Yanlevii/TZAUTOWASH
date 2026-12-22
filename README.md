@@ -2,4 +2,4 @@
 
 Site da TZ Auto Wash, estética automotiva em Fortaleza-CE.
 
-No ar: https://yanlevii.github.io/TZAUTOWASH/
+No ar: https://tzautowash.com.br/

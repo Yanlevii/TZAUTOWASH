@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /gerenciar.html
 Disallow: /gerador/
-Sitemap: https://yanlevii.github.io/TZAUTOWASH/sitemap.xml
+Sitemap: https://tzautowash.com.br/sitemap.xml

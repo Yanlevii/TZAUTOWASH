@@ -753,7 +753,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261222b"></script>
+<script src="../dados.js?v=20261222c"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -2069,7 +2069,7 @@ function copiar(t,el,ok){
 $('nvrc').onclick=function(){copiar(REGRAS,$('nvrc'),'Copiado')};
 function errTxt(e){
  var c=(e&&e.code)||'';
- if(c==='auth/unauthorized-domain')return 'Falta liberar o site no Firebase: Authentication, Configurações, Domínios autorizados, adicionar yanlevii.github.io.';
+ if(c==='auth/unauthorized-domain')return 'Falta liberar o site no Firebase: Authentication, Configurações, Domínios autorizados, adicionar '+location.hostname+'.';
  if(c==='auth/operation-not-allowed')return 'Falta ativar o login com Google no Firebase: Authentication, Método de login, Google.';
  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'Login cancelado.';
  if(c==='permission-denied')return 'O banco recusou o acesso. Cole as regras do banco no Firestore (estão no fim da aba Serviços).';
@@ -2655,7 +2655,7 @@ function salvarCfg(){
 }
 window.gesCfg=function(){return G.cfg};
 /* Pedido de avaliação no Google: só para serviço feito, com telefone e link salvo na aba Site. */
-window.gesAvalLink=function(o){var g=(G.cfg&&G.cfg.google)||{},l=g.avaliar||g.perfil,d=String(o&&o.tel||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);
+window.gesAvalLink=function(o){var g=(G.cfg&&G.cfg.google)||{},l=[g.avaliar,g.perfil].filter(function(u){return /\/review\/?($|\?)|writereview/.test(u||'')})[0]||g.avaliar||g.perfil,d=String(o&&o.tel||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);
  if(!l||!o||o.status!=='Executado'||d.length<10)return '';var n=String(o.cli||'').trim().split(/\s+/)[0];
  return 'https://wa.me/55'+d+'?text='+encodeURIComponent('Oi'+(n?', '+n:'')+'! Obrigado por confiar na TZ Auto Wash. Se puder, deixa sua avaliação no Google, ajuda muito: '+l)};
 window.gesNovoAvulso=function(){FORM={k:'r',cat:'Prestação de serviço',sa:1,forma:'pix'};ir('fin');var fm=$('gsform');if(fm){fm.scrollIntoView({block:'center'});var d=$('gfdesc');if(d)d.focus()}};
@@ -3252,7 +3252,7 @@ function indicados(d){var cod=codigo(d),nm=String(nomeDe(d)||'').trim().toLowerC
  return Object.keys(s)}
 function creditos(d){var ind=indicados(d),g=ind.filter(jaFez).length,u=ORC.filter(function(o){return dg(o.tel)===d&&o.ind&&o.ind.tipo==='credito'&&o.status!=='Recusado'}).length;return {ind:ind,ganhos:g,usados:u,livres:Math.max(0,g-u)}}
 window.gesInd={codigo:codigo,donoCod:donoCod,creditos:creditos,jaFez:jaFez,nome:nomeDe,dg:dg,norm:normCod};
-var SITE='https://yanlevii.github.io/TZAUTOWASH/';
+var SITE='https://tzautowash.com.br/';
 function msgCod(d){var cod=codigo(d);return 'Oi'+(prim(nomeDe(d))?', '+prim(nomeDe(d)):'')+'! Seu código de indicação da TZ Auto Wash é '+cod+'. Quem usar ganha 10% no primeiro serviço (lavagem, polimento, vitrificação ou higienização) e você ganha 10% no próximo. Pode mandar esse link pros amigos: '+SITE+'?indica='+cod}
 /* painel: clientes pra chamar hoje */
 window.gesDashExtra=function(){
@@ -3503,7 +3503,9 @@ function fotoSrc(f){return '../assets/fotos/'+f+'.jpg'}
 function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{},google:gNorm(o.google),ultimos:Array.isArray(o.ultimos)?o.ultimos.slice(0,12):[]}}
 /* Perfil da Empresa no Google: links só do Google, nota de 1 a 5 e número de avaliações. */
 function gUrl(u){u=String(u||'').trim();try{var x=new URL(u);return x.protocol==='https:'&&/(^|\.)google\.[a-z.]+$|^g\.page$|^maps\.app\.goo\.gl$|^goo\.gl$|^g\.co$/.test(x.hostname)?x.href:''}catch(e){return ''}}
-function gNorm(g){g=g&&typeof g==='object'?g:{};var n=Math.round((+String(g.nota||'').replace(',','.')||0)*10)/10,q=parseInt(g.qtd,10)||0;return {perfil:gUrl(g.perfil),avaliar:gUrl(g.avaliar),nota:n>=1&&n<=5?n:0,qtd:q>0&&q<100000?q:0}}
+/* Se os dois links vierem trocados, cada um volta para o seu campo: o de avaliar termina em /review. */
+function gOrdem(g){var av=/\/review\/?($|\?)|writereview/,p=g&&g.perfil||'',a=g&&g.avaliar||'';return av.test(p)&&!av.test(a)?{perfil:a,avaliar:p}:{perfil:p,avaliar:a}}
+function gNorm(g){g=g&&typeof g==='object'?g:{};var n=Math.round((+String(g.nota||'').replace(',','.')||0)*10)/10,q=parseInt(g.qtd,10)||0,l=gOrdem(g);return {perfil:gUrl(l.perfil),avaliar:gUrl(l.avaliar),nota:n>=1&&n<=5?n:0,qtd:q>0&&q<100000?q:0}}
 function fb(){try{return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length?firebase:null}catch(e){return null}}
 function uid(){var f=fb();try{return f&&f.auth().currentUser?f.auth().currentUser.uid:''}catch(e){return ''}}
 function ref(){return fb().firestore().collection('site').doc('publico')}
@@ -3531,11 +3533,13 @@ function cbAtual(c){var b=cbBase(c),o=S.combos[c.id]||{};return {
  p:b.p.map(function(l,i){var v=o.preco&&+o.preco[i];return v>0?v:typeof l[1]==='number'?l[1]:l[1]&&l[1].min}),
  cheio:b.p.map(function(l,i){return o.cheio&&o.cheio[i]!=null?(+o.cheio[i]||0):b.cheio?b.cheio[i]||0:0}),
  inclui:o.inclui&&o.inclui.length?o.inclui:b.inclui,ativo:o.ativo!==false,mexido:!!S.combos[c.id]}}
+/* Combos marcados com foraNoNatal no dados.js saem do site enquanto a campanha estiver no ar. */
+function noNatal(c){if(!c.foraNoNatal||typeof CAMPANHA!=='object'||CAMPANHA.natalAtivo!==true)return false;var f=String(CAMPANHA.natalAte||'');return !f||hoje()<=f}
 function comboItem(c){
  var a=cbAtual(c),b=cbBase(c);
  var pr=b.p.map(function(l,i){var v=a.p[i],de=a.cheio[i];return (l[0]?esc(l[0])+': ':'')+(de>v?'de '+r$(de)+' por ':c.aPartir?'a partir de ':'')+'<b>'+r$(v)+'</b>'+(de>v?' ('+(Math.round((de-v)/de*1000)/10+'').replace('.',',')+'% off)':'')}).join(' · ');
- return '<div class="gsi stp"><div class="tx"><b>'+esc(c.nome)+'</b><small>'+pr+'</small><small>'+a.inclui.length+' serviços inclusos'+(a.mexido?' · ajustado por você':'')+'</small></div>'+
-  '<span class="v '+(a.ativo?'r':'')+'">'+(a.ativo?'No site':'Pausado')+'</span>'+
+ return '<div class="gsi stp"><div class="tx"><b>'+esc(c.nome)+'</b><small>'+pr+'</small><small>'+a.inclui.length+' serviços inclusos'+(a.mexido?' · ajustado por você':'')+'</small>'+(noNatal(c)?'<small>Fora do site até o fim do Natal: a oferta de Natal tem o mesmo conteúdo por menos. Volta sozinho depois. Aqui no orçamento ele continua.</small>':'')+'</div>'+
+  '<span class="v '+(a.ativo&&!noNatal(c)?'r':'')+'">'+(!a.ativo?'Pausado':noNatal(c)?'Fora no Natal':'No site')+'</span>'+
   '<div class="ac"><button data-a="sce" data-id="'+esc(c.id)+'">Editar</button><button data-a="sca" data-id="'+esc(c.id)+'">'+(a.ativo?'Pausar':'Ativar')+'</button></div></div>'+
   (CE&&CE.id===c.id?comboForm(c,a):'');
 }
