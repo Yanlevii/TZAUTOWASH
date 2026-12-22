@@ -657,8 +657,8 @@ const FOTOS_PROMO = ['t/f025', 't/f132', 't/p03', 't/f065', 't/f117', 't/f029', 
    O painel (Site do cliente > Últimos serviços) pode trocar esta lista; enquanto não trocar, o site mostra esta.
    mes no formato 'AAAA-MM'; foto da lista FOTOS_ULTIMOS (sem placa e sem marca de outra estética). */
 const ULTIMOS = [
-  { carro: 'Jeep Compass branco', servico: 'Polimento', mes: '2026-12', foto: 't/f144' },
-  { carro: 'Ford Focus branco', servico: 'Polimento', mes: '2026-12', foto: 't/f148' },
+  { carro: 'Jeep Compass branco', servico: 'Combo Natal: polimento técnico e Fusso Coat', mes: '2026-12', foto: 't/f144' },
+  { carro: 'Ford Focus branco', servico: 'Combo Natal: polimento técnico e Fusso Coat', mes: '2026-12', foto: 't/f148' },
   { carro: 'Toyota Corolla preto', servico: 'Polimento técnico, Fusso Coat e PPF nas quinas e conchas', mes: '2026-12', foto: 't/f146' },
   { carro: 'Fiat Uno prata', servico: 'Vitrificação', mes: '2026-12', foto: 't/f147' }
 ];
