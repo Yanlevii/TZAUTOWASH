@@ -989,7 +989,7 @@ html.pausado .cat-card, html.pausado .cat-card-foto img, html.pausado .cat-card-
 .ult-selo { display: inline-block; margin-bottom: 8px; padding: 4px 9px; border-radius: 99px; background: var(--grad-ouro); color: #1a1408; font: 700 10px/1.2 var(--f-txt); letter-spacing: .12em; text-transform: uppercase; }
 .ult h3 { margin: 0; font: 700 clamp(19px, 2vw, 23px)/1.05 var(--f-disp); text-transform: uppercase; letter-spacing: .01em; }
 .ult-serv { margin: 5px 0 0; color: var(--ouro2); font-size: 13px; line-height: 1.35; }
-.ult-mes { margin: 4px 0 0; color: var(--mut); font-size: 12px; text-transform: capitalize; }
+.ult-mes { margin: 4px 0 0; color: var(--mut); font-size: 12px; }
 @media (max-width: 900px) { .ult { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ult li { border-radius: 14px; } .ult-info { padding: 12px; } .ult-serv { font-size: 12px; } }
 
 /* Quem faz o serviço */

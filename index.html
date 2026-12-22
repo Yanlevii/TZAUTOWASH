@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261222a">
+<link rel="stylesheet" href="estilo.css?v=20261222b">
 <style>
 </style>
 </head>
@@ -539,7 +539,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261222a"></script>
+<script src="dados.js?v=20261222b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1700,8 +1700,8 @@ function montarUltimos() {
   const sec = $('ultimos');
   if (sec) sec.hidden = !lista.length;
   el.innerHTML = lista.map((u, i) => {
-    const mes = /^\d{4}-\d{2}$/.test(u.mes || '') ? `${MESES[+u.mes.slice(5) - 1]} de ${u.mes.slice(0, 4)}` : '';
-    return `<li${i === 0 ? ' class="novo"' : ''}><picture><source type="image/webp" srcset="assets/fotos/${u.foto}.webp"><img src="assets/fotos/${u.foto}.jpg" alt="${esc(u.carro)}${u.servico ? ' depois do serviço de ' + esc(u.servico.toLowerCase()) : ''}" width="720" height="960" loading="lazy" decoding="async"></picture>
+    const mes = /^\d{4}-\d{2}$/.test(u.mes || '') ? (m => m[0].toUpperCase() + m.slice(1))(`${MESES[+u.mes.slice(5) - 1]} de ${u.mes.slice(0, 4)}`) : '';
+    return `<li${i === 0 ? ' class="novo"' : ''}><picture><source type="image/webp" srcset="assets/fotos/${u.foto}.webp"><img src="assets/fotos/${u.foto}.jpg" alt="${esc(u.carro)}${u.servico ? ': ' + esc(u.servico) : ''}" width="720" height="960" loading="lazy" decoding="async"></picture>
       <div class="ult-info">${i === 0 ? '<span class="ult-selo">Mais recente</span>' : ''}<h3>${esc(u.carro)}</h3>${u.servico ? `<p class="ult-serv">${esc(u.servico)}</p>` : ''}${mes ? `<p class="ult-mes">${mes}</p>` : ''}</div></li>`;
   }).join('');
 }
