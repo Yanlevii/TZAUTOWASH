@@ -658,11 +658,11 @@ const FOTOS_PROMO = ['t/f025', 't/f132', 't/p03', 't/f065', 't/f117', 't/f029', 
    mes no formato 'AAAA-MM'; foto da lista FOTOS_ULTIMOS (sem placa e sem marca de outra estética). */
 const ULTIMOS = [
   { carro: 'Jeep Compass branco', servico: 'Polimento', mes: '2026-12', foto: 't/f144' },
+  { carro: 'Ford Focus branco', servico: 'Polimento', mes: '2026-12', foto: 't/f148' },
   { carro: 'Toyota Corolla preto', servico: 'Polimento técnico, Fusso Coat e PPF nas quinas e conchas', mes: '2026-12', foto: 't/f146' },
-  { carro: 'Fiat Uno prata', servico: 'Vitrificação', mes: '2026-12', foto: 't/f147' },
-  { carro: 'Hyundai HB20 azul', servico: 'Polimento técnico', mes: '2026-12', foto: 't/f137' }
+  { carro: 'Fiat Uno prata', servico: 'Vitrificação', mes: '2026-12', foto: 't/f147' }
 ];
-const FOTOS_ULTIMOS = ['t/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].concat(FOTOS_PROMO.filter(f => !['t/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].includes(f)));
+const FOTOS_ULTIMOS = ['t/f148', 't/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].concat(FOTOS_PROMO.filter(f => !['t/f148', 't/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].includes(f)));
 
 /*
   Simulador de orçamento: serviços que combinam com cada serviço escolhido.
