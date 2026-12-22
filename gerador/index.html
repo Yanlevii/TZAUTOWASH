@@ -2464,6 +2464,24 @@ function render(){
 window.gesRender=render;
 function vEmBreve(){return '<div class="card gsemp">Em construção.</div>'}
 function kpi(t,v,cl,i,big){return '<div'+(big?' class="big"':'')+'><small>'+t+'</small><b'+(cl?' class="'+cl+'"':'')+'>'+v+'</b>'+(i?'<i>'+i+'</i>':'')+'</div>'}
+/* ---- Copiar pra finanças: só lê o Financeiro e copia como texto; não grava nada aqui ---- */
+function linhasFinancas(){
+ var t=new Date(),de=iso(new Date(t.getFullYear()-1,t.getMonth(),1)),out=[];
+ var limpa=function(x){return String(x==null?'':x).replace(/[\t\r\n]+/g,' ').trim()};
+ (G.fin||[]).forEach(function(f){var d=f.dt||'';if(!d||d<de||f.pago===false)return;if(f.k!=='r'&&f.k!=='d')return;if(f.k==='d'&&despFora(f))return;
+  var v=n2(f.valor),fo=FORMAS.filter(function(x){return x[0]===f.forma})[0];
+  out.push([d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4),f.k==='r'?'Entrada':'Saída',limpa(f.cat||(f.k==='r'?(f.orc?'Serviço':'Entrada'):'Outros')),limpa(f.desc),String(v).replace('.',','),String(f.k==='r'?n2(v-liq(f)):0).replace('.',','),fo?fo[1]:''])});
+ out.sort(function(a,b){var x=a[0].split('/').reverse().join(''),y=b[0].split('/').reverse().join('');return x<y?-1:x>y?1:0});
+ return out;
+}
+function cardFinancas(){return '<div class="card"><div class="t"><b>Levar pra Minhas finanças</b></div><div class="note" style="text-align:left">Copia as entradas recebidas e as despesas pagas dos últimos 12 meses. Depois é só colar em Minhas finanças. Nada aqui muda.</div><button class="btn sm" type="button" data-copfin="1">Copiar pra finanças</button> <span class="note" data-copfinmsg></span></div>'}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-copfin]');if(!b)return;
+ var l=linhasFinancas(),txt='TZ-GERENCIAL v1\t'+iso(new Date())+'\nData\tTipo\tCategoria\tDescrição\tValor\tTaxa\tForma\n'+l.map(function(r){return r.join('\t')}).join('\n');
+ var m=b.parentNode.querySelector('[data-copfinmsg]');
+ var ok=function(){if(m)m.textContent=l.length+(l.length===1?' lançamento copiado.':' lançamentos copiados.')+' Agora cole em Minhas finanças.'};
+ var falha=function(){var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);if(r)ok();else if(m)m.textContent='Não consegui copiar. Tente de novo.'};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,falha);else falha();
+});
 function vDash(){
  var m=mes(GM),p=periodo(m.de,m.ate),ar=aReceber(),art=ar.reduce(function(a,x){return a+x.valor},0),meta=+G.cfg.meta||0,h='';
  h+='<div class="gsmes"><button class="btn sm" data-a="m-1" aria-label="Mês anterior">‹</button><b>'+MES[m.d.getMonth()]+' '+m.d.getFullYear()+'</b><button class="btn sm" data-a="m1" aria-label="Próximo mês"'+(GM>=0?' disabled style="opacity:.3"':'')+'>›</button></div>';
@@ -2479,6 +2497,7 @@ function vDash(){
  if(window.gesDashExtra)h+=window.gesDashExtra();
  h+='<h2>Faturamento e despesas</h2><div class="card"><div class="gstb"><button data-a="gs"'+(FT!=='mesg'?' class="on"':'')+'>Semanas</button><button data-a="gm"'+(FT==='mesg'?' class="on"':'')+'>Meses</button></div>'+grafico()+'<div class="gsleg"><span><i></i>Faturamento</span><span><i class="d"></i>Despesas</span></div></div>';
  h+='<div class="gscols"><div><h2>Próximos agendamentos</h2><div class="card"><div class="gsl">'+proximos()+'</div></div></div><div><h2>Alertas</h2><div class="card"><div class="gsl">'+alertas(ar)+'</div></div></div></div>';
+ h+=cardFinancas();
  return h;
 }
 /* dias trabalhados, folgas e clientes atendidos no mês (cancelados não contam) */
