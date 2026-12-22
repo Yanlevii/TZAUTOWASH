@@ -1192,7 +1192,7 @@ html.pausado .cat-card.revelar .cat-card-foto > picture { filter: none; animatio
 .quem-lista li { padding: 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--ouro3); display: grid; gap: 4px; }
 .quem-lista b { font-size: 15px; color: var(--ouro2); }
 .quem-lista span { font-size: 14px; color: var(--mut); line-height: 1.5; }
-@media (max-width: 860px) { .quem-grid { grid-template-columns: 1fr; } .quem-foto { width: 100%; aspect-ratio: 16 / 11; } .quem-foto img { object-position: 50% 62%; } }
+@media (max-width: 860px) { .quem-grid { grid-template-columns: 1fr; } .quem-foto { width: 100%; aspect-ratio: 1 / 1; } .quem-foto img { object-position: 50% 15%; } }
 @media (max-width: 520px) {
   .quem-lead { margin-bottom: 16px; }
   .quem-lista { grid-template-columns: 1fr; gap: 0; margin-bottom: 20px; }
