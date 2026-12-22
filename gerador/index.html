@@ -4005,6 +4005,53 @@ if(typeof abrir==='function'){var ab=abrir;abrir=function(){var r=ab.apply(this,
 })();
 </script>
 <!-- fim painel-facil-v1 -->
+<!-- agenda-local-v1: local do serviço (nosso espaço ou a domicílio) no orçamento e na agenda (pedido do Yan, 22/12/2026). Para desfazer: apagar este bloco até "fim agenda-local-v1". -->
+<style id="agenda-local-v1-css">
+.aglo{display:flex;gap:8px}
+.aglo button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;padding:11px 8px;border-radius:10px;border:1px solid #2e2e2e;background:#161616;color:var(--muted);font-size:.86rem;font-weight:600}
+.aglo button.on[data-agl=e]{border-color:var(--gold);background:rgba(201,162,75,.14);color:var(--gold2)}
+.aglo button.on[data-agl=d]{border-color:#3a6f99;background:rgba(90,169,230,.14);color:#9fd0f5}
+#agb{margin-top:8px}
+.agw-it span.agloc,.agloc{display:inline-flex!important;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;margin-top:4px;border-radius:20px;padding:2px 9px;font-size:.68rem!important;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agloc::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.agloc.e{background:rgba(201,162,75,.14);color:var(--gold2)!important}
+.agloc.d{background:rgba(90,169,230,.14);color:#9fd0f5!important}
+.agtg .agloc{margin:0 0 0 6px;vertical-align:middle}
+</style>
+<script id="agenda-local-v1-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+if(!$('agd')||typeof coletar!=='function')return;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function temTaxa(o){return (o.itens||[]).some(function(x){return x&&(x.km||/^taxa de deslocamento/i.test(String(x.n||'')))})}
+/* local do orçamento: o.loc 'e' = nosso espaço, 'd' = a domicílio; sem campo e com taxa de deslocamento conta como domicílio */
+function local(o){if(!o)return null;var l=o.loc==='e'||o.loc==='d'?o.loc:(temTaxa(o)?'d':'');if(!l)return null;
+ var b=l==='d'?String(o.locb||'').trim():'';
+ return {l:l,txt:l==='e'?'Nosso espaço':'A domicílio',b:b,curto:l==='e'?'Nosso espaço':'Domicílio'+(b?' · '+b:'')}}
+window.tzLocal=local;
+function selo(o){var x=local(o);if(!x)return '';return '<span class="agloc '+x.l+'" title="'+esc(x.txt+(x.b?' · '+x.b:''))+'">'+esc(x.txt+(x.b?' · '+x.b:''))+'</span>'}
+/* campo no orçamento, logo abaixo da data e horário */
+var g=$('agh').closest('.g2'),w=document.createElement('div');w.className='f';w.id='aglw';
+w.innerHTML='<label>Local do serviço</label><div class="aglo"><button type="button" data-agl="e">Nosso espaço</button><button type="button" data-agl="d">A domicílio</button></div><input type="hidden" id="agl"><input id="agb" autocomplete="off" placeholder="Bairro ou endereço do cliente (opcional)" hidden>';
+g.parentNode.insertBefore(w,g.nextSibling);
+function pinta(){var v=$('agl').value;[].forEach.call(w.querySelectorAll('[data-agl]'),function(b){b.classList.toggle('on',b.dataset.agl===v);b.setAttribute('aria-pressed',b.dataset.agl===v?'true':'false')});$('agb').hidden=v!=='d'}
+function por(l,b){$('agl').value=l==='e'||l==='d'?l:'';$('agb').value=b||'';pinta()}
+w.addEventListener('click',function(e){var b=e.target.closest('[data-agl]');if(!b)return;por($('agl').value===b.dataset.agl?'':b.dataset.agl,$('agb').value)});
+var _co=coletar;coletar=function(){var o=_co.apply(this,arguments);var l=$('agl').value;if(!l&&temTaxa(o))l='d';o.loc=l;o.locb=l==='d'?$('agb').value.trim().slice(0,120):'';return o};
+var _ab=abrir;abrir=function(id,dup){_ab.apply(this,arguments);var o=typeof find==='function'?find(id):null;var x=local(o);por(x?x.l:'',o&&o.locb)};
+var _li=limpar;limpar=function(){_li.apply(this,arguments);por('','')};
+try{var r=JSON.parse(localStorage.getItem('orc_rasc')||'null');if(r&&r.o)por(r.o.loc,r.o.locb);else pinta()}catch(e){pinta()}
+/* selo nos cartões da agenda (semana e dia) */
+function achar(id){return typeof find==='function'?find(id):null}
+function semana(){[].forEach.call(document.querySelectorAll('#agwd .agw-card'),function(c){var it=c.querySelector('.agw-it[data-ag]');if(!it)return;var v=it.querySelector('.agloc');if(v)v.remove();var s=selo(achar(it.dataset.ag));if(!s)return;var ref=it.querySelector('.agw-v');if(ref)ref.insertAdjacentHTML('beforebegin',s);else it.insertAdjacentHTML('beforeend',s)})}
+function dia(){var bx=$('agx');if(!bx)return;[].forEach.call(bx.querySelectorAll('.agc'),function(c){var b=c.querySelector('[data-ag2=ab]'),t=c.querySelector('.agtg');if(!b||!t)return;var v=t.querySelector('.agloc');if(v)v.remove();t.insertAdjacentHTML('beforeend',selo(achar(b.dataset.id)))})}
+function tudo(){try{semana()}catch(e){}try{dia()}catch(e){}}
+if(window.MutationObserver){if($('agwd'))new MutationObserver(function(){try{semana()}catch(e){}}).observe($('agwd'),{childList:true});if($('agx'))new MutationObserver(function(){try{dia()}catch(e){}}).observe($('agx'),{childList:true})}
+tudo();
+window.tzLocalAgenda=tudo;
+})();
+</script>
+<!-- fim agenda-local-v1 -->
 <!-- agenda-google-v1: o painel manda os agendamentos pro Google Agenda (pedido do Yan, 20/12/2026). Para desfazer: apagar este bloco até "fim agenda-google-v1". -->
 <style id="agenda-google-v1-css">
 #gcal ol{margin:8px 0 10px 18px;padding:0;color:var(--fg);font-size:.85rem;line-height:1.45}
@@ -4031,9 +4078,10 @@ function evs(){
   if(!o||!o.id||!/^\d{4}-\d{2}-\d{2}$/.test(o.agd||'')||STS_AG.indexOf(o.status)<0)return;
   var ate=(o.agf&&o.agf>o.agd)?o.agf:o.agd;if(ate<de)return;
   var it=o.itens||[],svc=it.filter(function(x){return x&&!x.km&&x.n}).map(function(x){return String(x.n).trim()}),km=it.filter(function(x){return x&&x.km&&x.d})[0];
-  var tit=[String(o.cli||'').trim()||'Cliente',String(o.vei||'').trim()].filter(Boolean).join(' · ');
-  var desc=[svc.join(', '),o.status+(o.num?' · Nº '+o.num:'')].filter(Boolean).join('\n');
-  var x={id:o.id,titulo:tit.slice(0,200),desc:desc.slice(0,1500),loc:km?String(km.d).slice(0,200):'',cor:COR[o.status]||''};
+  var lc=window.tzLocal?tzLocal(o):null; /* agenda-local-v1: nosso espaço ou a domicílio */
+  var tit=[String(o.cli||'').trim()||'Cliente',String(o.vei||'').trim(),lc?(lc.l==='e'?'Nosso espaço':'Domicílio'):''].filter(Boolean).join(' · ');
+  var desc=[lc?lc.txt+(lc.b?' · '+lc.b:''):'',svc.join(', '),o.status+(o.num?' · Nº '+o.num:'')].filter(Boolean).join('\n');
+  var x={id:o.id,titulo:tit.slice(0,200),desc:desc.slice(0,1500),loc:lc&&lc.l==='e'?'Rua Hill Moraes, 362, Fortaleza - CE':lc&&lc.b?(lc.b+', Fortaleza - CE').slice(0,200):km?String(km.d).slice(0,200):'',cor:COR[o.status]||''};
   if(/^\d{2}:\d{2}$/.test(o.agh||'')){x.dia=false;x.ini=o.agd+'T'+o.agh+':00-03:00';x.fim=ate>o.agd?ate+'T18:00:00-03:00':new Date(Date.parse(x.ini)+2*36e5).toISOString()}
   else{x.dia=true;x.ini=o.agd;x.fim=mais1(ate)}
   x.h=hash(JSON.stringify(x));l.push(x);
