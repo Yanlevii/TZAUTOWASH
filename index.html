@@ -27,7 +27,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
-<link rel="stylesheet" href="estilo.css?v=20261213g">
+<link rel="stylesheet" href="estilo.css?v=20261222a">
 <style>
 </style>
 </head>
@@ -172,6 +172,17 @@
     </div>
   </section>
 
+  <section id="ultimos" class="secao" aria-labelledby="t-ultimos" style="padding-top:0">
+    <div class="wrap">
+      <header class="secao-cab">
+        <p class="eyebrow">Agenda da TZ</p>
+        <h2 id="t-ultimos">Últimos <span class="ouro">serviços</span></h2>
+        <p class="intro">Os carros que passaram mais recentemente pela TZ Auto Wash. Trabalho real, com placas preservadas.</p>
+      </header>
+      <ol class="ult" id="listaUltimos"></ol>
+    </div>
+  </section>
+
   <section id="trabalhos" class="secao" aria-labelledby="t-trabalhos" style="padding-top:0">
     <div class="wrap">
       <header class="secao-cab">
@@ -199,6 +210,29 @@
         <li><picture><source type="image/webp" srcset="assets/fotos/t/e87.webp"><img src="assets/fotos/t/e87.jpg" alt="Sofá higienizado no endereço do cliente" width="720" height="960" loading="lazy" decoding="async"></picture></li>
       </ul>
       <p class="obras-rodape">Veja mais no <a data-insta href="https://www.instagram.com/tzautowash/" target="_blank" rel="noopener">@tzautowash</a></p>
+    </div>
+  </section>
+
+  <section id="quem-faz" class="secao quem" aria-labelledby="t-quem">
+    <div class="wrap quem-grid">
+      <figure class="quem-foto">
+        <picture><source type="image/webp" srcset="assets/fotos/quem-faz.webp"><img src="assets/fotos/quem-faz.jpg" alt="Yan polindo a porta de um carro preto com a politriz" width="720" height="960" loading="lazy" decoding="async"></picture>
+        <figcaption><b>Yan</b><span>Fundador da TZ Auto Wash</span></figcaption>
+      </figure>
+      <div class="quem-txt">
+        <header class="secao-cab">
+          <p class="eyebrow">Quem faz o serviço</p>
+          <h2 id="t-quem">Quem cuida <span class="ouro">do seu carro</span></h2>
+        </header>
+        <p class="quem-lead">Prazer, eu sou o Yan. São mais de 2 anos na estética automotiva, com experiência em polimento técnico e vitrificação de pintura. Sou eu que avalio o seu carro, meço o verniz e executo o serviço, do orçamento à entrega.</p>
+        <ul class="quem-lista">
+          <li><b>Qualidade não depende do local</b><span>A domicílio ou no nosso espaço, o padrão é o mesmo.</span></li>
+          <li><b>Atendimento de perto</b><span>Você fala direto com quem faz o serviço.</span></li>
+          <li><b>Clareza em tudo</b><span>O que vai ser feito, quanto custa e o resultado que dá para esperar, antes de começar.</span></li>
+          <li><b>Equipamento de alto nível</b><span>Medidor de espessura, composto polidor reconhecido mundialmente e boinas de espuma de alta qualidade.</span></li>
+        </ul>
+        <div class="acoes"><a class="btn btn-p btn-ouro" data-zap href="https://wa.me/5585996558272" target="_blank" rel="noopener">Falar comigo no WhatsApp</a></div>
+      </div>
     </div>
   </section>
 
@@ -505,7 +539,7 @@
   <div class="cookies-acoes"><button class="btn btn-p btn-ouro" id="cookSim" type="button">Aceitar</button><button class="btn btn-p" id="cookNao" type="button">Recusar</button></div>
 </div>
 
-<script src="dados.js?v=20261219q"></script>
+<script src="dados.js?v=20261222a"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1054,6 +1088,7 @@ function montarPagina() {
   aplicarCombos();
   registrarItens();
   montarGoogle();
+  montarUltimos();
   natal = natalLigado();
   $('pillNatal').hidden = !natal;
   const links = [];
@@ -1640,7 +1675,7 @@ function ligarFormulario() {
 /* Pacotes promocionais, fotos das ofertas e Meta Pixel: definidos no painel (documento público site/publico do Firestore).
    Só entram aqui pacotes válidos: serviços do catálogo com preço fechado, preço do pacote menor que a soma e fotos da lista FOTOS_PROMO. */
 const NUVEM = 'https://firestore.googleapis.com/v1/projects/tzautowash-1b286/databases/(default)/documents/site/publico?key=AIzaSyApfphPisRfmaA3gP_iw_lWDNh4lC9zCyc';
-let PUB = { pacotes: [], fotosNatal: {}, pixel: '', combos: {} };
+let PUB = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, ultimos: [] };
 const dataOk = t => /^\d{4}-\d{2}-\d{2}$/.test(t || '');
 const fotoOk = f => typeof FOTOS_PROMO !== 'undefined' && FOTOS_PROMO.includes(f);
 const dataBR = t => t.split('-').reverse().join('/');
@@ -1656,6 +1691,20 @@ function urlGoogle(u) {
   } catch (e) { return ''; }
 }
 /* Nota e botões do Perfil no Google, na seção de clientes. Some quando não há link salvo no painel. */
+/* Últimos serviços: a lista do painel, se houver; se não, a do dados.js. */
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function montarUltimos() {
+  const el = $('listaUltimos');
+  if (!el) return;
+  const lista = (PUB.ultimos && PUB.ultimos.length ? PUB.ultimos : (typeof ULTIMOS !== 'undefined' ? ULTIMOS : [])).slice(0, 8);
+  const sec = $('ultimos');
+  if (sec) sec.hidden = !lista.length;
+  el.innerHTML = lista.map((u, i) => {
+    const mes = /^\d{4}-\d{2}$/.test(u.mes || '') ? `${MESES[+u.mes.slice(5) - 1]} de ${u.mes.slice(0, 4)}` : '';
+    return `<li${i === 0 ? ' class="novo"' : ''}><picture><source type="image/webp" srcset="assets/fotos/${u.foto}.webp"><img src="assets/fotos/${u.foto}.jpg" alt="${esc(u.carro)}${u.servico ? ' depois do serviço de ' + esc(u.servico.toLowerCase()) : ''}" width="720" height="960" loading="lazy" decoding="async"></picture>
+      <div class="ult-info">${i === 0 ? '<span class="ult-selo">Mais recente</span>' : ''}<h3>${esc(u.carro)}</h3>${u.servico ? `<p class="ult-serv">${esc(u.servico)}</p>` : ''}${mes ? `<p class="ult-mes">${mes}</p>` : ''}</div></li>`;
+  }).join('');
+}
 function montarGoogle() {
   const el = $('googleNota'), g = PUB.google;
   if (!el) return;
@@ -1668,8 +1717,14 @@ function montarGoogle() {
     (g.avaliar ? `<a class="btn btn-p btn-ouro" href="${esc(g.avaliar)}" target="_blank" rel="noopener">Avaliar a TZ no Google</a>` : '') + '</div>';
 }
 function validarPublico(o) {
-  const r = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, google: null };
+  const r = { pacotes: [], fotosNatal: {}, pixel: '', combos: {}, google: null, ultimos: [] };
   if (!o || typeof o !== 'object') return r;
+  /* Últimos serviços do painel: só carro, serviço, mês e foto da lista FOTOS_ULTIMOS. */
+  for (const u of Array.isArray(o.ultimos) ? o.ultimos.slice(0, 12) : []) {
+    if (!u || typeof u !== 'object') continue;
+    const carro = String(u.carro || '').trim().slice(0, 40), servico = String(u.servico || '').trim().slice(0, 80);
+    if (carro && typeof FOTOS_ULTIMOS !== 'undefined' && FOTOS_ULTIMOS.includes(u.foto)) r.ultimos.push({ carro, servico, mes: /^\d{4}-(0[1-9]|1[0-2])$/.test(u.mes || '') ? u.mes : '', foto: u.foto });
+  }
   if (o.google && typeof o.google === 'object') {
     const g = o.google, n = Math.round(Number(g.nota) * 10) / 10, q = parseInt(g.qtd, 10);
     const x = { perfil: urlGoogle(g.perfil), avaliar: urlGoogle(g.avaliar), nota: n >= 1 && n <= 5 ? n : 0, qtd: q > 0 && q < 100000 ? q : 0 };
@@ -1915,7 +1970,7 @@ function dadosEstruturados() {
 }
 /* Animações. Com html.anima desligado (menos movimento pedido no sistema), nada aqui se move e a página fica estática. */
 const ANIMA = document.documentElement.classList.contains('anima');
-const REVELAR = '.fb, .lp-op, .lp-lista, .lp-texto, .lp-mais, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
+const REVELAR = '.fb, .ult li, .quem-foto, .quem-txt, .lp-op, .lp-lista, .lp-texto, .lp-mais, .obras li, .obras-rodape, .midia-bloco, .secao-cab, .card, .comparativo, .info, .notas, .natal-caixa, .oferta, .passo, .orc-form, .resumo, .faq details, .regras-t, .regras, .galeria, .galeria-rodape, .video, .confianca li, .etapa, .etapas-nota, .teste-lista, .teste .acoes, .comparar, .riscos, .corte, .veredito, .final .wrap > *, .veiculos, .cat';
 let revelador = null;
 /* Blocos aparecem ao entrar na tela; os que entram juntos vêm em sequência. */
 function prepararEntradas() {

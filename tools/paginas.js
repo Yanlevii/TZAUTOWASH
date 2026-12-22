@@ -56,7 +56,7 @@ const PAGINAS = [
     lead: 'Lavagens, polimento, vitrificação e PPF no tanque, com o mesmo cuidado que a TZ tem com os carros. Com agendamento.',
     manter: [] },
 ];
-const SECOES_OPCIONAIS = ['teste', 'camadas', 'etapas', 'trabalhos'];
+const SECOES_OPCIONAIS = ['teste', 'camadas', 'etapas', 'trabalhos', 'ultimos'];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function troca(s, de, para, nome) {
   const n = typeof de === 'string' ? s.split(de).length - 1 : (s.match(new RegExp(de.source, 'g' + de.flags.replace('g', ''))) || []).length;

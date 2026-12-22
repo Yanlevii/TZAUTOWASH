@@ -976,3 +976,35 @@ html.orc-aberto { overflow: hidden; }
 @media (max-width: 600px) { .cat-grade { grid-template-columns: 1fr 1fr; gap: 10px; } .cat-card { min-height: 230px; padding: 14px; } .cat-card.sem-foto { min-height: 190px; } .cat-card-txt > b { font-size: 22px; } .cat-card-txt > small { display: none; } .cat-card-pe { flex-direction: column; align-items: flex-start; font-size: 12.5px; } .cat-card-ir { display: none; } .cat-card-ico { width: 36px; height: 36px; top: 12px; left: 12px; } }
 @media (prefers-reduced-motion: reduce) { .cat-card, .cat-card-foto img, .cat-card-ir { transition: none; } .cat-card:hover { transform: none; } .cat-card:hover .cat-card-foto img { transform: none; } }
 html.pausado .cat-card, html.pausado .cat-card-foto img, html.pausado .cat-card-ir { transition: none; }
+
+/* Últimos serviços */
+.ult { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: ult; }
+.ult li { position: relative; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, #18181b, #0d0d0f); }
+.ult li.novo { border-color: rgba(216,176,98,.45); box-shadow: 0 0 0 1px rgba(216,176,98,.12), var(--sombra); }
+.ult picture, .ult img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ult img { transition: transform 1s var(--ease); }
+.ult li:hover img { transform: scale(1.05); }
+.ult li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,7,8,.94) 0%, rgba(7,7,8,.55) 34%, transparent 62%); pointer-events: none; }
+.ult-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 16px; }
+.ult-selo { display: inline-block; margin-bottom: 8px; padding: 4px 9px; border-radius: 99px; background: var(--grad-ouro); color: #1a1408; font: 700 10px/1.2 var(--f-txt); letter-spacing: .12em; text-transform: uppercase; }
+.ult h3 { margin: 0; font: 700 clamp(19px, 2vw, 23px)/1.05 var(--f-disp); text-transform: uppercase; letter-spacing: .01em; }
+.ult-serv { margin: 5px 0 0; color: var(--ouro2); font-size: 13px; line-height: 1.35; }
+.ult-mes { margin: 4px 0 0; color: var(--mut); font-size: 12px; text-transform: capitalize; }
+@media (max-width: 900px) { .ult { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ult li { border-radius: 14px; } .ult-info { padding: 12px; } .ult-serv { font-size: 12px; } }
+
+/* Quem faz o serviço */
+.quem-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.quem-foto { position: relative; margin: 0; aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden; border: 1px solid rgba(216,176,98,.35); box-shadow: var(--sombra); }
+.quem-foto::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(7,7,8,.88) 0%, transparent 38%); }
+.quem-foto picture, .quem-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.quem-foto figcaption { position: absolute; left: 20px; bottom: 18px; z-index: 2; display: grid; gap: 2px; }
+.quem-foto figcaption b { font: 700 30px/1 var(--f-disp); text-transform: uppercase; letter-spacing: .02em; }
+.quem-foto figcaption span { color: var(--ouro2); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.quem-txt .secao-cab { margin-bottom: 18px; }
+.quem-lead { margin: 0 0 22px; color: var(--txt); font-size: clamp(16px, 1.7vw, 18px); line-height: 1.6; }
+.quem-lista { list-style: none; margin: 0 0 26px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quem-lista li { padding: 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--ouro3); display: grid; gap: 4px; }
+.quem-lista b { font-size: 15px; color: var(--ouro2); }
+.quem-lista span { font-size: 14px; color: var(--mut); line-height: 1.5; }
+@media (max-width: 860px) { .quem-grid { grid-template-columns: 1fr; } .quem-foto { max-width: 420px; width: 100%; margin-inline: auto; } }
+@media (max-width: 520px) { .quem-lista { grid-template-columns: 1fr; } .quem-foto { aspect-ratio: 4 / 5; } }

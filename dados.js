@@ -647,6 +647,17 @@ const PAGAMENTO = { formas: 'Pix, cartão ou dinheiro', parcelasSemJuros: 3, tax
 */
 const FOTOS_PROMO = ['t/f025', 't/f132', 't/p03', 't/f065', 't/f117', 't/f029', 't/f061', 't/f014', 't/f122', 't/f101', 't/f053', 't/f007', 't/f043', 't/f121', 't/f123', 't/f056', 't/f088', 't/f045', 't/f004', 't/f002', 't/f005', 't/e88', 't/e87'];
 
+/* Últimos serviços (página inicial): do mais recente para o mais antigo. Só carro, serviço e mês: nunca nome, telefone ou endereço de cliente.
+   O painel (Site do cliente > Últimos serviços) pode trocar esta lista; enquanto não trocar, o site mostra esta.
+   mes no formato 'AAAA-MM'; foto da lista FOTOS_ULTIMOS (sem placa e sem marca de outra estética). */
+const ULTIMOS = [
+  { carro: 'Jeep Compass branco', servico: 'Polimento', mes: '2026-12', foto: 't/f144' },
+  { carro: 'Toyota Corolla preto', servico: 'Polimento técnico, Fusso Coat e PPF nas quinas e conchas', mes: '2026-12', foto: 't/f146' },
+  { carro: 'Fiat Uno prata', servico: 'Vitrificação', mes: '2026-12', foto: 't/f147' },
+  { carro: 'Hyundai HB20 azul', servico: 'Polimento técnico', mes: '2026-12', foto: 't/f137' }
+];
+const FOTOS_ULTIMOS = ['t/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].concat(FOTOS_PROMO.filter(f => !['t/f144', 't/f145', 't/f146', 't/f147', 't/f137', 't/f140', 't/f141', 't/f142', 't/f092', 't/f077', 't/f045'].includes(f)));
+
 /*
   Simulador de orçamento: serviços que combinam com cada serviço escolhido.
   Só aparecem os que têm preço para o veículo e que ainda não estão no pedido (nem inclusos nele).

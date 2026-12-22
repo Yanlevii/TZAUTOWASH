@@ -753,7 +753,7 @@ header{position:relative}
 </div>
 </div>
 
-<script src="../dados.js?v=20261219q"></script>
+<script src="../dados.js?v=20261222a"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -3481,7 +3481,7 @@ function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1
 function br(t){return t?t.split('-').reverse().join('/'):''}
 function numero(t){var v=parseFloat(String(t==null?'':t).replace(/\./g,'').replace(',','.'));return v>0?Math.round(v*100)/100:0}
 function fotoSrc(f){return '../assets/fotos/'+f+'.jpg'}
-function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{},google:gNorm(o.google)}}
+function norm(o){o=o&&typeof o==='object'?o:{};return {pixel:/^\d{8,20}$/.test(String(o.pixel||''))?String(o.pixel):'',fotosNatal:o.fotosNatal&&typeof o.fotosNatal==='object'?o.fotosNatal:{},pacotes:Array.isArray(o.pacotes)?o.pacotes:[],combos:o.combos&&typeof o.combos==='object'&&!Array.isArray(o.combos)?o.combos:{},google:gNorm(o.google),ultimos:Array.isArray(o.ultimos)?o.ultimos.slice(0,12):[]}}
 /* Perfil da Empresa no Google: links só do Google, nota de 1 a 5 e número de avaliações. */
 function gUrl(u){u=String(u||'').trim();try{var x=new URL(u);return x.protocol==='https:'&&/(^|\.)google\.[a-z.]+$|^g\.page$|^maps\.app\.goo\.gl$|^goo\.gl$|^g\.co$/.test(x.hostname)?x.href:''}catch(e){return ''}}
 function gNorm(g){g=g&&typeof g==='object'?g:{};var n=Math.round((+String(g.nota||'').replace(',','.')||0)*10)/10,q=parseInt(g.qtd,10)||0;return {perfil:gUrl(g.perfil),avaliar:gUrl(g.avaliar),nota:n>=1&&n<=5?n:0,qtd:q>0&&q<100000?q:0}}
@@ -3608,6 +3608,22 @@ function salvarPacote(){
  salvar('Pacote salvo.');
  return '';
 }
+/* ---- últimos serviços (seção do site) ---- */
+var UE=null,UF=typeof FOTOS_ULTIMOS!=='undefined'?FOTOS_ULTIMOS:FOTOS,MESN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function ultLista(){return S.ultimos&&S.ultimos.length?S.ultimos:(typeof ULTIMOS!=='undefined'?ULTIMOS:[])}
+function ultMes(m){return /^\d{4}-\d{2}$/.test(m||'')?MESN[+m.slice(5)-1]+'/'+m.slice(0,4):''}
+function ultimosTela(){
+ var l=ultLista(),pad=!(S.ultimos&&S.ultimos.length),h='<h2>Últimos serviços</h2><div class="card">';
+ if(UE){h+='<div class="gsf" id="gsul" style="margin:0"><label>Carro</label><input id="sulc" maxlength="40" value="'+esc(UE.carro||'')+'" placeholder="Ex.: Toyota Corolla preto">'+
+  '<label>Serviço feito</label><input id="suls" maxlength="80" value="'+esc(UE.servico||'')+'" placeholder="Ex.: Polimento técnico + Fusso Coat">'+
+  '<label>Mês</label><input id="sulm" type="month" value="'+esc(UE.mes||hoje().slice(0,7))+'">'+
+  '<label>Foto (sem placa e sem marca de outra estética)</label><div class="stft">'+UF.map(function(f){return '<button type="button" data-a="suf" data-id="'+f+'"'+(f===UE.foto?' class="on" aria-pressed="true"':' aria-pressed="false"')+' aria-label="Foto '+f.split('/').pop()+'"><img src="'+fotoSrc(f)+'" alt="" loading="lazy"></button>'}).join('')+'</div>'+
+  '<div class="gsadd"><button class="cta" data-a="sus">Salvar no site</button><button class="sec" data-a="suc">Cancelar</button></div><div class="msg" id="sulmsg"></div></div>'}
+ else h+='<div class="gsadd"><button class="cta" data-a="sun">+ Novo serviço</button></div>';
+ h+='<div class="gsl" style="margin-top:8px">'+l.map(function(u,i){return '<div class="gsi"><img class="stmini" src="'+fotoSrc(u.foto)+'" alt="" loading="lazy"><div class="tx"><b>'+esc(u.carro)+'</b><small>'+esc(u.servico||'')+(u.mes?' · '+ultMes(u.mes):'')+'</small></div><div class="ac">'+(i?'<button data-a="sut" data-id="'+i+'">Subir</button>':'')+'<button data-a="sux" data-id="'+i+'">'+(CF==='u'+i?'Confirmar':'Apagar')+'</button></div></div>'}).join('')+'</div>';
+ h+='<div class="note" style="text-align:left">'+(pad?'Essa é a lista padrão do site. ':'')+'O site mostra até 8, o primeiro com o selo Mais recente. Só carro, serviço e mês: nada de nome, telefone ou endereço do cliente.</div></div>';
+ return h;
+}
 /* ---- tela ---- */
 gesV.site=function(){
  if(!S&&!ERR)carregar();
@@ -3623,6 +3639,7 @@ gesV.site=function(){
  h+='<div class="note" style="text-align:left">O site mostra o preço normal riscado, o preço do pacote, a economia e a porcentagem. O cliente pode montar o orçamento com o pacote e mandar pelo WhatsApp. Promoções não se somam: com pacote, o brinde de Natal do mesmo serviço não vale.</div></div>';
  h+='<h2>Combos TZ</h2><div class="card"><div class="gsl">'+COMBOS.map(comboItem).join('')+'</div>';
  h+='<div class="note" style="text-align:left">O site mostra o preço cheio riscado, o preço do combo, a porcentagem e a economia quando o preço cheio está preenchido. Serviços que o combo já inclui não são cobrados de novo no site nem no gerador. Combos não se somam às ofertas de Natal. Para mudar o que o combo inclui no cálculo (o que não é cobrado de novo), me peça.</div></div>';
+ h+=ultimosTela();
  h+='<h2>Fotos das ofertas de Natal</h2><div class="card"><div class="gsl">'+NATAL.map(function(s){var f=S.fotosNatal[s.id]||s.fotoOferta||'';
   return '<div class="gsi"><img class="stmini" src="'+(f?fotoSrc(f):'')+'" alt="" loading="lazy"'+(f?'':' hidden')+'><div class="tx"><b>'+esc(s.natal?s.natal.titulo:s.titulo||s.nome)+'</b><small>'+(S.fotosNatal[s.id]?'Foto escolhida por você':'Foto padrão do site')+'</small></div><div class="ac"><button data-a="snf" data-id="'+s.id+'">Trocar foto</button></div></div>'+(NF===s.id?fotos('snp',f)+'<div class="gsadd"><button class="sec" data-a="snr" data-id="'+s.id+'">Voltar à foto padrão</button><button class="sec" data-a="snx">Fechar</button></div>':'')}).join('')+'</div></div>';
  var gg=S.google||gNorm({}),gc=(gesCfg().google)||{};
@@ -3663,6 +3680,15 @@ window.gesClique=function(a,id,b){
  else if(a==='sca'){var cb=acharCombo(id);if(!cb)return;var at=cbAtual(cb),o=S.combos[id]||{};o.ativo=!at.ativo;S.combos[id]=o;salvar(o.ativo?'Combo no site.':'Combo pausado.')}
  else if(a==='scs'){var cb2=acharCombo(id);if(!cb2)return;var m=salvarCombo(cb2);if(m){var el=document.getElementById('gscm');if(el)el.textContent=m}}
  else if(a==='scr'){delete S.combos[id];CE=null;salvar('Combo voltou ao padrão.')}
+ else if(a==='sun'){UE={carro:'',servico:'',mes:hoje().slice(0,7),foto:''};CF=null;U.render()}
+ else if(a==='suc'){UE=null;U.render()}
+ else if(a==='suf'){if(!UE)return;UE.foto=id;[].forEach.call(document.querySelectorAll('#gsul [data-a=suf]'),function(x){var on=x.dataset.id===id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')})}
+ else if(a==='sus'){if(!UE)return;var uc=document.getElementById('sulc').value.trim().slice(0,40),us=document.getElementById('suls').value.trim().slice(0,80),um=document.getElementById('sulm').value,ux=document.getElementById('sulmsg');
+  UE.carro=uc;UE.servico=us;UE.mes=um;
+  if(!uc){ux.textContent='Coloque o carro.';return}if(!UE.foto){ux.textContent='Escolha uma foto.';return}
+  S.ultimos=[{carro:uc,servico:us,mes:/^\d{4}-\d{2}$/.test(um)?um:'',foto:UE.foto}].concat(ultLista().map(function(u){return {carro:u.carro,servico:u.servico||'',mes:u.mes||'',foto:u.foto}})).slice(0,12);UE=null;salvar('Serviço no site.')}
+ else if(a==='sut'){var ul=ultLista().slice(),ui=+id;if(!(ui>0))return;var ut=ul[ui];ul[ui]=ul[ui-1];ul[ui-1]=ut;S.ultimos=ul;salvar('Ordem salva.')}
+ else if(a==='sux'){if(CF!=='u'+id){CF='u'+id;U.render();return}CF=null;var ul2=ultLista().slice();ul2.splice(+id,1);S.ultimos=ul2.length?ul2:[];salvar('Serviço apagado.')}
  else if(a==='snf'){NF=NF===id?null:id;U.render()}
  else if(a==='snx'){NF=null;U.render()}
  else if(a==='snp'){if(!NF)return;S.fotosNatal[NF]=id;NF=null;salvar('Foto trocada.')}
