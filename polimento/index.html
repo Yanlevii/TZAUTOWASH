@@ -30,6 +30,14 @@
 <script>document.documentElement.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anima');</script>
 <link rel="stylesheet" href="estilo.css?v=20261222a">
 <style>
+  .orc-aberto #cookies { display:none; }
+  #cookies { max-height:calc(100dvh - 32px); overflow:auto; }
+  @media (min-width:601px) and (max-width:960px) {
+    #cookies { right:200px; }
+  }
+  @media (max-width:600px) {
+    #cookies { right:calc(84px + env(safe-area-inset-right)); padding:14px; }
+  }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Polimento","serviceType":"Polimento","url":"https://yanlevii.github.io/TZAUTOWASH/polimento/","description":"Polimento comercial e técnico, restauração de faróis e lixamento de peça em Fortaleza, a domicílio ou no nosso espaço. Veja o que cada um inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://yanlevii.github.io/TZAUTOWASH/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://yanlevii.github.io/TZAUTOWASH/"},{"@type":"ListItem","position":2,"name":"Polimento","item":"https://yanlevii.github.io/TZAUTOWASH/polimento/"}]}]}</script>
 </head>
@@ -474,20 +482,21 @@
       <div class="orc-grid" id="orcamentoForm">
         <form id="form" class="orc-form">
           <fieldset>
-            <legend>Tipo de veículo</legend>
+            <legend>Veículo ou estofado</legend>
             <div class="tipos-op">
               <label class="chip"><input type="radio" name="tipo" value="hs" required><span>Hatch ou sedan</span></label>
               <label class="chip"><input type="radio" name="tipo" value="suv"><span>SUV</span></label>
               <label class="chip"><input type="radio" name="tipo" value="cam"><span>Caminhonete</span></label>
               <label class="chip"><input type="radio" name="tipo" value="moto"><span>Moto</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="estofados"><span>Estofado</span></label>
             </div>
           </fieldset>
           <div class="campos-2">
-            <label class="campo">Modelo e ano<input id="modelo" required maxlength="60" placeholder="Ex.: Onix 2022" autocomplete="off"></label>
-            <label class="campo">Seu nome<input id="nome" required maxlength="60" autocomplete="name"></label>
+            <label class="campo">Modelo e ano<input id="modelo" required pattern=".*\S.*" title="Digite o modelo e o ano" maxlength="60" placeholder="Ex.: Onix 2022" autocomplete="off"></label>
+            <label class="campo">Seu nome<input id="nome" required pattern=".*\S.*" title="Digite seu nome" maxlength="60" autocomplete="name"></label>
           </div>
           <div class="pac-form" id="pacForm" hidden><p class="pac-form-tit">Pacotes promocionais</p><div class="pac-chips" id="pacChips"></div></div>
-          <label class="campo">Serviço principal<select id="servico" required disabled><option value="">Escolha antes o tipo de veículo</option></select></label>
+          <label class="campo">Serviço principal<select id="servico" required disabled><option value="">Escolha primeiro o veículo ou estofado</option></select></label>
           <div class="caixa-mais" id="caixaMais" hidden>
             <div class="mais-lista" id="listaMais"></div>
             <label class="campo"><span>Somar outro serviço <span class="opc">(opcional)</span></span><select id="servicoMais"><option value="">Escolha um serviço para somar</option></select></label>
@@ -677,7 +686,7 @@ function cardHTML(s, cid) {
   if (s.beneficios) partes.push('<h4>Benefícios</h4>' + lista(s.beneficios));
   if (s.comTaxa && s.p && typeof s.p[0][2] === 'number' && maxParcelas() > 1) {
     const v = natal ? s.p[0][2] : s.p[0][1];
-    const ps = Array.from({ length: maxParcelas() - 1 }, (_, i) => i + 2).map(n => `${n}x de ${real2(comTaxaParc(v, n) / n)}`);
+    const ps = Array.from({ length: maxParcelas() - 1 }, (_, i) => i + 2).map(n => `${n}x de ${valorParcela(comTaxaParc(v, n), n)}`);
     partes.push(`<h4>Pagamento</h4><p>${esc(`${real(v)} no Pix, débito ou crédito à vista. Parcelado no cartão, com a taxa da maquininha: ${ps.join(' ou ')}.`)}</p>`);
   }
   if (s.obs) partes.push((s.inclui || s.beneficios ? '<h4>Observações</h4>' : '') + s.obs.map(o => `<p>${esc(o)}</p>`).join(''));
@@ -1126,9 +1135,10 @@ let MAIS = [], MARCAR = null, PAC = null, PARC = 1;
 const tipoAtual = () => (document.querySelector('input[name="tipo"]:checked') || {}).value || '';
 const veic = tipo => tipo === 'moto' ? 'moto' : 'carro';
 const real2 = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const doVeiculo = (item, tipo) => item && item.cat.veiculo === veic(tipo);
+const categoriaCompativel = (cat, tipo) => tipo === 'estofados' ? cat.id === 'estofados' : cat.veiculo === veic(tipo);
+const doVeiculo = (item, tipo) => item && categoriaCompativel(item.cat, tipo);
 function opcoesServicos(tipo, fora) {
-  return CATEGORIAS.filter(c => c.veiculo === veic(tipo)).map(c => {
+  return CATEGORIAS.filter(c => categoriaCompativel(c, tipo)).map(c => {
     const itens = c.servicos.filter(s => !s.oculto).flatMap(s => s.lista ? s.lista.map(i => ITENS[i.id]) : s.p ? [ITENS[s.id]] : []);
     const opcoes = itens.filter(i => !fora.has(i.id) && valorItem(i, tipo)).map(i => {
       const v = valorItem(i, tipo);
@@ -1140,8 +1150,12 @@ function opcoesServicos(tipo, fora) {
 }
 function montarSelect() {
   const sel = $('servico'), tipo = tipoAtual(), atual = sel.value;
+  const modelo = $('modelo');
+  modelo.disabled = tipo === 'estofados';
+  modelo.required = !modelo.disabled;
+  modelo.closest('label').hidden = modelo.disabled;
   if (!tipo) {
-    sel.innerHTML = '<option value="">Escolha antes o tipo de veículo</option>';
+    sel.innerHTML = '<option value="">Escolha primeiro o veículo ou estofado</option>';
     sel.disabled = true;
     return;
   }
@@ -1201,7 +1215,7 @@ function montarMais() {
 }
 function montarAdicionais() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
-  if (!tipo || !principal) {
+  if (!tipo || !principal || tipo === 'estofados') {
     $('caixaAdicionais').hidden = true;
     $('listaAdicionais').innerHTML = '';
     MARCAR = null;
@@ -1268,6 +1282,10 @@ const taxaParc = n => (typeof PAGAMENTO !== 'undefined' && PAGAMENTO.taxasMaquin
 const comTaxaParc = (v, n) => n > 1 && taxaParc(n) > 0 ? Math.ceil(v / (1 - taxaParc(n) / 100) * 100) / 100 : v;
 const baseComTaxa = c => c ? c.linhas.reduce((t, x) => t + (!x.pac && x.item.servico && x.item.servico.comTaxa && exato(x.v) ? x.v.numero : 0), 0) : 0;
 const totalParcelado = (c, n) => Math.round((c.total - baseComTaxa(c) + comTaxaParc(baseComTaxa(c), n)) * 100) / 100;
+function valorParcela(total, numero) {
+  const aproximado = Math.round(total * 100) % numero !== 0;
+  return (aproximado ? '≈ ' : '') + real2(total / numero);
+}
 const juros = c => baseComTaxa(c) > 0 ? ' (Kit básico com a taxa da maquininha)' : ' sem juros';
 function montarPagamento(total, c) {
   const max = maxParcelas();
@@ -1276,7 +1294,7 @@ function montarPagamento(total, c) {
   if (PARC > max) PARC = 1;
   const taxa = baseComTaxa(c) > 0;
   $('pagOp').innerHTML = Array.from({ length: max }, (_, i) => i + 1).map(n =>
-    `<label class="chip"><input type="radio" name="parc" value="${n}"${n === PARC ? ' checked' : ''}><span>${n === 1 ? 'À vista' : taxa ? `${n}x` : `${n}x sem juros`}${total != null && total > 0 && n > 1 ? `<small>${real2((taxa ? totalParcelado(c, n) : total) / n)}</small>` : ''}</span></label>`).join('');
+    `<label class="chip"><input type="radio" name="parc" value="${n}"${n === PARC ? ' checked' : ''}><span>${n === 1 ? 'À vista' : taxa ? `${n}x` : `${n}x sem juros`}${total != null && total > 0 && n > 1 ? `<small>${valorParcela(totalParcelado(c, n), n)}</small>` : ''}</span></label>`).join('');
   $('notaPag').textContent = `${PAGAMENTO.formas}. Parcelamento em até ${max}x sem juros${taxa ? ', menos no Kit básico de PPF: o preço dele vale no Pix, débito ou crédito à vista, e o parcelado tem a taxa da maquininha' : ''}.`;
 }
 function montarPacForm() {
@@ -1314,8 +1332,8 @@ function montarSugestoes(c) {
 function atualizarResumo() {
   const tipo = tipoAtual(), id = $('servico').value;
   let corpo, c = null;
-  if (!tipo || !id) corpo = '<p class="vazio">Escolha o tipo de veículo e o serviço para ver os valores.</p>';
-  else if (id === 'ajuda') corpo = '<p class="vazio">Conte nas observações o que você precisa. Após avaliar o veículo, indicamos o serviço mais adequado.</p>';
+  if (!tipo || !id) corpo = '<p class="vazio">Escolha o veículo ou estofado e o serviço para ver os valores.</p>';
+  else if (id === 'ajuda') corpo = '<p class="vazio">Conte nas observações o que você precisa. Após a avaliação, indicamos o serviço mais adequado.</p>';
   else {
     c = calcular(tipo, selecionados());
     const itens = c.linhas.map(x => {
@@ -1331,7 +1349,7 @@ function atualizarResumo() {
     }
     const max = maxParcelas();
     const parcela = c.total != null && c.total > 0 && max > 1
-      ? `<p class="parcela">${PARC > 1 ? `Em ${PARC}x de ${real2(totalParcelado(c, PARC) / PARC)}${juros(c)}` : `À vista, ou em até ${max}x de ${real2(totalParcelado(c, max) / max)}${juros(c)}`}</p>` : '';
+      ? `<p class="parcela">${PARC > 1 ? `Em ${PARC}x de ${valorParcela(totalParcelado(c, PARC), PARC)}${juros(c)}` : `À vista, ou em até ${max}x de ${valorParcela(totalParcelado(c, max), max)}${juros(c)}`}</p>` : '';
     corpo = `<ul>${itens}</ul>
       ${c.brinde ? `<p class="brinde-resumo">Brinde de Natal: ${esc(c.brinde)}</p>` : ''}
       ${contas.length ? `<div class="contas">${contas.join('')}</div>` : ''}
@@ -1340,7 +1358,10 @@ function atualizarResumo() {
       ${c.pacEco + c.natalEco > 0 && c.total != null ? `<p class="economia-total">Você economiza ${real(c.pacEco + c.natalEco)}</p>` : ''}
       ${c.linhas[0].item.avulso ? '<p class="nota">Serviços avulsos podem sofrer ajustes conforme o deslocamento.</p>' : ''}`;
   }
-  $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${corpo}<p class="nota">O valor final é confirmado após a avaliação das condições do veículo e do local de atendimento.</p>`;
+  const nota = tipo === 'estofados'
+    ? CATEGORIAS.find(cat => cat.id === 'estofados').notas.join(' ')
+    : 'O valor final é confirmado após a avaliação das condições do veículo e do local de atendimento.';
+  $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${corpo}<p class="nota">${esc(nota)}</p>`;
   return c;
 }
 function atualizarTudo() {
@@ -1428,7 +1449,8 @@ document.addEventListener('click', e => {
 function mensagem() {
   const tipo = tipoAtual(), id = $('servico').value;
   const descricao = x => `${x.item.nome}${ehVeiculo(x.v.rot) ? ` (${x.v.rot})` : ''}: ${x.pac ? `${x.mostra} (no pacote)` : x.v.completo}${!x.pac && x.v.rot && !ehVeiculo(x.v.rot) ? ` (${x.v.rot.toLowerCase()})` : ''}`;
-  const linhas = [`${SAUDACAO} Gostaria de um orçamento.`, '', `Nome: ${limpar($('nome').value)}`, `Veículo: ${TIPOS[tipo]} · ${limpar($('modelo').value)}`];
+  const linhas = [`${SAUDACAO} Gostaria de um orçamento.`, '', `Nome: ${limpar($('nome').value)}`];
+  linhas.push(tipo === 'estofados' ? 'Atendimento: sofá e estofados' : `Veículo: ${TIPOS[tipo]} · ${limpar($('modelo').value)}`);
   if (id === 'ajuda') linhas.push('Serviço: quero ajuda para escolher');
   else {
     const c = calcular(tipo, selecionados()), l = c.linhas;
@@ -1440,7 +1462,7 @@ function mensagem() {
     if (c.brinde) linhas.push(`Brinde de Natal: ${c.brinde}`);
     if (c.total != null && c.pacEco + c.natalEco > 0) linhas.push(`Valor normal: ${real(c.cheio)}`, `Descontos: ${real(c.pacEco + c.natalEco)}`);
     linhas.push(c.total != null ? `Estimativa: ${real(c.total)}` : 'Total: a confirmar na avaliação');
-    if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${real2(totalParcelado(c, PARC) / PARC)}${juros(c)}, total ${real2(totalParcelado(c, PARC))}` : 'à vista'}`);
+    if (c.total != null && c.total > 0 && maxParcelas() > 1) linhas.push(`Pagamento: ${PARC > 1 ? `${PARC}x de ${valorParcela(totalParcelado(c, PARC), PARC)}${juros(c)}, total ${real2(totalParcelado(c, PARC))}` : 'à vista'}`);
   }
   const bairro = limpar($('bairro').value), obs = limpar($('obs').value);
   const noEspaco = (document.querySelector('input[name="local"]:checked') || {}).value === 'espaco';
@@ -1567,7 +1589,8 @@ function adicionarAoOrcamento(id, origem) {
   const tipo = tipoAtual();
   iniciouOrcamento();
   medir('AddToCart', { content_ids: [id], content_name: it.nome, content_category: it.cat.titulo, content_type: 'product' });
-  if (!tipo || veic(tipo) !== it.cat.veiculo) {
+  if (it.cat.id === 'estofados' && !itensNoOrc()) marcarTipo('estofados');
+  else if (!tipo || !doVeiculo(it, tipo)) {
     if (it.cat.veiculo === 'moto') { const tinha = itensNoOrc(); marcarTipo('moto'); if (tinha) toast('Seu orçamento agora é para moto.'); }
     else {
       /* Carro: o preço depende do tipo (hatch, SUV, caminhonete). O item espera até escolherem. */
@@ -1586,7 +1609,7 @@ function adicionarAoOrcamento(id, origem) {
 function aplicarPendentes() {
   const t = tipoAtual();
   if (!t || !PENDENTES.length) return;
-  const lista = PENDENTES.filter(id => ITENS[id] && ITENS[id].cat.veiculo === veic(t));
+  const lista = PENDENTES.filter(id => doVeiculo(ITENS[id], t));
   PENDENTES = [];
   avisoOrc(lista.map(colocarNoOrc).filter(Boolean).join(' '));
 }
@@ -1880,7 +1903,7 @@ function iniciouOrcamento() {
 }
 function mostrarCookies(sim) {
   $('cookies').hidden = !sim;
-  if (sim) $('cookSim').focus({ preventScroll: true });
+  if (sim && !orcAberto()) $('cookSim').focus({ preventScroll: true });
 }
 function prepararMedicao() {
   const tem = !!PUB.pixel;
@@ -2228,7 +2251,7 @@ function montarExtras() {
   if (typeof ETAPAS_POLIMENTO !== 'undefined' && $('listaEtapas'))
     $('listaEtapas').innerHTML = ETAPAS_POLIMENTO.map(([t, d], i) => `<li class="etapa"><span class="fita-n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
   else if ($('etapas')) $('etapas').hidden = true;
-  $('rodapeServicos').innerHTML = CATEGORIAS.map(c => `<li><a href="${PAGINAS[c.id] && c.id !== PAGINA ? PAGINAS[c.id] : (PAGINA ? './' : '') + '#' + c.id}">${esc(c.menu)}</a></li>`).join('');
+  $('rodapeServicos').innerHTML = CATEGORIAS.map(c => `<li><a href="${PAGINAS[c.id] && c.id !== PAGINA && !EXTRA.includes(c.id) ? PAGINAS[c.id] : '#' + c.id}">${esc(c.menu)}</a></li>`).join('');
   for (const e of document.querySelectorAll('[data-cidade-curta]')) e.textContent = EMPRESA.cidade.split(' - ')[0];
   ligarRiscos();
   ligarNumeros();
