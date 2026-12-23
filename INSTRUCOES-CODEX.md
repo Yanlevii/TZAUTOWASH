@@ -104,6 +104,8 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
 - Cards de serviço: entram apagados e acendem um a um quando aparecem. No celular, um vídeo por vez, uma vez só; no computador, com o mouse em cima. Nada baixa com economia de dados, internet lenta, animações pausadas ou menos movimento pedido no aparelho.
 - Antes e depois: arrastar em qualquer ponto da foto (ou setas do teclado). A linha faz um movimento de dica uma vez.
 - 8 etapas: a linha acende conforme a página rola (vertical no celular, horizontal no computador).
+- Foto grande (`ligarFotoGrande`): tocar numa foto de serviço abre ela a partir do próprio card e, ao fechar, ela volta para lá. No antes e depois, tocar continua trocando o lado; só o botão do canto amplia. Como a foto aparece inteira, conferir placas e marcas também no fundo dela.
+- Orçamento (`mostrarFeito`): check dourado quando o WhatsApp é aberto. O site não sabe se a mensagem foi enviada, então o texto não pode afirmar isso.
 - Página: blocos aparecem ao rolar, neve na seção de Natal (uma vez, menos de 5 s), pulso no botão do WhatsApp (2 vezes), sombra e linha de progresso no menu.
 - Acessibilidade, que precisa ser mantida:
   - Quem pede menos movimento no sistema não vê animação nenhuma. Tudo depende da classe `anima` no `<html>`, ligada pelo script do `<head>`. Sem ela, a galeria vira uma faixa com rolagem lateral.

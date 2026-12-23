@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
-<link rel="stylesheet" href="estilo.css?v=20261222d">
+<link rel="stylesheet" href="estilo.css?v=20261223a">
 <style>
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Motos","serviceType":"Motos","url":"https://tzautowash.com.br/motos/","description":"Lavagem detalhada, polimento, vitrificação e PPF no tanque de moto em Fortaleza, com agendamento. Veja o que cada serviço inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"Motos","item":"https://tzautowash.com.br/motos/"}]}]}</script>
@@ -517,6 +517,22 @@
       <button class="orc-pe-total" id="orcPeTotal" type="button" disabled></button>
       <button class="btn btn-zap" type="submit" form="form"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C7 3 3 6.58 3 11c0 2.2 1 4.2 2.68 5.65L5 21l4.36-2.18c.84.19 1.73.29 2.64.29 5 0 9-3.58 9-8.05S17 3 12 3z"/></svg><span>Enviar<span class="orc-pe-l"> pelo WhatsApp</span></span></button>
     </div>
+    <!-- Confirmação: aparece quando o WhatsApp é aberto. O site não sabe se a mensagem foi enviada, então o texto não afirma isso. -->
+    <div class="orc-feito" id="orcFeito" role="group" aria-labelledby="t-feito" aria-describedby="d-feito" tabindex="-1" hidden>
+      <svg class="feito-ico" viewBox="0 0 140 140" width="140" height="140" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <defs><linearGradient id="feitoOuro" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="120" y2="120"><stop stop-color="#f2d79b"/><stop offset=".5" stop-color="#d8b062"/><stop offset="1" stop-color="#a98337"/></linearGradient></defs>
+        <g class="feito-raios" stroke="url(#feitoOuro)" stroke-width="3"><path pathLength="1" d="M70 14V4"/><path pathLength="1" d="M109.6 30.4l7.1-7.1"/><path pathLength="1" d="M126 70.01h10"/><path pathLength="1" d="M109.6 109.6l7.1 7.1"/><path pathLength="1" d="M70 126v10"/><path pathLength="1" d="M30.4 109.6l-7.1 7.1"/><path pathLength="1" d="M14 70.01H4"/><path pathLength="1" d="M30.4 30.4l-7.1-7.1"/></g>
+        <circle class="feito-disco" cx="70" cy="70" r="46" fill="rgba(216,176,98,.12)"/>
+        <circle class="feito-aro" pathLength="1" cx="70" cy="70" r="46" stroke="url(#feitoOuro)" stroke-width="4" transform="rotate(-90 70 70)"/>
+        <path class="feito-check" pathLength="1" d="M49 71.5l14.5 14.5L92 56.5" stroke="url(#feitoOuro)" stroke-width="8"/>
+      </svg>
+      <p class="feito-tit" id="t-feito">Orçamento pronto</p>
+      <p class="feito-txt" id="d-feito">Agora é só tocar em enviar na conversa que abriu no WhatsApp.</p>
+      <div class="feito-acoes">
+        <button class="btn btn-ouro" type="button" data-fechar-orc>Voltar ao site</button>
+        <a class="feito-link" id="feitoLink" href="https://wa.me/5585996558272" target="_blank" rel="noopener">O WhatsApp não abriu? Abrir a conversa</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -676,7 +692,7 @@ function cardHTML(s, cid) {
   const brinde = natal && s.natal
     ? `<div class="brinde"><strong>${esc(s.natal.titulo)}</strong>${esc(s.natal.brinde)}${(s.natal.obs || []).map(o => `<p class="obs">${esc(o)}</p>`).join('')}</div>`
     : '';
-  const fotos = s.fotos && s.fotos.length ? `<div class="card-fotos"><div class="cf-faixa">${s.fotos.map(([a, l]) => `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`).join('')}</div>${s.fotos.length > 1 ? `<button class="cf-seta" type="button" data-dir="-1" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="cf-seta" type="button" data-dir="1" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cf-pontos" aria-hidden="true">${s.fotos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</div>` : '';
+  const fotos = s.fotos && s.fotos.length ? `<div class="card-fotos"><div class="cf-faixa">${s.fotos.map(([a, l]) => `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`).join('')}</div>${AMPLIAR(s.nome)}${s.fotos.length > 1 ? `<button class="cf-seta" type="button" data-dir="-1" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="cf-seta" type="button" data-dir="1" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cf-pontos" aria-hidden="true">${s.fotos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</div>` : '';
   return `<article class="card${s.nivel === 'Premium' ? ' premium' : ''}${fotos ? ' com-fotos' : ''}" id="svc-${s.id}"${s.tipo ? ` data-tipo="${esc(s.tipo)}"` : ''}>
     ${fotos}
     ${selos ? `<div class="selos">${selos}</div>` : ''}
@@ -740,6 +756,8 @@ const MIDIA_CAT = {
   estofados: [['f','t/e88','Sofá pronto depois da higienização'], ['v','t/s03','Extração: a sujeira saindo do tecido'], ['v','t/s02','Escovação do sofá'], ['v','t/s01','Produto para soltar a sujeira'], ['v','t/s04','Almofadas depois da limpeza'], ['f','t/e87','Sofá higienizado no endereço do cliente'], ['v','t/s05','Sofá e almofadas prontos']],
   motos: [['v','t/v13','Brilho na moto'], ['f','t/f125','Moto vitrificada'], ['v','t/v12','Cuidado em cada detalhe'], ['v','t/v03','Moto pronta'], ['v','t/v17','Moto no estúdio'], ['v','t/v15','Limpeza do motor e aros'], ['f','t/f004','Esportiva no estúdio'], ['f','t/f002','Big trail pronta'], ['f','t/f005','Clássica no estúdio'], ['f','t/f008','Pronta para rodar'], ['f','t/f083','Moto finalizada']],
 };
+/* Botão no canto das fotos: abre a foto grande (ligarFotoGrande). */
+const AMPLIAR = l => `<button class="ampliar" type="button" aria-label="Ampliar foto: ${esc(l)}"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5l-4.5 4.5M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 /* Antes e depois no mesmo quadrado: os selos alternam; o vídeo do antes passa sozinho para o depois. */
 function abHTML(lados, l) {
   const camada = ([t, a], i) => {
@@ -748,7 +766,7 @@ function abHTML(lados, l) {
       ? `<video class="vid-ab" muted playsinline preload="none" data-poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(rot)}"></video>`
       : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(rot)}" width="720" height="960" loading="lazy" decoding="async"></picture>`}</div>`;
   };
-  return `<figure class="midia ab" data-ab>${lados.map(camada).join('')}<div class="ab-botoes" role="group" aria-label="Ver antes ou depois"><button type="button" class="ab-bt ativo" data-lado="0" aria-pressed="true">Antes</button><button type="button" class="ab-bt" data-lado="1" aria-pressed="false">Depois</button></div><figcaption>${esc(l)}</figcaption></figure>`;
+  return `<figure class="midia ab" data-ab>${lados.map(camada).join('')}<div class="ab-botoes" role="group" aria-label="Ver antes ou depois"><button type="button" class="ab-bt ativo" data-lado="0" aria-pressed="true">Antes</button><button type="button" class="ab-bt" data-lado="1" aria-pressed="false">Depois</button></div>${lados.every(x => x[0] === 'f') ? AMPLIAR(l) : ''}<figcaption>${esc(l)}</figcaption></figure>`;
 }
 function midiaHTML(id) {
   const m = MIDIA_CAT[id];
@@ -759,7 +777,7 @@ function midiaHTML(id) {
   return `<div class="midia-bloco"><div class="midia-topo"><p>Veja o serviço na prática</p><div class="midia-setas">${seta(-1, 'Ver anteriores')}${seta(1, 'Ver próximos')}</div></div><div class="midia-cat" aria-label="Exemplos reais do serviço">${m.map(([t, a, l, tag]) => (t === 'p' || t === 'ab') ? abHTML(t === 'p' ? a.map(x => ['f', x]) : a, l)
     : `<figure class="midia">${t === 'v'
     ? `<video class="vid-auto" muted loop playsinline preload="none" data-poster="assets/videos/${a}.jpg" data-src="assets/videos/${a}.mp4" aria-label="${esc(l)}"></video>`
-    : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>`}${selo(t, tag)}<figcaption>${esc(l)}</figcaption></figure>`).join('')}</div></div>`;
+    : `<picture><source type="image/webp" srcset="assets/fotos/${a}.webp"><img src="assets/fotos/${a}.jpg" alt="${esc(l)}" width="720" height="960" loading="lazy" decoding="async"></picture>${AMPLIAR(l)}`}${selo(t, tag)}<figcaption>${esc(l)}</figcaption></figure>`).join('')}</div></div>`;
 }
 /* Fotos dentro de um card: setas trocam a foto; os pontos acompanham o arraste. */
 document.addEventListener('click', e => {
@@ -826,7 +844,7 @@ function comboCardHTML(s) {
   const li = t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`;
   const msg = `${SAUDACAO} Quero o combo ${s.nome}.`;
   return `<article class="card combo-card${s.destaque ? ' combo-top' : ''}" id="svc-${s.id}"${s.tipo ? ` data-tipo="${esc(s.tipo)}"` : ''}>
-    ${s.foto ? `<picture class="combo-foto"><source type="image/webp" srcset="assets/fotos/${s.foto}.webp"><img src="assets/fotos/${s.foto}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>` : ''}
+    ${s.foto ? `<div class="combo-foto"><picture><source type="image/webp" srcset="assets/fotos/${s.foto}.webp"><img src="assets/fotos/${s.foto}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>${AMPLIAR(s.nome)}</div>` : ''}
     ${s.destaque ? `<span class="combo-selo">${esc(s.destaque)}</span>` : ''}
     <p class="kicker">Combo TZ</p>
     <h3>${esc(s.nome)}</h3>
@@ -1147,7 +1165,7 @@ function natalHTML() {
     const brindes = s.natal ? (s.natal.inclui || []).map(id => ITENS[id] && ITENS[id].nome).filter(Boolean) : [];
     const ganha = brindes.length ? `<div class="oferta-brinde"><p class="oferta-rot">De brinde no combo</p><ul>${brindes.map(n => `<li>${ICONE.check}<span>${esc(n)}</span></li>`).join('')}</ul>${s.natal.valorBrinde ? `<p class="oferta-vb">Valor normal do brinde: ${real(s.natal.valorBrinde)}</p>` : ''}${s.natal.nota ? `<p class="oferta-vb">${esc(s.natal.nota)}</p>` : ''}</div>` : '';
     return `<article class="oferta">
-      ${fotoPromoHTML(PUB.fotosNatal[s.id] || (fotoOk(s.fotoOferta) ? s.fotoOferta : ''))}
+      ${fotoPromoHTML(PUB.fotosNatal[s.id] || (fotoOk(s.fotoOferta) ? s.fotoOferta : ''), s.nome)}
       <h3>${esc(titulo)}</h3>
       ${sub}
       ${ganha}
@@ -1610,7 +1628,35 @@ function toast(t) {
   clearTimeout(toastTempo);
   toastTempo = setTimeout(() => el.classList.remove('on'), 2800);
 }
-function abrirOrc(alvo) {
+/* Check dourado no fim do orçamento. O WhatsApp abre por cima, então a animação toca de novo quando a pessoa volta para a página. */
+function tocarFeito() {
+  const el = $('orcFeito');
+  el.classList.remove('toca');
+  void el.offsetWidth;
+  el.classList.add('toca');
+}
+function verFeito(sim) {
+  $('orcFeito').hidden = !sim;
+  for (const x of $('orcFeito').parentElement.children) if (x.id !== 'orcFeito') x.inert = sim;
+}
+function mostrarFeito(url) {
+  $('feitoLink').href = url;
+  verFeito(true);
+  $('orcFeito').scrollTop = 0;
+  tocarFeito();
+  $('orcFeito').focus({ preventScroll: true });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('orcFeito').hidden) tocarFeito(); });
+/* Em navegadores que abrem o WhatsApp na mesma aba (ex.: dentro do Instagram), a confirmação aparece ao voltar para o site. */
+function guardarFeito(url) { try { sessionStorage.setItem('tz-feito', url); } catch (e) {} }
+addEventListener('pageshow', e => {
+  let url = '';
+  try { url = sessionStorage.getItem('tz-feito') || ''; sessionStorage.removeItem('tz-feito'); } catch (er) {}
+  if (e.persisted) { if (!$('orcFeito').hidden) tocarFeito(); return; }
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (url.startsWith('https://wa.me/') && nav && nav.type === 'back_forward') { mostrarPainel(); mostrarFeito(url); }
+});
+function mostrarPainel() {
   const p = $('orcPainel');
   if (p.hidden) {
     focoAntes = document.activeElement;
@@ -1619,6 +1665,10 @@ function abrirOrc(alvo) {
     $('orcFlutua').setAttribute('aria-expanded', 'true');
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!p.hidden && document.documentElement.classList.contains('orc-aberto')) p.classList.add('visivel'); }));
   }
+}
+function abrirOrc(alvo) {
+  verFeito(false);
+  mostrarPainel();
   const el = alvo || (tipoAtual() ? ($('servico').value ? null : $('servico')) : document.querySelector('input[name="tipo"]'));
   if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
   else $('orcRolagem').focus({ preventScroll: true });
@@ -1630,7 +1680,7 @@ function fecharOrc() {
   p.classList.remove('visivel');
   document.documentElement.classList.remove('orc-aberto');
   $('orcFlutua').setAttribute('aria-expanded', 'false');
-  const fim = () => { if (!p.classList.contains('visivel')) p.hidden = true; };
+  const fim = () => { if (!p.classList.contains('visivel')) { p.hidden = true; verFeito(false); } };
   reduzido() ? fim() : setTimeout(fim, 320);
   const volta = focoAntes && document.body.contains(focoAntes) && !p.contains(focoAntes) ? focoAntes : $('orcFlutua');
   volta.focus({ preventScroll: true });
@@ -1764,7 +1814,7 @@ function ligarFormulario() {
     if (e.key === 'Escape') { e.preventDefault(); fecharOrc(); return; }
     if (e.key !== 'Tab') return;
     /* O foco fica dentro da aba enquanto ela está aberta. */
-    const f = [...$('orcPainel').querySelectorAll('button, a[href], input, select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+    const f = [...$($('orcFeito').hidden ? 'orcPainel' : 'orcFeito').querySelectorAll('button, a[href], input, select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
     if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -1775,8 +1825,8 @@ function ligarFormulario() {
     medir('Lead', { content_name: sel.length ? sel[0].item.nome : 'Ajuda para escolher', content_ids: sel.map(x => x.item.id), num_items: sel.length, currency: 'BRL', value: c && c.total != null ? c.total : 0 });
     const url = zap(mensagem());
     const janela = window.open(url, '_blank');
-    if (janela) janela.opener = null;
-    else if (window.top === window.self) location.href = url;
+    if (janela) { janela.opener = null; mostrarFeito(url); }
+    else if (window.top === window.self) { guardarFeito(url); mostrarFeito(url); location.href = url; }
     else {
       /* Dentro de outra página (prévia em moldura), a navegação direta é bloqueada: mostra um link para tocar. */
       $('zapAltLink').href = url;
@@ -1820,7 +1870,7 @@ function montarUltimos() {
   if (sec) sec.hidden = !lista.length;
   el.innerHTML = lista.map((u, i) => {
     const mes = /^\d{4}-\d{2}$/.test(u.mes || '') ? (m => m[0].toUpperCase() + m.slice(1))(`${MESES[+u.mes.slice(5) - 1]} de ${u.mes.slice(0, 4)}`) : '';
-    return `<li${i === 0 ? ' class="novo"' : ''}><picture><source type="image/webp" srcset="assets/fotos/${u.foto}.webp"><img src="assets/fotos/${u.foto}.jpg" alt="${esc(u.carro)}${u.servico ? ': ' + esc(u.servico) : ''}" width="720" height="960" loading="lazy" decoding="async"></picture>
+    return `<li${i === 0 ? ' class="novo"' : ''}><picture><source type="image/webp" srcset="assets/fotos/${u.foto}.webp"><img src="assets/fotos/${u.foto}.jpg" alt="${esc(u.carro)}${u.servico ? ': ' + esc(u.servico) : ''}" width="720" height="960" loading="lazy" decoding="async"></picture>${AMPLIAR(u.carro)}
       <div class="ult-info">${i === 0 ? '<span class="ult-selo">Mais recente</span>' : ''}<h3>${esc(u.carro)}</h3>${u.servico ? `<p class="ult-serv">${esc(u.servico)}</p>` : ''}${mes ? `<p class="ult-mes">${mes}</p>` : ''}</div></li>`;
   }).join('');
 }
@@ -1906,7 +1956,7 @@ function valoresPacote(p, tipo) {
 }
 const vigente = p => { const h = hojeISO(); return p.ativo && (!p.ini || p.ini <= h) && (!p.fim || p.fim >= h); };
 const pacotesDoSite = () => PUB.pacotes.filter(p => vigente(p) && ['hs', 'suv', 'cam', 'moto'].some(t => valoresPacote(p, t)));
-const fotoPromoHTML = f => f ? `<picture class="oferta-foto" aria-hidden="true"><source type="image/webp" srcset="assets/fotos/${f}.webp"><img src="assets/fotos/${f}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>` : '';
+const fotoPromoHTML = (f, nome) => f ? `<div class="oferta-foto"><picture><source type="image/webp" srcset="assets/fotos/${f}.webp"><img src="assets/fotos/${f}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>${AMPLIAR(nome)}</div>` : '';
 function pacoteCardHTML(p) {
   const linhas = ['hs', 'suv', 'cam', 'moto'].map(t => [t, valoresPacote(p, t)]).filter(x => x[1]);
   const maior = linhas.reduce((a, x) => (x[1].eco > a[1].eco ? x : a));
@@ -1914,7 +1964,7 @@ function pacoteCardHTML(p) {
   const unica = linhas.length === 1;
   const msg = `${SAUDACAO} Quero o pacote ${p.nome}${unica ? ` por ${real(linhas[0][1].preco)}` : ''}.`;
   return `<article class="oferta pacote" id="pac-${p.id}">
-    ${fotoPromoHTML(p.foto)}
+    ${fotoPromoHTML(p.foto, p.nome)}
     <h3>${esc(p.nome)}</h3>
     ${p.desc ? `<p class="sub">${esc(p.desc)}</p>` : ''}
     <ul class="pac-itens">${p.itens.map(id => `<li>${ICONE.check}<span>${esc(ITENS[id].nome)}</span></li>`).join('')}</ul>
@@ -2241,7 +2291,7 @@ function ligarNumeros() {
   const contar = el => {
     const fim = +el.textContent, ini = performance.now(), dur = 1400;
     const passo = t => {
-      const k = Math.min(1, (t - ini) / dur), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, Math.max(0, (t - ini) / dur)), e = 1 - Math.pow(1 - k, 3);
       el.textContent = Math.round(fim * e);
       if (k < 1) requestAnimationFrame(passo);
     };
@@ -2417,11 +2467,92 @@ function ligarAntesDepois() {
     for (const k of [0, 1]) { const v = vid(k); if (v) v.addEventListener('ended', () => { if (lado === k && visivel) mostrar(1 - k, true); }); }
     bts.forEach((b, k) => b.addEventListener('click', () => { manual = true; mostrar(k, false); }));
     camadas.forEach(c => c.addEventListener('click', () => { manual = true; mostrar(1 - lado, false); }));
+    const amp = f.querySelector('.ampliar');
+    if (amp) amp.addEventListener('click', () => { manual = true; clearTimeout(timer); });
     f._ab = vis => { visivel = vis; if (vis) mostrar(lado, true); else parar(); };
   }
   if (!('IntersectionObserver' in window)) return;
   const obs = new IntersectionObserver(es => { for (const e of es) e.target._ab(e.isIntersecting); }, { threshold: 0.35 });
   for (const f of figs) obs.observe(f);
+}
+
+/* Foto grande: a foto cresce a partir do lugar onde foi tocada e, ao fechar, volta para ele. Usa o mesmo arquivo do card
+   (placas e marcas já cobertas). No antes e depois, tocar na foto continua trocando o lado; lá, só o botão do canto amplia. */
+function ligarFotoGrande() {
+  const d = document.createElement('dialog');
+  if (!d.showModal || !d.animate) { document.documentElement.classList.add('sem-foto-grande'); return; }
+  for (const li of document.querySelectorAll('.obras li')) li.insertAdjacentHTML('beforeend', AMPLIAR(li.querySelector('img').alt));
+  d.className = 'foto-grande';
+  d.setAttribute('aria-label', 'Foto ampliada');
+  d.innerHTML = '<div class="fg-fundo"></div><img class="fg-img" alt=""><p class="fg-leg"></p><button class="fg-fechar" type="button" aria-label="Fechar a foto"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+  document.body.appendChild(d);
+  const img = d.querySelector('.fg-img'), leg = d.querySelector('.fg-leg'), junto = [d.querySelector('.fg-fundo'), leg, d.querySelector('.fg-fechar')];
+  const FOTOS = '.midia, .card-fotos, .obras li, .ult li, .oferta-foto, .combo-foto', CURVA = 'cubic-bezier(.2,.8,.2,1)';
+  let caixa = null, foto = null, alvo = null, anims = [], fechando = false;
+  const mexe = () => ANIMA && !reduzido() && !document.documentElement.classList.contains('pausado');
+  const posicionar = () => {
+    const W = foto.naturalWidth || 720, H = foto.naturalHeight || 960, w = d.clientWidth, h = d.clientHeight, cima = 64, baixo = 84;
+    const k = Math.min((w - 24) / W, (h - cima - baixo) / H, 1.25);
+    alvo = { w: W * k, h: H * k, x: (w - W * k) / 2, y: cima + (h - cima - baixo - H * k) / 2 };
+    img.style.cssText = `width:${alvo.w}px;height:${alvo.h}px;left:${alvo.x}px;top:${alvo.y}px`;
+    leg.style.top = alvo.y + alvo.h + 12 + 'px';
+  };
+  /* Recorte e posição que deixam a foto grande igual à do card. Sem o card na tela, a foto só some. */
+  const noCard = () => {
+    const r = foto.parentElement.getBoundingClientRect();
+    if (!foto.isConnected || !r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return { opacity: 0 };
+    const k = Math.max(r.width / alvo.w, r.height / alvo.h), p = getComputedStyle(foto).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const sx = alvo.w * k - r.width, sy = alvo.h * k - r.height, c = getComputedStyle(caixa);
+    const lados = [sy * p[1], sx * (1 - p[0]), sy * (1 - p[1]), sx * p[0]].map(v => (v / k).toFixed(2) + 'px').join(' ');
+    const cantos = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(x => ((parseFloat(c[`border${x}Radius`]) || 0) / k).toFixed(2) + 'px').join(' ');
+    return { transform: `translate(${r.left - sx * p[0] - alvo.x}px, ${r.top - sy * p[1] - alvo.y}px) scale(${k})`, clipPath: `inset(${lados} round ${cantos})` };
+  };
+  const inteira = q => 'opacity' in q ? { opacity: 1 } : { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 16px 16px 16px 16px)' };
+  const animar = (abrir, ms) => {
+    const q = noCard(), quadros = abrir ? [q, inteira(q)] : [inteira(q), q], op = { duration: ms, easing: CURVA, fill: 'both' };
+    anims = [img.animate(quadros, op), ...junto.map(x => x.animate(abrir ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], op))];
+  };
+  const terminou = () => Promise.all(anims.map(a => a.finished)).catch(() => {});
+  const soltar = () => { for (const a of anims) a.cancel(); anims = []; };
+  const fim = () => { soltar(); if (foto) foto.style.visibility = ''; foto = caixa = null; fechando = false; };
+  async function abrir(c, f) {
+    if (foto) return;
+    caixa = c; foto = f;
+    img.src = f.currentSrc || f.src;
+    const lado = f.closest('.ab-camada'), rot = c.querySelector('.ampliar').getAttribute('aria-label').replace('Ampliar foto: ', '');
+    leg.textContent = lado ? `${lado.dataset.lado === '1' ? 'Depois' : 'Antes'}: ${rot.replace(/:? antes e depois$/i, '')}` : f.alt || rot;
+    img.alt = leg.textContent;
+    await Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 300))]);
+    d.showModal();
+    posicionar();
+    if (!mexe()) return;
+    animar(true, 420);
+    foto.style.visibility = 'hidden';
+    await terminou();
+    if (!fechando) soltar();
+  }
+  async function fechar() {
+    if (!foto || fechando || !d.open) return;
+    fechando = true;
+    /* Tocou no meio da abertura: a foto volta do ponto em que está. */
+    if (anims.length) { for (const a of anims) a.reverse(); await terminou(); }
+    else if (mexe()) { animar(false, 320); await terminou(); }
+    d.close();
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest(FOTOS), b = e.target.closest('.ampliar');
+    if (!c || (!b && (c.matches('.ab') || e.target.closest('a, button, video')))) return;
+    const faixa = c.querySelector('.cf-faixa');
+    const f = faixa ? faixa.children[Math.round(faixa.scrollLeft / faixa.clientWidth)].querySelector('img') : c.querySelector('.ab-camada.ativo img') || c.querySelector('img');
+    if (f) abrir(c, f);
+  });
+  d.addEventListener('click', fechar);
+  d.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+  d.addEventListener('close', fim);
+  /* A página atrás fica parada; a pinça para dar zoom continua valendo. */
+  d.addEventListener('wheel', e => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false });
+  d.addEventListener('touchmove', e => { if (e.touches.length < 2 && !(window.visualViewport && visualViewport.scale > 1.01)) e.preventDefault(); }, { passive: false });
+  addEventListener('resize', () => { if (d.open && !fechando) { soltar(); posicionar(); } });
 }
 
 function iniciar() {
@@ -2438,6 +2569,7 @@ function iniciar() {
   montarExtras();
   ligarVideos();
   ligarAntesDepois();
+  ligarFotoGrande();
   ligarLocal();
   ligarIndicacao();
   prepararEntradas();

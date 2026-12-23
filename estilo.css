@@ -1199,3 +1199,51 @@ html.pausado .cat-card.revelar .cat-card-foto > picture { filter: none; animatio
   .quem-lista li { padding: 11px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; gap: 2px; }
   .quem-txt .acoes { margin-top: 0; }
 }
+
+/* Confirmação no fim do orçamento: check dourado sobre o painel. */
+.orc-janela { isolation: isolate; }
+.orc-feito { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; border-radius: inherit; text-align: center; background: radial-gradient(60% 40% at 50% 36%, rgba(216,176,98,.13), transparent), var(--bg2); outline: none; }
+.feito-ico { flex: none; margin-bottom: 8px; overflow: visible; }
+.feito-tit { margin: 0; font: 700 clamp(32px, 6vw, 42px)/1 var(--f-disp); text-transform: uppercase; }
+.feito-txt { margin: 0; max-width: 30ch; color: var(--mut); font-size: 16.5px; line-height: 1.5; }
+.feito-acoes { display: grid; justify-items: center; gap: 8px; margin-top: 18px; }
+.feito-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ouro2); font-size: 14.5px; text-underline-offset: 4px; }
+.feito-aro, .feito-check, .feito-raios path { stroke-dasharray: 1; }
+.feito-raios path { stroke-dashoffset: 1; opacity: 0; }
+.feito-disco { transform-origin: 70px 70px; }
+.anima:not(.pausado) .orc-feito.toca { animation: feitoFundo .3s ease both; }
+.anima:not(.pausado) .toca .feito-aro { animation: feitoTraco .6s var(--ease) .15s both; }
+.anima:not(.pausado) .toca .feito-disco { animation: feitoDisco .5s cubic-bezier(.3,1.5,.5,1) .5s both; }
+.anima:not(.pausado) .toca .feito-check { animation: feitoTraco .4s var(--ease) .6s both; }
+.anima:not(.pausado) .toca .feito-raios path { animation: feitoRaio .7s ease-out .85s both; }
+.anima:not(.pausado) .toca :is(.feito-tit, .feito-txt, .feito-acoes) { animation: subir .6s var(--ease) .55s both; }
+.anima:not(.pausado) .toca .feito-txt { animation-delay: .65s; }
+.anima:not(.pausado) .toca .feito-acoes { animation-delay: .75s; }
+@keyframes feitoFundo { from { opacity: 0; } }
+@keyframes feitoTraco { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes feitoDisco { from { transform: scale(.4); opacity: 0; } }
+@keyframes feitoRaio { 0% { stroke-dashoffset: 1; opacity: 0; } 35% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+
+/* Foto grande: cresce a partir do card e volta para ele. */
+.oferta-foto, .combo-foto { position: relative; }
+.oferta-foto picture, .combo-foto picture { display: block; width: 100%; height: 100%; }
+.midia:not(.ab):has(.ampliar), .card-fotos, .obras li, .ult li, .oferta-foto, .combo-foto { cursor: zoom-in; }
+.ampliar { position: absolute; top: 0; right: 0; z-index: 3; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.ampliar::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(7,7,8,.55); transition: background .25s, border-color .25s, transform .25s var(--ease); }
+/* No antes e depois, fica abaixo dos botões Antes e Depois. */
+.midia.ab .ampliar { top: 38px; }
+/* Nos cards, o alto da foto já tem o botão de compartilhar. */
+:is(.oferta-foto, .combo-foto, .card-fotos) .ampliar { top: auto; bottom: 0; }
+.ampliar svg { position: relative; width: 13px; height: 13px; }
+.ampliar:active::before { transform: scale(.9); }
+.ampliar:focus-visible { outline: none; }
+.ampliar:focus-visible::before { outline: 2px solid var(--ouro2); outline-offset: 2px; }
+@media (hover: hover) { .ampliar:hover { color: #17130a; } .ampliar:hover::before { background: var(--ouro); border-color: var(--ouro); } }
+.sem-foto-grande .ampliar { display: none; }
+.foto-grande { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--txt); cursor: zoom-out; }
+.foto-grande::backdrop { background: none; }
+.fg-fundo { position: absolute; inset: 0; background: rgba(5,5,6,.93); }
+.fg-img { position: absolute; max-width: none; transform-origin: 0 0; border-radius: 16px; object-fit: cover; will-change: transform; }
+.fg-leg { position: absolute; left: 24px; right: 24px; margin: 0; text-align: center; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.fg-fechar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(216,176,98,.5); background: rgba(16,15,13,.9); color: var(--ouro2); cursor: pointer; }
+.fg-fechar svg { width: 18px; height: 18px; }
