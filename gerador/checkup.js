@@ -380,27 +380,27 @@ async function pdf(c,a5){
  }
 
  function cab(p1){
-  F([0,0,0]);doc.rect(0,0,W,p1?48:22,'F');
-  if(p1){logo(M,7,1);contato(M,38,8.5,GOLD2);doc.setFont('times','bold');doc.setFontSize(23);K1(GOLD2);T('CHECK-UP DO CARRO',W-M-6.4,23,{align:'right',charSpace:.4});fonte(0,8.4,[165,165,165]);T(valTxt,W-M,38,{align:'right'});F(GOLD);doc.rect(0,48,W,.9,'F')}
+  F([0,0,0]);doc.rect(0,0,W,p1?42:22,'F');
+  if(p1){logo(M,5,1);contato(M,34.5,8.5,GOLD2);doc.setFont('times','bold');doc.setFontSize(23);K1(GOLD2);T('CHECK-UP DO CARRO',W-M-6.4,20,{align:'right',charSpace:.4});fonte(0,8.4,[165,165,165]);T(valTxt,W-M,34.5,{align:'right'});F(GOLD);doc.rect(0,42,W,.9,'F')}
   else{logo(M,4.2,.62);doc.setFont('times','bold');doc.setFontSize(13);K1(GOLD2);T('CHECK-UP DO CARRO',W-M-4.8,11.5,{align:'right',charSpace:.3});fonte(0,8,[160,160,160]);T((c.cli||c.vei||'')+' · continuação',W-M,17,{align:'right'});F(GOLD);doc.rect(0,22,W,.7,'F')}
  }
- function chk(h){if(y+h>276){doc.addPage();cab(false);y=34}}
+ function chk(h){if(y+h>281){doc.addPage();cab(false);y=34}}
  function caixa(x,yy,w,h,s1,s2){F([0,0,0]);doc.roundedRect(x,yy,w,h,2,2,'F');fonte(1,s1,GOLD);T(n.min?'TOTAL A PARTIR DE':'TOTAL DOS SERVIÇOS',x+5,yy+h/2+s1*.13,{charSpace:.4});fonte(1,s2,GOLD2);T(brl(n.total),x+w-5,yy+h/2+s2*.13,{align:'right'})}
- cab(true);y=58;
+ cab(true);y=49;
  var Wc=W-2*M,mw=Wc/2;
- F(TINT);doc.roundedRect(M,y,Wc,24,2.5,2.5,'F');lab('CLIENTE',M+6,y+7.5);lab('CARRO',M+mw+2,y+7.5);
- fonte(1,12.5,INK);T(Q1(c.cli||'-',mw-10)[0],M+6,y+14.5);T(Q1(c.vei||'-',mw-10)[0],M+mw+2,y+14.5);
- fonte(0,8.8,MUT);T(c.tel||'',M+6,y+20);T(c.placa?'Placa '+c.placa.toUpperCase():'',M+mw+2,y+20);y+=30;
- var g=4,bw=(Wc-2*g)/3;[['re','Recomendado'],['at','Atenção'],['ok','OK']].forEach(function(e,i){var x=M+i*(bw+g);D(COR[e[0]],.5);doc.roundedRect(x,y,bw,15,2.2,2.2,'S');fonte(1,17,COR[e[0]]);T(String(n[e[0]]),x+6,y+10.3);var w=doc.getTextWidth(String(n[e[0]]));fonte(1,9,INK);T(e[1],x+6+w+3.5,y+9.4)});
- y+=25;
+ F(TINT);doc.roundedRect(M,y,Wc,22,2.5,2.5,'F');lab('CLIENTE',M+6,y+6.5);lab('CARRO',M+mw+2,y+6.5);
+ fonte(1,12.5,INK);T(Q1(c.cli||'-',mw-10)[0],M+6,y+13);T(Q1(c.vei||'-',mw-10)[0],M+mw+2,y+13);
+ fonte(0,8.8,MUT);T(c.tel||'',M+6,y+18.2);T(c.placa?'Placa '+c.placa.toUpperCase():'',M+mw+2,y+18.2);y+=26;
+ var g=4,bw=(Wc-2*g)/3;[['re','Recomendado'],['at','Atenção'],['ok','OK']].forEach(function(e,i){var x=M+i*(bw+g);D(COR[e[0]],.5);doc.roundedRect(x,y,bw,12,2.2,2.2,'S');fonte(1,15,COR[e[0]]);T(String(n[e[0]]),x+6,y+8);var w=doc.getTextWidth(String(n[e[0]]));fonte(1,9,INK);T(e[1],x+6+w+3.5,y+7.4)});
+ y+=20;
  var fotos={};for(var q=0;q<ab.length;q++)if(ab[q].f)fotos[ab[q].f]=await pegaFoto(ab[q].f);
  [['re','RECOMENDADO FAZER'],['at','ATENÇÃO, FICAR DE OLHO']].forEach(function(gr){
   var l=ab.filter(function(i){return i.e===gr[0]});if(!l.length)return;
   l.forEach(function(i,k){
-   var f=fotos[i.f],fw=0,fh=0;if(f){var r=Math.min(38/f.w,34/f.h);fw=f.w*r;fh=f.h*r}
+   var f=fotos[i.f],fw=0,fh=0;if(f){var r=Math.min(38/f.w,26/f.h);fw=f.w*r;fh=f.h*r}
    var tx=M+(f?43:0),tw=Wc-(f?43:0)-42;
    fonte(1,11,INK);var nl=Q1(i.n,tw);fonte(0,9.3,INK);var sl=i.s?Q1(i.s.replace(SUF,''),tw):[];fonte(0,9,MUT);var ol=i.o?Q1(i.o,tw):[];
-   var th=nl.length*4.9+(sl.length?sl.length*4.3+.6:0)+(ol.length?ol.length*4.2+.8:0),h=Math.max(th,f?fh:0)+9;
+   var th=nl.length*4.9+(sl.length?sl.length*4.3+.6:0)+(ol.length?ol.length*4.2+.8:0),h=Math.max(th,f?fh:0)+7.6;
    chk(h+(k?0:7));
    if(!k||y===34){lab(gr[1],M,y,COR[gr[0]]);y+=3;D(COR[gr[0]],.45);doc.line(M,y,W-M,y);y+=5.5}
    if(f){doc.addImage(f.u,'JPEG',M,y-1,fw,fh);D(LINE,.3);doc.rect(M,y-1,fw,fh)}
@@ -409,16 +409,17 @@ async function pdf(c,a5){
    if(ol.length){fonte(0,9,MUT);T(ol,tx,t+.4,{lineHeightFactor:1.3})}
    var p=preco(i);if(p){if(i.min){fonte(0,7.5,MUT);T('a partir de',W-M,y-.6,{align:'right'})}fonte(1,i.p==null||i.p===''?9.5:12,INK);T(p,W-M,y+(i.min?4.4:3),{align:'right'})}
    if(i.nat&&!/natal/i.test(i.s)){fonte(1,7.2,GOLDD);T('Oferta de Natal',W-M,y+(i.min?8.8:7.6),{align:'right'})}
-   y+=h-4.5;if(k<l.length-1){D(LINE);doc.line(M,y,W-M,y)}y+=4.5});
-  y+=3});
+   y+=h-3.8;if(k<l.length-1){D(LINE);doc.line(M,y,W-M,y)}y+=3.8});
+  y+=2.4});
  if(oks.length){
-  var rows=Math.ceil(oks.length/2);chk(9+rows*6.4);lab('TUDO CERTO',M,y,COR.ok);y+=3;D(COR.ok,.45);doc.line(M,y,W-M,y);y+=6.5;
-  oks.forEach(function(i,k){var x=M+(k%2)*(Wc/2),yy=y+Math.floor(k/2)*6.4;check(x,yy,3.2,COR.ok);fonte(0,9.8,INK);T(Q1(i.n,Wc/2-10)[0],x+6.5,yy)});y+=rows*6.4+4}
- if(c.mostra&&n.total>0){chk(20);caixa(M,y,Wc,15,8.5,16);y+=21}
+  var rows=Math.ceil(oks.length/3);chk(9+rows*5.8);lab('TUDO CERTO',M,y,COR.ok);y+=3;D(COR.ok,.45);doc.line(M,y,W-M,y);y+=6;
+  oks.forEach(function(i,k){var x=M+(k%3)*(Wc/3),yy=y+Math.floor(k/3)*5.8;check(x,yy,3,COR.ok);fonte(0,9,INK);T(Q1(i.n,Wc/3-8)[0],x+5.5,yy)});y+=rows*5.8+1.5}
+ if(c.mostra&&n.total>0){chk(16);caixa(M,y,Wc,12,8.5,15);y+=15}
  var nota=[ab.some(function(i){return i.s})?'Os preços valem até '+fd(val(c))+'.':'',n.semp?'O que está "a combinar" depende de avaliação e não entra no total.':'',natTxt].filter(Boolean).join(' ');
- chk(44);if(nota){fonte(0,8.2,MUT);var nq=Q1(nota,Wc);T(nq,M,y,{lineHeightFactor:1.35});y+=nq.length*4+3}
- F(TINT);doc.roundedRect(M,y,Wc,34,2.5,2.5,'F');qr(M+6,y+5,24);
- fonte(1,12,INK);T('Quer fazer algum serviço?',M+38,y+12);fonte(0,9.3,MUT);T('Aponte a câmera do celular para o código e fale com a gente no WhatsApp.',M+38,y+18.5);contato(M+38,y+26,10,GOLDD);
+ fonte(0,7.6,MUT);var nq=nota?Q1(nota,Wc-38):[],bh=22+nq.length*3.4;chk(bh);
+ F(TINT);doc.roundedRect(M,y,Wc,bh,2.5,2.5,'F');qr(M+4.5,y+3,19);
+ fonte(1,11.5,INK);T('Quer fazer algum serviço?',M+32,y+7.5);fonte(0,9,MUT);T('Aponte a câmera do celular para o código e fale com a gente no WhatsApp.',M+32,y+12.6);contato(M+32,y+17.8,9.5,GOLDD);
+ if(nq.length){fonte(0,7.6,MUT);T(nq,M+32,y+22.4,{lineHeightFactor:1.25})}
  var np=doc.getNumberOfPages();for(var pg=1;pg<=np;pg++){doc.setPage(pg);D(GOLD,.35);doc.line(M,284,W-M,284);fonte(1,7.5,INK);T('TZ Auto Wash',M,289.5);var ew=doc.getTextWidth('TZ Auto Wash');fonte(0,7.5,MUT);T('  ·  Estética automotiva',M+ew,289.5);T('Válido até '+fd(val(c))+'   ·   Página '+pg+' de '+np,W-M,289.5,{align:'right'})}
  return doc;
 }
