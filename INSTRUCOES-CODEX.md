@@ -81,6 +81,15 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
 - PIN local (SHA-256 com sal): só evita curiosos no aparelho; não é autenticação. A página tem `noindex` e está bloqueada no `robots.txt`.
 - O PDF não promete desconto no Pix nem garantia: o texto padrão de pagamento é "Pix, cartão ou dinheiro".
 
+## Check-up do carro (`gerador/checkup.js` e `gerador/checkup.css`)
+
+- Avaliação do carro na entrega (OK, Atenção ou Recomendado), com PDF A4, versão A5, WhatsApp, histórico e "Virar orçamento". Entra pelo botão na Agenda do painel.
+- Serviços e preços vêm do `dados.js` e do Catálogo do painel. A lista `ITENS` só diz quais serviços combinam com cada item. Preço que não existe na tabela fica em branco.
+- Na nuvem usa `painel/{uid}/checkups` e `painel/{uid}/checkupfotos`, separados de `painel/{uid}/dados`, para não pesar nem mexer no resto do painel. As regras atuais do Firestore já cobrem os dois.
+- As fotos são comprimidas no aparelho (até ~400 KB; o limite do Firestore é 1 MB por documento).
+- O QR code do PDF é fixo (WhatsApp da TZ). Se o número mudar, gerar outro.
+- Os check-ups não entram no "Exportar backup" do painel.
+
 ## Logo
 
 - A logo é o monograma TZ (a barra de cima do T continua no Z) em branco e prata, sobre o preto (a marca é preto e branco; o dourado fica só nos botões e destaques do site), seguido de "AUTO WASH" em texto (Poppins 600, letras espaçadas). No rodapé, a linha "Estética automotiva" vai embaixo.

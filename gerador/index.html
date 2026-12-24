@@ -737,6 +737,8 @@ header{position:relative}
 <div class="note" id="hn">Carregando...</div>
 </div>
 </section>
+<!-- checkup-v1: check-up do carro (checkup.js e checkup.css) -->
+<section class="tab" data-t="cku" id="cku"></section>
 </div>
 <nav class="tabs" id="tabs"><button data-t="ag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button><button data-t="cli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.7c1.9.7 3.1 2.5 3.5 5.3"/></svg>Clientes</button><button data-t="orc" class="fab" aria-label="Novo orçamento" title="Novo orçamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-t="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 16h5"/></svg>Histórico</button><button data-t="ges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</button></nav>
 <div id="lgn"><div><h1>Painel TZ Auto Wash</h1><p>Entre com a sua conta Google para ver a agenda, os clientes e os orçamentos.</p><button class="cta" id="lgb">Entrar com Google</button><div class="msg" id="lgm"></div><p style="font-size:.85rem;margin-top:14px">Se o Google não abrir, abra este endereço no Safari ou no Chrome.</p></div></div>
@@ -1937,7 +1939,7 @@ async function gerar(){
 <script>
 /* ===== Painel: abas, clientes, nuvem (Firebase) e backup ===== */
 (function(){
-var ABAS=['ag','orc','cli','hist','svc','ges'];
+var ABAS=['ag','orc','cli','hist','svc','ges','cku'];
 function aba(t){
  if(ABAS.indexOf(t)<0)t='ag';
  [].forEach.call(document.querySelectorAll('.tab'),function(e){e.classList.toggle('on',e.dataset.t===t)});
@@ -4235,5 +4237,8 @@ window.tzGcal={evs:evs,sync:sync,codigo:codigo};
 })();
 </script>
 <!-- fim agenda-google-v1 -->
+<!-- checkup-v1 -->
+<link rel="stylesheet" href="checkup.css?v=20261224a">
+<script src="checkup.js?v=20261224a"></script>
 </body>
 </html>
