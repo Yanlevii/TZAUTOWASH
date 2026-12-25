@@ -1,0 +1,44 @@
+/* Gestão > Recebidos: quanto entrou, por período, origem do cliente e serviço */
+.rb-per{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.rb-per::-webkit-scrollbar{display:none}
+.rb-per button{flex:none;min-height:40px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:8px 13px;font:inherit;font-size:.84rem;cursor:pointer}
+.rb-per button.on{border-color:var(--gold);color:var(--g2);background:rgba(201,162,75,.1)}
+.rb-ini{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.82rem;margin:0 0 10px}
+.rb-ini button,.rb-lk{background:none;border:0;color:var(--g2);font:inherit;font-size:.82rem;text-decoration:underline;text-underline-offset:3px;padding:8px 0;cursor:pointer}
+.rb-dt{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.rb-dt .btn{margin:0}
+.rb-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.rb-f label{margin-bottom:4px}.rb-f select{text-overflow:ellipsis}
+.rb-top{background:linear-gradient(160deg,#1d1a12 0%,#121212 62%);border:1px solid var(--gold);border-radius:18px;padding:18px 16px 14px;margin-bottom:10px}
+.rb-top>small{display:block;color:var(--muted);font-size:.8rem}
+.rb-top>b{display:block;font-family:Georgia,serif;font-weight:400;font-size:clamp(2rem,10.5vw,2.7rem);line-height:1.12;color:var(--g2);margin:4px 0 2px;font-variant-numeric:lining-nums}
+.rb-top>span{color:var(--fg);font-size:.86rem}
+.rb-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--line);padding-top:12px;gap:8px}
+.rb-3 small{display:block;color:var(--muted);font-size:.74rem}
+.rb-3 b{display:block;font-weight:600;font-size:.95rem;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rb-av{border-left:3px solid var(--gold);background:#0d0d0d;border-radius:0 12px 12px 0;padding:10px 12px;font-size:.84rem;line-height:1.45;color:var(--fg);margin:0 0 10px}
+.rb-av .btn{margin-top:8px}
+.rb-ads{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.rb-ads small{display:block;color:var(--muted);font-size:.76rem}.rb-ads b{display:block;font-size:1.05rem;font-weight:600;margin-top:2px;color:var(--g2)}
+.rb-br{display:grid;gap:14px}
+.rb-br button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rb-br button:focus-visible,.rb-tag:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.rb-br .l{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;align-items:baseline}
+.rb-br .l b{font-weight:600;overflow-wrap:anywhere}.rb-br .l span{white-space:nowrap;color:var(--g2);font-weight:600;font-variant-numeric:tabular-nums}
+.rb-br small{color:var(--muted);font-size:.76rem}
+.rb-br .t{height:6px;border-radius:6px;background:#222;margin:6px 0 4px;overflow:hidden}.rb-br .t i{display:block;height:100%;border-radius:6px;background:var(--gg)}
+.rb-br .t.s i{background:#5b574d}
+.rb-it{border:1px solid var(--line);background:#0d0d0d;border-radius:14px;padding:12px;margin-bottom:8px}
+.rb-it .h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rb-it .h b{font-weight:600;font-size:.95rem;overflow-wrap:anywhere}.rb-it .h small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.rb-it .h .v{text-align:right;flex:none;color:#b9e29b;font-weight:600;white-space:nowrap}.rb-it .h .v small{font-weight:400}
+.rb-sv{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:grid;gap:7px}
+.rb-sv div{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;line-height:1.35}
+.rb-sv span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.rb-sv s{color:var(--muted);margin-right:5px;font-size:.78rem}
+.rb-sv .off{opacity:.42}
+.rb-tag{display:inline-block;min-height:34px;box-sizing:border-box;margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 12px;font:inherit;font-size:.78rem;cursor:pointer}
+.rb-tag.ad{border-color:var(--gold);color:var(--g2)}.rb-tag.no{border-style:dashed;color:var(--fg)}
+.rb-op{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.rb-op button{min-height:40px;background:#161616;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.rb-op button.on,.rb-op button.ad{border-color:var(--gold);color:var(--g2)}
+.rb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+@media(min-width:900px){.rb-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}}

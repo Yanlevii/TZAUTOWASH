@@ -2446,7 +2446,7 @@ function semIni(d){d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.
 var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 /* ---- telas ---- */
-var VIS=[['dash','Painel'],['fin','Financeiro'],['est','Estoque'],['ren','Lucro por serviço'],['rel','Relatórios'],['site','Site'],['svc','Catálogo']];
+var VIS=[['dash','Painel'],['fin','Financeiro'],['rec','Recebidos'],['est','Estoque'],['ren','Lucro por serviço'],['rel','Relatórios'],['site','Site'],['svc','Catálogo']];
 function chips(){return VIS.map(function(v){return '<button data-gv="'+v[0]+'"'+(v[0]===GV?' class="on"':'')+'>'+v[1]+'</button>'}).join('')}
 function ir(v){
  if(v==='svc'){aba('svc');return}
@@ -3396,7 +3396,7 @@ function descOrc(o){var it=o.itens||[],s=0,di=0,bri=0;it.forEach(function(x){var
  var base=Math.max(0,s-di-bri),dv=num(o.dval),d=o.dtipo==='p'?base*Math.min(Math.max(dv,0),100)/100:Math.min(Math.max(dv,0),base);return {s:s,di:di,bri:bri,d:d,t:di+bri+d}}
 window.gesDescOrc=descOrc;
 function cliDe(tel){var d=dg(tel);return (window.CLI||[]).filter(function(c){return dg(c.tel)===d})[0]}
-function origem(o){var c=cliDe(o.tel);return (c&&c.origem)||''}
+function origem(o){if(o&&o.origem)return o.origem;var c=cliDe(o.tel);return (c&&c.origem)||''}
 function calcular(){
  var p=per(),feitos=ORC.filter(function(o){return dentro(o.dt,p)}),fech=feitos.filter(function(o){return FEC.indexOf(o.status)>-1}),rec=feitos.filter(function(o){return o.status==='Recusado'});
  var exe=ORC.filter(function(o){return o.status==='Executado'&&dentro(o.agd||o.dt,p)}),sep={n:0,mo:0,emp:0,est:false},sv={},desc={di:0,bri:0,d:0,n:0},og={};
@@ -4235,5 +4235,7 @@ window.tzGcal={evs:evs,sync:sync,codigo:codigo};
 })();
 </script>
 <!-- fim agenda-google-v1 -->
+<!-- recebidos-v1: Gestão > Recebidos. Para desfazer: apagar estas 2 linhas e o item 'rec' de VIS. -->
+<link rel="stylesheet" href="recebidos.css?v=1"><script src="recebidos.js?v=1"></script>
 </body>
 </html>
