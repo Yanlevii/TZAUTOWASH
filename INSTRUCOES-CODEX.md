@@ -40,6 +40,11 @@ Esta pasta traz o site pronto e estático: sem build e sem dependências externa
   - Formato errado ou data inexistente (ex.: `'31/12/2026'`, `'2026-02-30'`): as ofertas saem do ar e um aviso aparece no console. Preferimos esconder a oferta a deixá-la no ar sem prazo.
 - `foraNoNatal: true` num combo tira o combo do site enquanto a campanha estiver no ar e devolve sozinho depois. Hoje: TZ Brilho Plus, TZ Ceramic e TZ Novo de Novo, que têm o mesmo conteúdo das ofertas de Natal por um preço maior. No gerador de orçamentos eles continuam disponíveis.
 
+## Oferta do mês (`dados.js`, objeto `OFERTA_MES`)
+
+- Entra e sai sozinha entre `de` e `ate`, e nunca junto com o Natal. Hoje: Combo Verão, de 01/01 a 31/01/2027, com preço e itens do `combo-brilho-plus` (ajustes do painel valem).
+- Aparece no topo da página inicial (pill e card em destaque), no menu e no topo da página de polimentos.
+
 ## Imagens (`assets/`)
 
 | Arquivo | Uso | Tamanho |

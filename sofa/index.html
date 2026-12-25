@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
-<link rel="stylesheet" href="estilo.css?v=20261223a">
+<link rel="stylesheet" href="estilo.css?v=20261225a">
 <style>
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Sofá e estofados","serviceType":"Sofá e estofados","url":"https://tzautowash.com.br/sofa/","description":"Higienização de sofá, poltrona, cadeira e colchão no seu endereço em Fortaleza: tira manchas, ácaros e odores, com impermeabilização opcional.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"Sofá e estofados","item":"https://tzautowash.com.br/sofa/"}]}]}</script>
@@ -112,7 +112,7 @@
   <div class="wrap hero-conteudo">
     <div class="hero-texto">
       <nav class="migalhas" aria-label="Você está em"><a href="./"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Início</a><span aria-hidden="true">/</span><span aria-current="page">Sofá e estofados</span></nav>
-      <p class="pills"><span class="pill"><i aria-hidden="true"></i><span><span data-cidade-curta>Fortaleza</span><span class="so-larga"> · a domicílio ou no nosso espaço</span></span></span><a class="pill pill-nota" id="pillNota" href="#clientes" target="_blank" rel="noopener" hidden></a><a class="pill-natal" id="pillNatal" href="#natal" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.8 12 6.2l2.5-2.4M9.5 20.2l2.5-2.4 2.5 2.4"/></g></svg><span><span class="so-larga">Ofertas de </span>Natal</span></a></p>
+      <p class="pills"><span class="pill"><i aria-hidden="true"></i><span><span data-cidade-curta>Fortaleza</span><span class="so-larga"> · a domicílio ou no nosso espaço</span></span></span><a class="pill pill-nota" id="pillNota" href="#clientes" target="_blank" rel="noopener" hidden></a><a class="pill-natal" id="pillNatal" href="#natal" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/><path d="M9.5 3.8 12 6.2l2.5-2.4M9.5 20.2l2.5-2.4 2.5 2.4"/></g></svg><span><span class="so-larga">Ofertas de </span>Natal</span></a><a class="pill pill-mes" id="pillMes" href="#oferta-mes" hidden></a></p>
       <h1><span class="l">Sofá limpo</span> <span class="l l2">sem manchas,</span> <span class="l l3">ácaros e odores.</span></h1>
       <p class="lead">Higienização no seu endereço: sofás, poltronas, cadeiras e colchões, com sanitizante no fim e impermeabilização opcional.</p>
       <div class="acoes">
@@ -151,6 +151,8 @@
   <noscript><p class="wrap noscript">Para ver os serviços e preços, ative o JavaScript ou fale com a TZ Auto Wash pelo WhatsApp: <a href="https://wa.me/5585996558272">(85) 9 9655-8272</a>.</p></noscript>
 
   <!-- Página inicial: primeiro os serviços (#categorias), depois as ofertas e os combos. Nas páginas de serviço, #servicos traz os preços da categoria. -->
+  <section id="oferta-mes" class="wrap mes-sec" aria-label="Oferta do mês" hidden></section>
+
   <section id="sobre" class="secao lp-sobre" aria-labelledby="t-sobre">
     <div class="wrap lp-sobre-grid">
       <div>
@@ -551,7 +553,7 @@
   <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261222e"></script>
+<script src="dados.js?v=20261225a"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -608,6 +610,29 @@ function natalLigado() {
     return false;
   }
   return Date.now() <= fim.getTime();
+}
+
+/* Oferta do mês (OFERTA_MES no dados.js): vale entre as duas datas e nunca junto com o Natal. */
+function ofertaMesLigada() {
+  if (typeof OFERTA_MES !== 'object' || !OFERTA_MES || natalLigado()) return false;
+  const ini = Date.parse(OFERTA_MES.de + 'T00:00:00'), fim = Date.parse(OFERTA_MES.ate + 'T23:59:59');
+  return Date.now() >= ini && Date.now() <= fim;
+}
+/* Prazo da proteção e parcelamento, à vista no card. */
+const prazoHTML = s => (s.prazo ? `<p class="tempo">${ICONE.check}<span>${esc(s.prazo)}, conforme uso e manutenção</span></p>` : '');
+function parcelaTxt(v) {
+  const n = maxParcelas();
+  return typeof v === 'number' && v >= 200 && n > 1 ? `ou ${n}x de ${real2(v / n)} sem juros no cartão` : '';
+}
+const parcLinhaHTML = v => (parcelaTxt(v) ? `<p class="parc">${parcelaTxt(v)}</p>` : '');
+function parcelaHTML(s) {
+  const l = s.p && s.p[0];
+  if (s.comTaxa && l && maxParcelas() > 1) {
+    const v = natal && typeof l[2] === 'number' ? l[2] : l[1];
+    const ps = Array.from({ length: maxParcelas() - 1 }, (_, i) => i + 2).map(n => `${n}x de ${real2(comTaxaParc(v, n) / n)}`);
+    return `<p class="parc-card">No cartão: ${ps.join(' ou ')}, já com a taxa da maquininha</p>`;
+  }
+  return '';
 }
 
 /* Ancoragem: cada categoria mostra do serviço mais completo ao mais básico (ordem em ANCORA, no dados.js). */
@@ -706,8 +731,10 @@ function cardHTML(s, cid) {
     <h3>${esc(s.titulo || s.nome)}</h3>
     ${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
-    <div class="precos">${s.p ? s.p.map(l => linhaHTML(l)).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
+    <div class="precos">${s.p ? s.p.map(l => linhaHTML(l) + (s.comTaxa ? '' : parcLinhaHTML(natal && typeof l[2] === 'number' ? l[2] : l[1]))).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
+    ${parcelaHTML(s)}
     ${brinde}
+    ${prazoHTML(s)}
     ${avisoHTML(s.aviso)}
     ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
     ${partes.length ? `<details class="mais"><summary>${resumo}</summary>${partes.join('')}</details>` : ''}
@@ -844,18 +871,20 @@ function comboCardHTML(s) {
     const temDe = num != null && de > num;
     const valor = `${temDe ? `<span class="de"><span class="sr">De </span><s>${real(de)}</s><span class="sr"> por </span>${min ? '<small>a partir de</small>' : ''}</span>` : min ? '<small>a partir de</small> ' : ''}<b>${real(num)}</b>`;
     const eco = temDe ? `<span class="cb-eco"><b>${Math.floor((de - num) / de * 100)}% off</b> economia de ${real(de - num)}</span>` : '';
-    return `<div class="linha cb-linha${l[0] ? '' : ' unica'}">${l[0] ? `<span class="rot">${esc(l[0])}</span>` : ''}<span class="valor">${valor}</span>${eco}</div>`;
+    const parc = parcelaTxt(preco); // só preço fechado; "a partir de" é confirmado na avaliação
+    return `<div class="linha cb-linha${l[0] ? '' : ' unica'}">${l[0] ? `<span class="rot">${esc(l[0])}</span>` : ''}<span class="valor">${valor}</span>${eco}${parc ? `<span class="cb-parc">${parc}</span>` : ''}</div>`;
   }).join('');
   const inc = s.inclui || [], vis = inc.slice(0, 4), resto = inc.slice(4);
   const li = t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`;
-  const msg = `${SAUDACAO} Quero o combo ${s.nome}.`;
+  const msg = `${SAUDACAO} Quero o ${s.doMes ? '' : 'combo '}${s.nome}.`;
   return `<article class="card combo-card${s.destaque ? ' combo-top' : ''}" id="svc-${s.id}"${s.tipo ? ` data-tipo="${esc(s.tipo)}"` : ''}>
     ${s.foto ? `<div class="combo-foto"><picture><source type="image/webp" srcset="assets/fotos/${s.foto}.webp"><img src="assets/fotos/${s.foto}.jpg" alt="" width="720" height="960" loading="lazy" decoding="async"></picture>${AMPLIAR(s.nome)}</div>` : ''}
     ${s.destaque ? `<span class="combo-selo">${esc(s.destaque)}</span>` : ''}
-    <p class="kicker">Combo TZ</p>
+    <p class="kicker">${s.kicker || 'Combo TZ'}</p>
     <h3>${esc(s.nome)}</h3>
     ${s.lema ? `<p class="desc">${esc(s.lema)}</p>` : ''}
     <div class="precos combo-precos">${linhas}</div>
+    ${prazoHTML(s)}
     <ul class="combo-lista">${vis.map(li).join('')}</ul>
     ${resto.length ? `<details class="combo-mais"><summary>Ver todos os ${inc.length} serviços</summary><ul class="combo-lista">${resto.map(li).join('')}</ul></details>` : ''}
     ${(s.obs || []).map(o => `<p class="combo-obs">${esc(o)}</p>`).join('')}
@@ -868,11 +897,17 @@ function comboCardHTML(s) {
 }
 /* Ajustes dos combos feitos no painel (site/publico): preço, preço cheio, serviços e se aparece. */
 function aplicarCombos() {
+  const mes = ofertaMesLigada() ? OFERTA_MES : null;
   for (const c of CATEGORIAS) {
     if (!c._todos) c._todos = c.servicos.slice();
     c.servicos = c._todos.filter(s => {
       if (!s.combo) return true;
-      if (!s._base) s._base = { p: s.p.map(l => l.slice()), cheio: s.cheio ? s.cheio.slice() : null, inclui: (s.inclui || []).slice() };
+      if (!s._base) s._base = { p: s.p.map(l => l.slice()), cheio: s.cheio ? s.cheio.slice() : null, inclui: (s.inclui || []).slice(), nome: s.nome, lema: s.lema };
+      const daVez = !!mes && s.id === mes.combo;
+      s.nome = daVez ? mes.nome : s._base.nome;
+      s.lema = daVez ? mes.lema : s._base.lema;
+      s.kicker = daVez ? `Válida até ${mes.ate.split('-').reverse().join('/')}` : '';
+      s.doMes = daVez;
       const o = (PUB.combos || {})[s.id] || {};
       s.p = s._base.p.map((l, i) => { const n = l.slice(); const v = o.preco && o.preco[i]; if (v > 0) n[1] = s.aPartir ? { min: v } : v; return n; });
       s.cheio = s._base.p.map((l, i) => (o.cheio && o.cheio[i] ? o.cheio[i] : s._base.cheio ? s._base.cheio[i] : null));
@@ -885,6 +920,8 @@ function comboBase(id) {
   for (const c of CATEGORIAS) for (const s of c._todos || c.servicos) if (s.combo && s.id === id) return s;
   return null;
 }
+/* Quantas opções a categoria oferece: o mesmo número no card e no topo. */
+const nOpcoes = c => c.servicos.filter(s => !s.oculto).reduce((t, s) => t + (s.lista ? s.lista.length : 1), 0);
 /* Página inicial: um card por categoria, com foto, o que tem, a partir de quanto e o link da página própria. */
 function aPartirCat(c) {
   const v = [];
@@ -897,7 +934,7 @@ const CAT_CLIPE = ['lavagens', 'polimentos', 'ppf', 'higienizacao', 'estofados',
 function categoriasHomeHTML() {
   const cats = ATALHO_ORDEM.concat(CATEGORIAS.map(c => c.id)).filter((id, i, a) => a.indexOf(id) === i && id !== 'combos' && PAGINAS[id]).map(id => CATEGORIAS.find(c => c.id === id)).filter(Boolean);
   const cards = cats.map((c, i) => {
-    const min = aPartirCat(c), n = c.servicos.filter(s => !s.oculto).reduce((t, s) => t + (s.lista ? s.lista.length : 1), 0);
+    const min = aPartirCat(c), n = nOpcoes(c);
     /* O último card, quando sobraria sozinho na linha, vira uma faixa larga. */
     const larga = i === cats.length - 1 && cats.length % 2 === 1;
     return `<a class="cat-card revelar${larga ? ' larga' : ''}" style="--atraso:${(i % 4) * 0.08}s" href="${PAGINAS[c.id]}"${CAT_CLIPE.includes(c.id) ? ` data-clipe="assets/videos/cat/${c.id}.mp4"` : ''}>
@@ -979,7 +1016,7 @@ function categoriaHTML(c) {
       ${c.combos ? faixaHTML('grade combos-grade', c.servicos.filter(s => !s.oculto).map(comboCardHTML), 'Combos') : `<div class="grade">${c.servicos.filter(s => !s.oculto).map(s => (s.combo ? comboCardHTML(s) : cardHTML(s, c.id))).join('')}</div>`}
       ${c.comparativo ? comparativoHTML(c.comparativo) : ''}
       ${c.info ? `<div class="info"><h3>${esc(c.info.titulo)}</h3><dl>${c.info.itens.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>` : ''}
-      ${c.notas ? `<div class="notas">${c.notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
+      ${c.notas ? `<div class="notas">${c.notas.filter(n => natal || !/Natal/.test(n)).map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
       ${PAGINA && c.id === (EXTRA[EXTRA.length - 1] || PAGINA) ? `<p class="cat-volta"><a class="btn btn-p" href="./#servicos"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver todos os serviços</a></p>` : ''}
     </div>
   </section>`;
@@ -1176,6 +1213,7 @@ function natalHTML() {
       ${sub}
       ${ganha}
       ${linhas.length ? `<div class="precos">${linhas.map(l => linhaHTML(l)).join('')}</div>` : ''}
+      ${parcelaHTML(s)}
       ${economia ? `<p class="economia">${esc(economia)}</p>` : ''}
       ${feito}
       <div class="oferta-acoes">
@@ -1204,6 +1242,23 @@ function faqNaPagina(q) {
   if (/prote[çc][ãa]o/i.test(q)) return PAGINA === 'vitrificacao' || PAGINA === 'ppf';
   return true;
 }
+/* Nas páginas de serviço entram 3 depoimentos (os do próprio serviço primeiro); o resto abre num botão. */
+(function encurtarDepoimentos() {
+  const ul = PAGINA && document.querySelector('.tz-depoimentos');
+  if (!ul) return;
+  const tema = { lavagens: /lavagem/i, polimentos: /polimento/i, vitrificacao: /vitrifica/i, ppf: /ppf/i, higienizacao: /estofado|higieniza/i, estofados: /estofado|sof[áa]/i }[PAGINA];
+  const texto = li => (li.querySelector('.tz-depoimento-meta') || li).textContent;
+  const todos = [...ul.children];
+  const ordem = tema ? [...todos.filter(li => tema.test(texto(li))), ...todos.filter(li => !tema.test(texto(li)))] : todos;
+  ordem.forEach((li, i) => { ul.appendChild(li); li.hidden = i >= 3; });
+  if (todos.length <= 3) return;
+  const p = document.createElement('p');
+  p.className = 'dep-mais';
+  p.innerHTML = `<button class="btn btn-p" type="button">Ver mais depoimentos</button>`;
+  p.firstChild.addEventListener('click', () => { todos.forEach(li => { li.hidden = false; }); p.remove(); });
+  ul.after(p);
+})();
+
 /* Página inteira (pode ser chamada de novo: o resultado só depende dos dados). */
 function montarPagina() {
   aplicarCombos();
@@ -1212,7 +1267,17 @@ function montarPagina() {
   montarUltimos();
   natal = natalLigado();
   $('pillNatal').hidden = !natal;
+  const comboMes = ofertaMesLigada() && comboBase(OFERTA_MES.combo);
+  /* No topo da página inicial e da de polimentos; no menu, em todas. */
+  const noMes = !!(comboMes && CATEGORIAS.some(c => c.servicos.includes(comboMes)));
+  $('pillMes').hidden = !(noMes && (!PAGINA || PAGINA === 'polimentos'));
+  if (noMes) {
+    const min = comboMes.p[0][1];
+    $('pillMes').textContent = `${OFERTA_MES.nome.replace('Combo ', '')}${typeof min === 'number' ? ` · ${real(min)}` : ''}`;
+    $('pillMes').setAttribute('href', `${PAGINA ? './' : ''}#oferta-mes`);
+  }
   const links = [];
+  if (noMes) links.push(`<a class="mes-link" href="${PAGINA ? './' : ''}#oferta-mes">${esc(OFERTA_MES.nome)}</a>`);
   if (natal) links.push('<a class="natal-link" href="#natal">Natal</a>');
   const pacotes = pacotesDoSite();
   if (pacotes.length) links.push('<a href="#pacotes">Pacotes</a>');
@@ -1233,7 +1298,11 @@ function montarPagina() {
     /* Página inicial: as categorias primeiro, cada uma levando para a página própria (preços e detalhes ficam lá). As ofertas e os combos vêm depois. */
     const combos = CATEGORIAS.find(c => c.id === 'combos');
     $('servicos').innerHTML = categoriasHomeHTML();
-    $('combosHome').innerHTML = combos && combos.servicos.length ? categoriaHTML(combos) : '';
+    const daVez = combos && combos.servicos.find(s => s.doMes);
+    const demais = combos && { ...combos, servicos: combos.servicos.filter(s => !s.doMes) };
+    $('combosHome').innerHTML = demais && demais.servicos.length ? categoriaHTML(demais) : '';
+    $('oferta-mes').hidden = !daVez;
+    $('oferta-mes').innerHTML = daVez ? comboCardHTML({ ...daVez, destaque: `Oferta de ${OFERTA_MES.mes}` }) : '';
     ligarClipes();
   }
   $('faq').innerHTML = PERGUNTAS.filter(q => (q[2] !== 'natal' || natal) && faqNaPagina(q[0]))
@@ -2290,7 +2359,7 @@ function montarFitas() {
 
 /* Números do topo: contam a partir de zero quando aparecem (sem animação, mostram direto o valor). */
 function ligarNumeros() {
-  const total = CATEGORIAS.reduce((t, c) => t + c.servicos.filter(s => !s.oculto).length, 0);
+  const total = CATEGORIAS.filter(c => c.id !== 'combos' && PAGINAS[c.id]).reduce((t, c) => t + nOpcoes(c), 0);
   const alvos = [...document.querySelectorAll('[data-conta]')];
   for (const el of alvos) el.textContent = el.dataset.conta === 'servicos' ? total : el.dataset.conta;
   if (!ANIMA) return;

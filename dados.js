@@ -35,6 +35,13 @@ const EMPRESA = {
 */
 const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
 
+/* Oferta do mês: entra e sai sozinha pelas datas (AAAA-MM-DD, horário do aparelho de quem visita) e fica em destaque no topo.
+   Preço, preço cheio e itens vêm do combo indicado (e dos ajustes dele no painel). Não aparece enquanto o Natal estiver no ar. */
+const OFERTA_MES = { de: '2027-01-01', ate: '2027-01-31', combo: 'combo-brilho-plus', nome: 'Combo Verão', mes: 'janeiro', lema: 'Seu carro perdeu o brilho e está cheio de marcas?' };
+
+/* Taxa de deslocamento, como o gerador de orçamentos calcula (ida e volta, 5 km livres). */
+const OBS_DESLOCAMENTO = 'Atendimento a domicílio: os primeiros 5 km rodados não são cobrados. Acima disso, R$ 2,50 por km rodado (ida e volta), contando a partir da Rua Hill Moraes, 362.';
+
 /* Perfil no Google: aparece no topo e nos depoimentos. O que estiver salvo no painel (tela Site) vale mais do que isto aqui.
    perfil: página da TZ no Google Maps. avaliar: link que já abre a caixa de escrever a avaliação (termina em /review). */
 const GOOGLE = { perfil: 'https://maps.app.goo.gl/QRhtW2Kx672pR6yo8', avaliar: 'https://g.page/r/CeQ6n00FW2XCEBM/review', nota: 5, qtd: 11 };
@@ -84,14 +91,14 @@ const CATEGORIAS = [
     notas: ['Valores sujeitos a avaliação prévia do veículo.', 'Os combos não se somam às ofertas de Natal: vale o desconto do combo ou o da oferta.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'combo-brilho-plus', combo: true, foraNoNatal: true, nome: 'TZ Brilho Plus', lema: 'Brilho renovado, pintura protegida.', foto: 't/f101',
+        id: 'combo-brilho-plus', prazo: 'Fusso Coat: proteção de até 12 meses', combo: true, foraNoNatal: true, nome: 'TZ Brilho Plus', lema: 'Brilho renovado, pintura protegida.', foto: 't/f101',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Aplicação da Fusso Coat'],
         p: [[HS, 449], [SUV, 499], [CAM, 599]], cheio: [599, 699, 799],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Proteção com Fusso Coat'],
         jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso'],
       },
       {
-        id: 'combo-ceramic', combo: true, foraNoNatal: true, destaque: 'Destaque', nome: 'TZ Ceramic', lema: 'Brilho intenso e proteção cerâmica duradoura.', foto: 't/f117',
+        id: 'combo-ceramic', prazo: 'Vitrificação: proteção de até 3 anos', combo: true, foraNoNatal: true, destaque: 'Destaque', nome: 'TZ Ceramic', lema: 'Brilho intenso e proteção cerâmica duradoura.', foto: 't/f117',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Limpeza dos resíduos do polimento e preparação da superfície', 'Aplicação do vitrificador na pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Tempo de cura e orientação dos cuidados'],
         p: [[HS, 999], [SC, 1199]], cheio: [1249, 1449],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis'],
@@ -106,7 +113,7 @@ const CATEGORIAS = [
         obs: ['Mesmo valor para todos os portes.'],
       },
       {
-        id: 'combo-full-protection', combo: true, destaque: 'Mais completo', nome: 'TZ Full Protection', lema: 'Proteção avançada para quem exige mais.', foto: 't/f122',
+        id: 'combo-full-protection', prazo: 'Vitrificação: proteção de até 3 anos', combo: true, destaque: 'Mais completo', nome: 'TZ Full Protection', lema: 'Proteção avançada para quem exige mais.', foto: 't/f122',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Limpeza dos resíduos do polimento e preparação da superfície', 'Aplicação do vitrificador na pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Aplicação do PPF nas soleiras, nas conchas das maçanetas e nas quinas das portas', 'Aplicação do PPF na tela da multimídia', 'Tempo de cura e orientação dos cuidados'],
         p: [[HS, 1399], [SC, 1599]], cheio: [2049, 2249],
         inclui: ['Lavagem técnica preparatória', 'Descontaminação da pintura', 'Polimento técnico', 'Vitrificação da pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'PPF nas soleiras', 'PPF nas conchas das maçanetas', 'PPF nas quinas das portas', 'PPF na tela da multimídia'],
@@ -114,7 +121,7 @@ const CATEGORIAS = [
         obs: ['Não inclui PPF na carroceria inteira, só nas áreas listadas.'],
       },
       {
-        id: 'combo-novo-de-novo', combo: true, foraNoNatal: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
+        id: 'combo-novo-de-novo', prazo: 'Fusso Coat: proteção de até 12 meses', combo: true, foraNoNatal: true, nome: 'TZ Novo de Novo', lema: 'Renovação por dentro e por fora.', foto: 't/h05',
         etapas: ['Aspiração completa do interior', 'Higienização dos bancos: produto pra soltar a sujeira, escovação com escova na parafusadeira e extração', 'Higienização do teto', 'Higienização dos carpetes e do porta-malas', 'Limpeza dos acabamentos internos e sanitização', 'Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Aplicação da Fusso Coat'],
         /* cheio: higienização completa (a partir de 300) + teto (a partir de 100) + polimento técnico (499/599/699) + Fusso Coat (100). */
         p: [[HS, 749], [SUV, 899], [CAM, 999]], cheio: [999, 1099, 1199],
@@ -122,7 +129,7 @@ const CATEGORIAS = [
         jaInclui: ['polimento-tecnico', 'polimento-comercial', 'descont-leve', 'fusso', 'hig-tecido-sem', 'hig-couro', 'hig-banco', 'hig-teto'],
       },
       {
-        id: 'combo-comfort-protect', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
+        id: 'combo-comfort-protect', prazo: 'Vitrificação: proteção de até 3 anos', combo: true, aPartir: true, nome: 'TZ Comfort Protect', lema: 'Conforto por dentro, proteção por fora.', foto: 't/f118',
         etapas: ['Pré-lavagem', 'Lavagem técnica', 'Descontaminação da pintura', 'Medição da espessura do verniz', 'Proteção com fita das borrachas, plásticos e frisos', 'Corte, pra tirar riscos e marcas', 'Refino, pra tirar hologramas e deixar a pintura lisa', 'Lustro, pro brilho final', 'Limpeza dos resíduos do polimento e preparação da superfície', 'Aplicação do vitrificador na pintura', 'Vitrificação dos plásticos externos', 'Vitrificação do par de faróis', 'Aplicação da película de proteção térmica nos vidros', 'Tempo de cura e orientação dos cuidados'],
         p: [[HS, { min: 1499 }], [SC, { min: 1699 }]],
         cheio: [1899, 2199], /* TZ Protection 899/1099 + plásticos externos 250 + faróis 100 + película no carro todo (650 hatch/sedan, 750 SUV grande e caminhonete) */
@@ -147,7 +154,7 @@ const CATEGORIAS = [
         obs: ['A limpeza das rodas e caixas de rodas é superficial, utilizando produtos apropriados e enxágue, sem detalhamento profundo.', 'Não inclui descontaminação, higienização profunda ou remoção de sujeiras severas.'],
       },
       {
-        id: 'tz-detail', aviso: TAXA_SUJEIRA, nome: 'TZ Detail', nivel: 'Completo',
+        id: 'tz-detail', prazo: 'Proteção de pintura de até 30 dias', aviso: TAXA_SUJEIRA, nome: 'TZ Detail', nivel: 'Completo',
         etapas: ['Pré-lavagem', 'Lavagem externa detalhada', 'Limpeza das rodas e caixas de rodas', 'Secagem', 'Aspiração interna', 'Limpeza do painel, portas e console', 'Condicionamento dos plásticos internos e externos', 'Condicionamento dos bancos de couro, quando tiver', 'Sanitização interna', 'Proteção de pintura de até 30 dias', 'Pretinho nos pneus'],
         p: [['Valor de referência', 169]],
         desc: 'Indicada para clientes que desejam uma limpeza mais completa, com renovação do acabamento interno e externo.',
@@ -386,7 +393,7 @@ const CATEGORIAS = [
         obs: ['Não inclui as soleiras.'],
       },
       {
-        id: 'ppf-frontal', nome: 'PPF Frontal', nivel: 'Premium',
+        id: 'ppf-frontal', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Frontal', nivel: 'Premium',
         etapas: ['Avaliação do veículo e da pintura', 'Lavagem e descontaminação das peças', 'Corte da película transparente na medida das peças da frente', 'Aplicação nas peças combinadas na avaliação', 'Acabamento das bordas e conferência final'],
         p: [['', 'Sob consulta']],
         desc: 'Proteção da frente do veículo, a parte mais atingida por pedras, areia e insetos. Indicado para quem pega estrada.',
@@ -397,7 +404,7 @@ const CATEGORIAS = [
         fotos: [['t/f053', 'Carro branco com o PPF frontal aplicado'], ['t/f010', 'Película posicionada sobre o capô antes do corte'], ['t/f011', 'Película sobre o capô durante a aplicação']],
       },
       {
-        id: 'ppf-full', nome: 'PPF Full', nivel: 'Premium',
+        id: 'ppf-full', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Full', nivel: 'Premium',
         etapas: ['Avaliação do veículo e da pintura', 'Lavagem e descontaminação da pintura', 'Corte da película transparente na medida de cada peça', 'Aplicação em toda a pintura', 'Acabamento das bordas e conferência final'],
         p: [['', 'Sob consulta']],
         desc: 'Película em toda a pintura do veículo: a proteção mais completa contra riscos leves, pedras e o desgaste do dia a dia.',
@@ -491,7 +498,7 @@ const CATEGORIAS = [
   {
     id: 'adicionais', menu: 'Adicionais', titulo: 'Produtos e serviços adicionais', veiculo: 'carro', avulso: true,
     intro: 'Complementos para o seu serviço, com valores para contratação junto com outro serviço.',
-    notas: ['Os valores de adicionais consideram a contratação junto com outro serviço. Serviços avulsos podem sofrer ajustes conforme o deslocamento.'],
+    notas: ['Os valores de adicionais consideram a contratação junto com outro serviço.', OBS_DESLOCAMENTO],
     servicos: [
       {
         id: 'adicionais-lista', nome: 'Tabela de adicionais', zap: 'serviços adicionais',
@@ -551,14 +558,14 @@ const CATEGORIAS = [
         jaInclui: ['corrente'],
       },
       {
-        id: 'moto-polimento-comercial', tipo: 'Polimentos', nome: 'Polimento Comercial de moto', kicker: 'Polimento de moto', titulo: 'Polimento Comercial', nivel: 'Essencial',
+        id: 'moto-polimento-comercial', prazo: 'Proteção de até 4 meses', tipo: 'Polimentos', nome: 'Polimento Comercial de moto', kicker: 'Polimento de moto', titulo: 'Polimento Comercial', nivel: 'Essencial',
         etapas: ['Lavagem preparatória', 'Inspeção da pintura', 'Polimento pra devolver o brilho (não é um serviço pra tirar riscos)', 'Aplicação de proteção de até 4 meses'],
         p: [['', { min: 179 }]],
         inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Melhoria do brilho', 'Redução de pequenas imperfeições superficiais', 'Proteção de até 4 meses'],
         obs: OBS_MOTO_POLIMENTO,
       },
       {
-        id: 'moto-polimento-tecnico', tipo: 'Polimentos', nome: 'Polimento Técnico de moto', kicker: 'Polimento de moto', titulo: 'Polimento Técnico', nivel: 'Premium',
+        id: 'moto-polimento-tecnico', prazo: 'Proteção de até 12 meses', tipo: 'Polimentos', nome: 'Polimento Técnico de moto', kicker: 'Polimento de moto', titulo: 'Polimento Técnico', nivel: 'Premium',
         etapas: ['Lavagem preparatória', 'Inspeção da pintura', 'Proteção com fita das áreas sensíveis', 'Corte, refino e lustro, conforme a necessidade, pra corrigir os defeitos que têm correção', 'Aplicação de proteção de até 12 meses'],
         p: [['', { min: 299 }]],
         inclui: ['Lavagem preparatória', 'Inspeção da pintura', 'Correção avançada de defeitos corrigíveis', 'Polimento em múltiplas etapas, conforme necessidade', 'Proteção de até 12 meses'],
@@ -701,7 +708,7 @@ const PASSOS = [
 const PERGUNTAS = [
   ['Onde o serviço é realizado?', 'Você escolhe: no endereço que indicar, desde que o local tenha ponto de água e energia elétrica, ou no nosso espaço, na Rua Hill Moraes, 362, somente com agendamento. Serviços que exigem ambiente protegido são realizados somente em condições adequadas.'],
   ['Por que o preço é mais acessível?', 'Porque a TZ atende somente com agendamento, sem a estrutura de uma loja aberta o dia todo. A qualidade é a mesma de uma estética: técnica, produtos profissionais e acabamento.'],
-  ['O valor pode mudar?', OBS_CONDICOES + ' Serviços avulsos podem sofrer ajustes conforme o deslocamento.'],
+  ['O valor pode mudar?', OBS_CONDICOES + ' ' + OBS_DESLOCAMENTO],
   ['O polimento remove todos os riscos?', 'Não. O Polimento Comercial recupera o brilho e pode reduzir pequenas imperfeições superficiais. O Polimento Técnico pode alcançar até 95% de correção dos defeitos corrigíveis, dependendo das condições da pintura, mas a porcentagem não é garantida. Riscos profundos, danos que ultrapassam o verniz e defeitos que exigem repintura não estão inclusos.'],
   ['Quanto tempo dura a proteção?', 'Depende do serviço: até 30 dias na TZ Manutenção e na TZ Detail, até 4 meses na TZ Detail Premium e no Polimento Comercial, até 12 meses com o Fusso Coat e até 3 anos na vitrificação TZ Protection. Nas motos, até 30 dias, 4 meses ou 12 meses, conforme o pacote. ' + OBS_DURABILIDADE],
   ['As promoções de Natal acumulam com outros descontos?', 'Não. As promoções valem somente para os serviços indicados e não são cumulativas.', 'natal'],
@@ -715,7 +722,7 @@ const REGRAS = [
   'Confirmação das condições necessárias para execução do serviço no local.',
   'Serviços adicionais somente mediante autorização do cliente.',
   'Valores de adicionais consideram a contratação junto com outro serviço.',
-  'Serviços avulsos podem sofrer ajustes conforme o deslocamento.',
+  OBS_DESLOCAMENTO,
   'Serviços que exigem ambiente protegido são realizados somente em condições adequadas.',
   'Respeitamos os limites técnicos de cada procedimento.',
   'Não prometemos remoção total de riscos, manchas ou defeitos.',

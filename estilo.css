@@ -164,9 +164,9 @@ p { margin: 0; }
 /* Celular em pé: a foto fica no alto; título e botão de orçamento cabem na primeira tela.
    --bloco: altura de tudo entre a foto e o fim dos botões. --aviso: espaço da faixa de cookies, só para quem ainda não escolheu. */
 @media (max-width: 760px) and (orientation: portrait) {
-  .hero { --bloco: 322px; --aviso: 0px; --alto: clamp(140px, calc(var(--tela) - var(--bloco) - var(--aviso)), 112vw); padding-top: var(--alto); }
+  .hero { --bloco: 400px; --aviso: 0px; --alto: clamp(140px, calc(var(--tela) - var(--bloco) - var(--aviso)), 84vw); padding-top: var(--alto); }
   .sem-escolha .hero { --aviso: 84px; }
-  [data-pagina] .hero { --bloco: 402px; }
+  [data-pagina] .hero { --bloco: 470px; }
   .hero-fundo { bottom: auto; height: calc(var(--alto) + 96px); }
   .hero-slide img { object-position: var(--pos-m, 50% 50%); }
   .hero::before { background: linear-gradient(180deg, rgba(7,7,8,.6) 0%, transparent 78px, transparent calc(var(--alto) - 84px), rgba(7,7,8,.78) calc(var(--alto) + 6px), var(--bg) calc(var(--alto) + 86px)); }
@@ -1247,3 +1247,15 @@ html.pausado .cat-card.revelar .cat-card-foto > picture { filter: none; animatio
 .fg-leg { position: absolute; left: 24px; right: 24px; margin: 0; text-align: center; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
 .fg-fechar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(216,176,98,.5); background: rgba(16,15,13,.9); color: var(--ouro2); cursor: pointer; }
 .fg-fechar svg { width: 18px; height: 18px; }
+
+/* Prazo, parcela e oferta do mês */
+.precos + .parc-card, .parc, .parc-card, .cb-parc { font: 500 12.5px/1.35 var(--f-txt); color: var(--mut); }
+.parc { margin: -1px 0 0; padding: 0 14px 8px; text-align: right; background: rgba(255,255,255,.035); }
+.cb-parc { grid-column: 1 / -1; text-align: right; }
+.mes-sec { padding-top: clamp(40px, 6vw, 72px); }
+.mes-sec .combo-card { max-width: 520px; }
+.pill-mes { background: rgba(216,176,98,.2); border-color: rgba(216,176,98,.7); color: var(--ouro2); font-weight: 700; }
+.pill[hidden], .mes-sec[hidden], .tz-depoimento[hidden] { display: none; }
+.links a.mes-link { color: var(--ouro2); }
+.dep-mais { margin-top: 18px; text-align: center; }
+
