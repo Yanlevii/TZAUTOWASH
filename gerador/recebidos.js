@@ -1,12 +1,12 @@
 /* Gestão > Recebidos (pedido do Yan, 24/12/2026): quanto entrou por período, inclusive "desde o tráfego pago",
    por origem do cliente e por serviço, com o preço de cada um. Só lê o Financeiro e os orçamentos.
-   Grava só a origem (campo "origem" no orçamento ou na entrada avulsa) e a data de início do tráfego (config.trfIni). */
+   Grava só a origem, uma por uma ou em lote (campo "origem" no orçamento ou na entrada avulsa) e a data de início do tráfego (config.trfIni). */
 (function(){
 'use strict';
 if(!window.gesU||!window.gesV||typeof coletar!=='function')return;
 var U=gesU,G=GES,ORIG=['Anúncio pago','Instagram','Indicação','Cliente antigo','Google','WhatsApp','Passou na frente','Outro'],SEM='Sem origem',PAGA='Anúncio pago';
 var TRF0='2026-01-27'; /* primeiro anúncio da conta; dá pra trocar na tela */
-var R={p:'trf',o:'',s:'',de:'',ate:'',uber:false,nomes:true,marcar:false,ed:'',mudar:false,lim:15};
+var R={p:'trf',o:'',s:'',de:'',ate:'',uber:false,nomes:true,marcar:false,ed:'',mudar:false,lim:15,lote:false,fora:{},desf:null};
 function el(i){return document.getElementById(i)}
 function sn(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function dg(t){var d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);return d}
@@ -41,6 +41,22 @@ function recebimentos(){
    or:(o?origemOrc(o):(f.origem||''))||SEM,uber:!f.orc&&f.cat==='Uber'};
  });
 }
+/* o que falta entrar: serviço feito e não pago, serviço marcado de hoje pra frente e entrada "A receber".
+   Orçamento solto, cancelado ou com data passada sem reagendar fica fora, igual ao Painel. */
+var PREV=['Agendado','Confirmado','Em execução'];
+function pendentes(){
+ var h=iso(Date.now()),l=[];
+ ORC.forEach(function(o){
+  var d=o.agd||'',fim=o.agf&&o.agf>d?o.agf:d,ex=o.status==='Executado';
+  if(!ex&&(PREV.indexOf(o.status)<0||!d||fim<h))return;
+  var v=U.n2(cobraTZ(o)-U.recOrc(o.id));if(v<.01)return;
+  var its=(o.itens||[]).filter(function(x){return x&&x.n&&!x.b});if(!its.length)its=(o.itens||[]).filter(function(x){return x&&x.n});
+  var p=its.length?divide(v,its.map(function(x){return x.b?0:itFin(x)})):[v];if(!its.length)its=[{n:'Serviço sem detalhe'}];
+  l.push({k:'o:'+o.id,o:o,dt:d||o.dt||'',v:v,nome:o.cli||'Sem nome',or:origemOrc(o)||SEM,st:ex?'feito, falta pagar':o.status==='Em execução'?'em execução':'agendado',it:its.map(function(x,i){return {n:x.n,rec:p[i],t:tipoDe(x.n)}})})});
+ (G.fin||[]).forEach(function(f){if(f.k!=='r'||f.pago!==false||f.orc||f.cat==='Uber'||!(+f.valor>0))return;
+  l.push({k:'f:'+f.id,f:f,dt:f.venc||f.dt||'',v:U.n2(f.valor),nome:f.desc||f.cat||'Entrada',or:f.origem||SEM,st:'a receber',av:1,it:[{n:f.desc||f.cat||'Entrada',rec:U.n2(f.valor),t:'Avulso'}]})});
+ return l.sort(function(a,b){return a.dt<b.dt?-1:1});
+}
 function inicio(){return (G.cfg&&G.cfg.trfIni)||TRF0}
 function periodo(){
  var t=new Date(),h=iso(Date.now()),m=function(n){return iso(new Date(t.getFullYear(),t.getMonth()+n,1))};
@@ -64,7 +80,8 @@ function calcular(){
  var n=Object.keys(at).length,ord=function(m){return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.v-a.v})};
  var gasto=(G.fin||[]).filter(function(f){return f.k==='d'&&f.cat==='Tráfego pago'&&f.pago!==false&&!f.disp&&f.dt>=P.de&&f.dt<=P.ate}).reduce(function(a,f){return a+(+f.valor||0)},0);
  var prim=tds.reduce(function(a,r){return !r.uber&&(!a||r.dt<a)?r.dt:a},'');
- return {P:P,base:base,ls:ls,tot:U.n2(tot),liq:U.n2(lq),tx:U.n2(tot-lq),n:n,tick:n?U.n2(tot/n):0,sv:ord(sv),og:ord(og),ms:ms,gasto:U.n2(gasto),uv:U.n2(uv),un:un,prim:prim};
+ var pt=pendentes(),pd=pt.filter(function(x){return !R.o||x.or===R.o}).map(function(x){return Object.assign({},x,{vs:U.n2(x.it.filter(serve).reduce(function(a,i){return a+i.rec},0))})}).filter(function(x){return x.vs>0}),ar=U.n2(pd.reduce(function(a,x){return a+x.vs},0));
+ return {pt:pt,pd:pd,ar:ar,P:P,base:base,ls:ls,tot:U.n2(tot),liq:U.n2(lq),tx:U.n2(tot-lq),n:n,tick:n?U.n2(tot/n):0,sv:ord(sv),og:ord(og),ms:ms,gasto:U.n2(gasto),uv:U.n2(uv),un:un,prim:prim};
 }
 window.tzRecebidos=function(e){if(e)Object.assign(R,e);return calcular()};
 /* ---- tela ---- */
@@ -81,6 +98,31 @@ function linha(r){
  return h+'</div>';
 }
 function semOrigem(b){var v={};return b.filter(function(r){if(r.or!==SEM||r.uber||v[r.k])return false;v[r.k]=1;return true})}
+/* marcar vários de uma vez: recebidos do período e a receber que ainda não têm origem */
+function candidatos(c){
+ var m={},l=[],av=function(o,f){return !o&&f&&f.cat!=='Serviço'};
+ semOrigem(c.base).forEach(function(r){var x={k:r.k,nome:r.nome,dt:r.dt,rec:0,pen:0,car:carro(r),sv:r.o?r.it.map(function(i){return i.n}).join(' + '):(r.f.cat||''),av:av(r.o,r.f)};m[r.k]=x;l.push(x)});
+ c.base.forEach(function(r){if(m[r.k])m[r.k].rec+=r.v});
+ c.pt.forEach(function(p){if(p.or!==SEM)return;var x=m[p.k];if(!x){x=m[p.k]={k:p.k,nome:p.nome,dt:p.dt,rec:0,pen:0,car:p.o&&p.o.vei||'',sv:p.o?p.it.map(function(i){return i.n}).join(' + '):(p.f.cat||''),av:av(p.o,p.f)};l.push(x)}x.pen+=p.v;x.st=p.st});
+ return l;
+}
+/* diária, prestação de serviço e outras entradas sem orçamento começam desmarcadas */
+function vai(x){return R.fora[x.k]===undefined?!x.av:!R.fora[x.k]}
+function loteItem(x){var on=vai(x);
+ return '<button type="button" class="rb-ck'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-a="rb-lc" data-id="'+esc(x.k)+'"><i aria-hidden="true"></i><span class="tx"><b>'+esc(R.nomes?x.nome:x.av?x.sv||'Entrada':'Cliente')+'</b><small>'+(x.dt?fd(x.dt):'sem data')+(x.car?' · '+esc(x.car):'')+(x.sv&&(R.nomes||!x.av)?' · '+esc(x.sv):'')+'</small></span><span class="v">'+(x.rec>0?'<b>'+br(x.rec)+'</b><small>recebido</small>':'')+(x.pen>0?'<b class="p">'+br(x.pen)+'</b><small>'+esc(x.st)+'</small>':'')+'</span></button>'}
+function loteHtml(l){
+ var a=l.filter(function(x){return !x.av}),b=l.filter(function(x){return x.av}),s=l.filter(vai),sr=0,sp=0;s.forEach(function(x){sr+=x.rec;sp+=x.pen});
+ return '<div class="rb-lt"><b class="t">Quem veio do anúncio?</b><div class="note" style="text-align:left;margin-top:2px">Desmarca quem chegou de outro jeito. Quem já tem origem não muda.</div>'+a.map(loteItem).join('')+
+  (b.length?'<div class="note" style="text-align:left;margin:14px 0 0">Entradas sem orçamento, como diária e prestação de serviço. Marca só se vieram do anúncio.</div>'+b.map(loteItem).join(''):'')+
+  '<div class="rb-sm"><div><span>Já recebido</span><b>'+br(sr)+'</b></div><div><span>A receber</span><b>'+br(sp)+'</b></div><div class="so"><span>Soma</span><b>'+br(sr+sp)+'</b></div></div><button type="button" class="cta" data-a="rb-ls"'+(s.length?'':' disabled')+'>'+(s.length?'Salvar '+pl(s.length,'marcado','marcados'):'Marca pelo menos um')+'</button><button type="button" class="sec" data-a="rb-lx" style="margin-top:8px">Cancelar</button></div>';
+}
+function desfazerHtml(){return R.desf?'<div class="rb-av" style="margin:12px 0 0" role="status">'+pl(R.desf.length,'atendimento marcado','atendimentos marcados')+' como anúncio.<br><button type="button" class="btn sm" data-a="rb-ld">Desfazer</button></div>':''}
+/* só mexe em quem está com a origem "de"; assim o Desfazer não apaga uma troca feita depois */
+function lote(ks,de,para){
+ var agora=function(k){var id=k.slice(2),x=k.slice(0,2)==='f:'?(G.fin||[]).filter(function(f){return f.id===id})[0]:find(id);return x?(x.origem||''):null};
+ var l=ks.filter(function(k){return agora(k)===de}),f=0;
+ return Promise.all(l.map(function(k){return marcar(k,para,true).then(function(ok){if(ok===false)f++})})).then(function(){if(f)U.toast(pl(f,'não salvou','não salvaram')+'. Confere a internet e tenta de novo.');return l});
+}
 gesV.rec=function(){
  var c=calcular(),so=semOrigem(c.base),h='',trf=R.p==='trf';
  h+='<div class="rb-per" role="group" aria-label="Período">'+PS.map(function(x){return '<button type="button" data-a="rb-p" data-id="'+x[0]+'"'+(R.p===x[0]?' class="on" aria-pressed="true"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
@@ -89,17 +131,18 @@ gesV.rec=function(){
  var tp={},nm={};c.base.forEach(function(r){r.it.forEach(function(x){tp[x.t]=1;nm[sn(x.n)]=x.n})});if(R.s.slice(0,2)==='t:')tp[R.s.slice(2)]=1;
  var oS=function(v,t){return '<option value="'+esc(v)+'"'+(R.s===v?' selected':'')+'>'+esc(t)+'</option>'};
  h+='<div class="rb-f"><div><label for="rb-o">De onde veio</label><select id="rb-o"><option value="">Todos</option>'+U.opt(ORIG.concat([SEM]),R.o)+'</select></div><div><label for="rb-s">Serviço</label><select id="rb-s"><option value="">Todos</option><optgroup label="Tipo">'+Object.keys(tp).sort().map(function(t){return oS('t:'+t,t)}).join('')+'</optgroup><optgroup label="Um serviço só">'+Object.keys(nm).sort().map(function(k){return oS('n:'+k,nm[k])}).join('')+(R.s.slice(0,2)==='n:'&&!nm[R.s.slice(2)]?oS(R.s,R.s.slice(2)):'')+'</optgroup></select></div></div>';
- h+='<div class="rb-top"><small>'+(trf?'Entrou desde que o tráfego pago começou':'Entrou no período')+'</small><b>'+br(c.tot)+'</b><span>'+pl(c.n,'atendimento pago','atendimentos pagos')+(R.o||R.s?' com esse filtro':'')+'</span><div class="rb-3"><div><small>Líquido</small><b>'+br(c.liq)+'</b></div><div><small>Taxa do cartão</small><b>'+br(c.tx)+'</b></div><div><small>Ticket médio</small><b>'+br(c.tick)+'</b></div></div></div>';
+ h+='<div class="rb-top"><small>'+(trf?'Já recebido desde que o tráfego pago começou':'Já recebido no período')+'</small><b>'+br(c.tot)+'</b><span>'+pl(c.n,'atendimento pago','atendimentos pagos')+(R.o||R.s?' com esse filtro':'')+'</span><div class="rb-3"><div><small>Líquido</small><b>'+br(c.liq)+'</b></div><div><small>Taxa do cartão</small><b>'+br(c.tx)+'</b></div><div><small>Ticket médio</small><b>'+br(c.tick)+'</b></div></div><div class="rb-ar"><div><span>A receber</span><small>'+(c.pd.length?pl(c.pd.length,'serviço agendado ou sem pagar','serviços agendados ou sem pagar'):'nada em aberto')+'</small></div><b>'+br(c.ar)+'</b></div>'+(c.ar>0?'<div class="rb-ar tt"><div><span>Soma dos dois</span></div><b>'+br(c.tot+c.ar)+'</b></div>':'')+'</div>';
  if(R.o||R.s)h+='<button type="button" class="rb-lk" data-a="rb-lf">Limpar filtros</button>';
  if(c.prim&&R.p!=='tudo'&&(Date.parse(c.prim)-Date.parse(c.P.de))/864e5>31)h+='<div class="rb-av">O primeiro recebimento lançado no painel é de '+fd(c.prim)+'. O que entrou entre '+fd(c.P.de)+' e essa data não está nesta conta.<br><button type="button" class="btn sm" data-a="nsa">Lançar serviço antigo</button></div>';
  if(c.un)h+='<div class="rb-ini"><span>Uber '+(R.uber?'está na conta':'ficou de fora')+': '+br(c.uv)+'</span><button type="button" data-a="rb-ub">'+(R.uber?'Tirar':'Incluir')+'</button></div>';
  /* anúncio */
  if(!R.o&&!R.s){
-  var ad=c.og.filter(function(x){return x.n===PAGA})[0],av=ad?U.n2(ad.v):0,an=ad?Object.keys(ad.q).length:0,sv=so.length;
-  h+='<h2>Anúncio e retorno</h2><div class="card"><div class="rb-ads"><div><small>Gasto com anúncio</small><b>'+br(c.gasto)+'</b></div><div><small>Veio do anúncio</small><b>'+br(av)+'</b></div><div><small>Clientes do anúncio</small><b>'+an+'</b></div><div><small>Cada R$ 1 trouxe</small><b>'+(c.gasto>0&&av>0?br(av/c.gasto):'sem dado')+'</b></div></div><div class="note" style="text-align:left">O gasto é o que foi lançado como despesa de Tráfego pago. Só entra em "veio do anúncio" quem está marcado assim.'+(sv?' '+(sv===1?'Falta marcar 1 atendimento':'Faltam marcar '+sv+' atendimentos')+'.':' Todos os atendimentos do período estão marcados.')+'</div>'+(sv?'<button type="button" class="'+(R.marcar?'sec':'cta')+'" data-a="rb-mk" style="margin-top:10px">'+(R.marcar?'Fechar':'Marcar de onde vieram')+'</button>':'');
-  if(R.marcar&&sv)h+='<div style="margin-top:12px">'+so.map(function(r){return '<div class="rb-it"><div class="h"><div><b>'+esc(quem(r))+'</b><small>'+fd(r.dt)+(carro(r)?' · '+esc(carro(r)):'')+' · '+esc(r.it.map(function(x){return x.n}).join(' + '))+'</small></div><div class="v">'+br(r.v)+'</div></div>'+opcoes(r.k,'')+'</div>'}).join('')+'</div>';
+  var ad=c.og.filter(function(x){return x.n===PAGA})[0],av=ad?U.n2(ad.v):0,an=ad?Object.keys(ad.q).length:0,sv=so.length,ap=U.n2(c.pt.filter(function(x){return x.or===PAGA}).reduce(function(a,x){return a+x.v},0)),lt=candidatos(c);
+  h+='<h2>Anúncio e retorno</h2><div class="card"><div class="rb-ads"><div><small>Já recebido do anúncio</small><b>'+br(av)+'</b></div><div><small>A receber do anúncio</small><b>'+br(ap)+'</b></div><div class="tt so"><small>Soma do anúncio</small><b>'+br(av+ap)+'</b></div><div><small>Gasto com anúncio</small><b>'+br(c.gasto)+'</b></div><div><small>Cada R$ 1 já trouxe</small><b>'+(c.gasto>0&&av>0?br(av/c.gasto):'sem dado')+'</b></div></div><div class="note" style="text-align:left">O gasto é o que foi lançado como despesa de Tráfego pago. Só entra na soma do anúncio quem está marcado como "Anúncio pago"'+(an?', hoje '+pl(an,'atendimento pago','atendimentos pagos'):'')+'.'+(sv?' '+(sv===1?'Falta marcar 1 atendimento':'Faltam marcar '+sv+' atendimentos')+'.':' Todos os atendimentos do período estão marcados.')+'</div>'+desfazerHtml()+(R.lote?loteHtml(lt):(lt.length?'<button type="button" class="cta" data-a="rb-lt" style="margin-top:12px">Todos vieram do anúncio</button><div class="note" style="text-align:left">Abre a lista pra tu conferir antes de salvar.</div>':'')+(sv?'<button type="button" class="sec" data-a="rb-mk" style="margin-top:10px">'+(R.marcar?'Fechar':'Marcar um por um')+'</button>':''));
+  if(R.marcar&&sv&&!R.lote)h+='<div style="margin-top:12px">'+so.map(function(r){return '<div class="rb-it"><div class="h"><div><b>'+esc(quem(r))+'</b><small>'+fd(r.dt)+(carro(r)?' · '+esc(carro(r)):'')+' · '+esc(r.it.map(function(x){return x.n}).join(' + '))+'</small></div><div class="v">'+br(r.v)+'</div></div>'+opcoes(r.k,'')+'</div>'}).join('')+'</div>';
   h+='</div>';
  }
+ if(c.pd.length)h+='<h2>A receber</h2><div class="card"><div class="rb-sv" style="border:0;margin:0;padding:0;gap:12px">'+c.pd.map(function(x){return '<div><span>'+esc(R.nomes?x.nome:x.o?'Cliente':x.f.cat||'Entrada')+'<small class="rb-s2">'+(x.dt?fd(x.dt)+' · ':'')+esc(x.st)+' · '+esc(x.it.filter(serve).map(function(i){return i.n}).join(' + '))+(x.or===SEM?'':' · '+esc(x.or))+'</small></span><span style="color:var(--g2);font-weight:600">'+br(x.vs)+'</span></div>'}).join('')+'</div><div class="note" style="text-align:left">Tudo que está em aberto hoje, qualquer que seja o período escolhido em cima.</div></div>';
  if(!c.ls.length)return h+'<div class="card" style="margin-top:12px"><div class="gsemp">Nada recebido com esse filtro.</div></div>';
  h+='<div class="rb-cols"><div><h2>Por serviço</h2><div class="card">'+barras(c.sv.map(function(s){return {id:'n:'+s.k,n:s.n,v:s.v,q:s.q,m:s.q?s.cob/s.q:0}}),'rb-fs',function(x){return pl(x.q,'vez','vezes').replace('.',',')+' · preço médio '+br(x.m)})+'</div></div>';
  h+='<div><h2>De onde veio</h2><div class="card">'+barras(c.og.map(function(g){return {id:g.n,n:g.n,v:g.v,q:Object.keys(g.q).length,fr:g.n===SEM}}),'rb-fo',function(x){return pl(x.q,'atendimento','atendimentos')+' · '+Math.round(x.v/c.tot*100)+'% do que entrou'})+'</div></div></div>';
@@ -111,21 +154,21 @@ gesV.rec=function(){
  return h;
 };
 function resumo(){
- var c=calcular(),l=['TZ Auto Wash, recebimentos',(R.p==='tudo'?'Tudo que está no painel':'De '+fd(c.P.de)+' a '+fd(c.P.ate))+(R.o?', origem '+R.o:'')+(R.s?', '+R.s.slice(2):''),'','Entrou: '+br(c.tot),'Líquido: '+br(c.liq),'Atendimentos pagos: '+c.n,'Ticket médio: '+br(c.tick)];
- if(!R.o&&!R.s){var a=c.og.filter(function(x){return x.n===PAGA})[0],s=semOrigem(c.base).length;l.push('Gasto com anúncio: '+br(c.gasto),'Marcado como vindo do anúncio: '+br(a?a.v:0)+(s?' (faltam marcar '+s+')':''))}
+ var c=calcular(),l=['TZ Auto Wash, recebimentos',(R.p==='tudo'?'Tudo que está no painel':'De '+fd(c.P.de)+' a '+fd(c.P.ate))+(R.o?', origem '+R.o:'')+(R.s?', '+R.s.slice(2):''),'','Entrou: '+br(c.tot),'Líquido: '+br(c.liq),'Atendimentos pagos: '+c.n,'Ticket médio: '+br(c.tick),'A receber: '+br(c.ar)];
+ if(!R.o&&!R.s){var a=c.og.filter(function(x){return x.n===PAGA})[0],s=semOrigem(c.base).length;l.push('Gasto com anúncio: '+br(c.gasto),'Marcado como vindo do anúncio: '+br(a?a.v:0)+', a receber '+br(c.pt.filter(function(x){return x.or===PAGA}).reduce(function(z,x){return z+x.v},0))+(s?' (faltam marcar '+s+')':''))}
  l.push('','Por serviço:');c.sv.forEach(function(x){l.push('- '+x.n+': '+String(x.q).replace('.',',')+'x, '+br(x.v))});
  if(c.prim&&c.prim>c.P.de&&R.p!=='tudo')l.push('','Primeiro recebimento lançado no painel: '+fd(c.prim));
  return l.join('\n');
 }
 /* grava só o campo origem, no orçamento ou na entrada avulsa */
-function marcar(k,v){
+function marcar(k,v,quieto){
  var id=k.slice(2);R.ed='';
  if(k.slice(0,2)==='f:'){var f=(G.fin||[]).filter(function(x){return x.id===id})[0];return f?U.put(Object.assign({},f,{origem:v})):Promise.resolve()}
  var o=find(id);if(!o)return Promise.resolve();var ant=o.origem||'',up={origem:v,atualizado:Date.now()},p;o.origem=v;
  if(typeof CUR!=='undefined'&&CUR&&CUR.id===id&&el('rb-orc'))el('rb-orc').value=v;
- U.render();
+ if(!quieto)U.render();
  try{if(COL)p=COL.doc(id).update(up);else{var a=lsGet();a.forEach(function(x){if(x.id===id)Object.assign(x,up)});p=lsSet(a)?Promise.resolve():Promise.reject(new Error('sem espaço no navegador'))}}catch(e){p=Promise.reject(e)}
- return p.catch(function(e){o.origem=ant;U.render();U.toast('Não salvou a origem: '+((e&&(e.code||e.message))||e))});
+ return p.catch(function(e){if(o.origem===v)o.origem=ant;U.render();if(quieto)return false;U.toast('Não salvou a origem: '+((e&&(e.code||e.message))||e))});
 }
 var _gc=window.gesClique;
 window.gesClique=function(a,id,b){
@@ -136,6 +179,11 @@ window.gesClique=function(a,id,b){
  else if(a==='rb-lf'){R.o='';R.s=''}
  else if(a==='rb-ub')R.uber=!R.uber;
  else if(a==='rb-mk')R.marcar=!R.marcar;
+ else if(a==='rb-lt'){R.lote=true;R.fora={};R.marcar=false;R.desf=null}
+ else if(a==='rb-lx')R.lote=false;
+ else if(a==='rb-lc'){var ci=candidatos(calcular()).filter(function(x){return x.k===id})[0];if(!ci)return;R.fora[id]=vai(ci)}
+ else if(a==='rb-ls'){var ks=candidatos(calcular()).filter(vai).map(function(x){return x.k});if(!ks.length)return;R.lote=false;R.desf=ks;lote(ks,'',PAGA)}
+ else if(a==='rb-ld'){var kd=R.desf||[];R.desf=null;lote(kd,PAGA,'').then(function(l){U.toast(pl(l.length,'voltou','voltaram')+' a ficar sem origem.')})}
  else if(a==='rb-fs')R.s=R.s===id?'':id;
  else if(a==='rb-fo')R.o=R.o===id?'':id;
  else if(a==='rb-ed')R.ed=R.ed===id?'':id;
@@ -155,7 +203,7 @@ document.addEventListener('change',function(e){var i=e.target&&e.target.id;
 /* atalho no Painel da Gestão */
 var _dx=window.gesDashExtra;
 window.gesDashExtra=function(){var h=_dx?_dx.apply(this,arguments):'';try{var s=R;R=Object.assign({},s,{p:'trf',o:'',s:'',uber:false});var c=calcular();R=s;
- h+='<h2>Desde o tráfego pago</h2><div class="card"><div class="gsk">'+U.kpi('Entrou',br(c.tot),'pos',pl(c.n,'atendimento pago','atendimentos pagos'))+U.kpi('Líquido',br(c.liq),'','sem a taxa do cartão')+'</div><button type="button" class="sec" data-a="rb-ir" style="margin-top:10px">Ver tudo detalhado</button></div>'}catch(e){R=s||R}return h};
+ h+='<h2>Desde o tráfego pago</h2><div class="card"><div class="gsk">'+U.kpi('Entrou',br(c.tot),'pos',pl(c.n,'atendimento pago','atendimentos pagos'))+U.kpi('A receber',br(c.ar),'',c.pd.length?'agendado ou sem pagar':'nada em aberto')+'</div><button type="button" class="sec" data-a="rb-ir" style="margin-top:10px">Ver tudo detalhado</button></div>'}catch(e){R=s||R}return h};
 var _g2=window.gesClique;window.gesClique=function(a,id,b){if(a==='rb-ir'){R.p='trf';U.ir('rec');window.scrollTo(0,0);return}return _g2(a,id,b)};
 /* campo no orçamento: como o cliente chegou */
 (function(){
