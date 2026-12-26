@@ -42,18 +42,31 @@ const PAGINAS = [
     desc: 'Película térmica no carro completo, no para-brisa ou em vidro avulso, em Fortaleza. Menos calor, proteção UV e privacidade. Veja os preços.',
     h1: ['Película térmica', 'menos calor', 'dentro do carro.'],
     lead: 'Menos calor, proteção contra raios UV e mais privacidade, respeitando os limites de transparência da legislação.',
+    outrosRelatos: true,
     manter: [] },
   { pasta: 'sofa', cat: 'estofados', nome: 'Sofá e estofados', foto: 't/e88', pos: '45% 60%',
     titulo: 'Higienização de sofá e estofados em Fortaleza | TZ Auto Wash',
-    desc: 'Higienização de sofá, poltrona, cadeira e colchão no seu endereço em Fortaleza: tira manchas, ácaros e odores, com impermeabilização opcional.',
-    h1: ['Sofá limpo', 'sem manchas,', 'ácaros e odores.'],
+    desc: 'Higienização de sofá, poltrona, cadeira e colchão no seu endereço em Fortaleza: limpeza profunda contra manchas, ácaros e odores, com impermeabilização opcional.',
+    h1: ['Sofá limpo', 'e higienizado', 'no seu endereço.'],
     lead: 'Higienização no seu endereço: sofás, poltronas, cadeiras e colchões, com sanitizante no fim e impermeabilização opcional.',
+    quem: {
+      titulo: 'do seu sofá',
+      texto: 'Prazer, eu sou o Yan, da TZ Auto Wash. Além dos carros, cuido de sofá, poltrona, cadeira e colchão. Sou eu que avalio o tecido e executo o serviço, do orçamento à entrega.',
+      local: ['No seu endereço', 'A higienização é feita aí, sem precisar tirar o estofado de casa.'],
+      ultimo: ['Passo a passo', 'Inspeção, produto pra soltar a sujeira, escovação, extração com aspirador e sanitizante. Impermeabilização, se você quiser.'],
+    },
     manter: [] },
   { pasta: 'motos', cat: 'motos', nome: 'Motos', foto: 't/f002', pos: '50% 55%',
     titulo: 'Lavagem, polimento e vitrificação de moto em Fortaleza | TZ Auto Wash',
     desc: 'Lavagem detalhada, polimento, vitrificação e PPF no tanque de moto em Fortaleza, com agendamento. Veja o que cada serviço inclui e os preços.',
     h1: ['Sua moto', 'limpa e protegida', 'em cada detalhe.'],
     lead: 'Lavagens, polimento, vitrificação e PPF no tanque, com o mesmo cuidado que a TZ tem com os carros. Com agendamento.',
+    quem: {
+      titulo: 'da sua moto',
+      texto: 'Prazer, eu sou o Yan. São mais de 2 anos na estética automotiva, e a sua moto também passa pelas minhas mãos. Sou eu que avalio e executo o serviço, do orçamento à entrega.',
+      ultimo: ['Cuidado em cada parte', 'Shampoo, foam, detalhamento e condicionamento dos plásticos.'],
+    },
+    outrosRelatos: true,
     manter: [] },
 ];
 const SECOES_OPCIONAIS = ['teste', 'camadas', 'etapas', 'trabalhos', 'ultimos'];
@@ -188,6 +201,16 @@ for (const p of PAGINAS) {
   s = troca(s, /<p class="lead">[^<]*<\/p>/, `<p class="lead">${esc(p.lead)}</p>`, 'lead');
   s = troca(s, '<div class="hero-texto">\n', `<div class="hero-texto">\n      <nav class="migalhas" aria-label="Você está em"><a href="./"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Início</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.nome)}</span></nav>\n`, 'migalhas');
   s = landing(s, p);
+  if (p.quem) {
+    s = troca(s, 'Quem cuida <span class="ouro">do seu carro</span>', `Quem cuida <span class="ouro">${p.quem.titulo}</span>`, 'quem título');
+    s = troca(s, /<p class="quem-lead">[^<]*<\/p>/, `<p class="quem-lead">${esc(p.quem.texto)}</p>`, 'quem texto');
+    const item = ([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`;
+    if (p.quem.local) s = troca(s, /<li><b>Qualidade não depende do local<\/b><span>[^<]*<\/span><\/li>/, item(p.quem.local), 'quem local');
+    s = troca(s, /<li><b>Equipamento de alto nível<\/b><span>[^<]*<\/span><\/li>/, item(p.quem.ultimo), 'quem último');
+  }
+  /* Ainda não há depoimento desses serviços: avisa que os relatos são de outros. */
+  if (p.outrosRelatos) s = troca(s, '<h2 id="t-clientes">Depoimentos <span class="ouro">de clientes</span></h2>',
+    '<h2 id="t-clientes">Depoimentos <span class="ouro">de clientes</span></h2>\n        <p class="intro">Estes relatos são de outros serviços da TZ.</p>', 'relatos');
   for (const id of SECOES_OPCIONAIS) if (!p.manter.includes(id)) s = tiraSecao(s, id);
   fs.mkdirSync(path.join(RAIZ, p.pasta), { recursive: true });
   fs.writeFileSync(path.join(RAIZ, p.pasta, 'index.html'), s);

@@ -87,7 +87,7 @@ const CATEGORIAS = [
      Preços, serviços e se o combo aparece podem ser trocados no painel (tela Site). */
   {
     id: 'combos', menu: 'Combos TZ', titulo: 'Combos TZ', veiculo: 'carro', combos: true,
-    intro: 'Pacotes completos com preço fechado, menor do que os serviços separados.',
+    intro: 'Pacotes completos por um valor menor do que os serviços separados.',
     notas: ['Valores sujeitos a avaliação prévia do veículo.', 'Os combos não se somam às ofertas de Natal: vale o desconto do combo ou o da oferta.', OBS_DURABILIDADE],
     servicos: [
       {
@@ -109,7 +109,7 @@ const CATEGORIAS = [
         etapas: ['Limpeza e preparação das superfícies', 'Corte da película transparente na medida de cada peça', 'Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Aplicação na tela da multimídia', 'Acabamento das bordas e conferência final'],
         p: [['', 580]], cheio: [800],
         inclui: ['PPF nas soleiras', 'PPF nas conchas das maçanetas', 'PPF nas quinas das portas', 'PPF na tela da multimídia'],
-        jaInclui: ['ppf-kit-basico', 'ppf-multimidia'],
+        jaInclui: ['ppf-kit-basico', 'tz-protecao-portas', 'ppf-multimidia'],
         obs: ['Mesmo valor para todos os portes.'],
       },
       {
@@ -381,6 +381,8 @@ const CATEGORIAS = [
         destaques: ['Soleiras das portas', 'Conchas das maçanetas', 'Quinas das portas'],
         inclui: ['Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
         beneficios: ['Proteção contra riscos leves', 'Redução do desgaste provocado pelo uso diário', 'Preservação da pintura nas áreas protegidas'],
+        jaInclui: ['tz-protecao-portas'],
+        obs: ['Já inclui as quinas e as conchas: não precisa somar a TZ Proteção de Portas.'],
       },
       {
         id: 'tz-protecao-portas', fotoOferta: 't/p03',
@@ -390,7 +392,7 @@ const CATEGORIAS = [
         destaques: ['Quinas das 4 portas', 'Conchas das 4 maçanetas'],
         inclui: ['Aplicação nas quinas das 4 portas', 'Aplicação nas conchas das maçanetas das 4 portas', 'Limpeza e preparação das superfícies', 'Instalação da película transparente'],
         beneficios: ['Proteção contra lascas na quina quando a porta encosta', 'Menos marcas de unha e anel na concha da maçaneta', 'Preservação da pintura nas áreas protegidas'],
-        obs: ['Não inclui as soleiras.'],
+        obs: ['Não inclui as soleiras.', 'Já está dentro do PPF Kit Básico.'],
       },
       {
         id: 'ppf-frontal', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Frontal', nivel: 'Premium',
@@ -442,8 +444,8 @@ const CATEGORIAS = [
     servicos: [
       {
         id: 'pelicula-termica', nome: 'Película térmica', zap: 'película térmica', novo: true,
-        etapas: ['Limpeza dos vidros', 'Corte da película na medida de cada vidro', 'Instalação da película', 'Acabamento sem bolhas'],
-        desc: 'Instalação com limpeza dos vidros e acabamento sem bolhas.',
+        etapas: ['Limpeza dos vidros', 'Corte da película na medida de cada vidro', 'Instalação da película', 'Acabamento e conferência'],
+        desc: 'Instalação com limpeza dos vidros e acabamento conferido.',
         lista: [
           { id: 'pelicula-completo', curto: 'Carro completo: hatch, sedan e SUV pequeno', nome: 'Película térmica no carro completo (hatch, sedan e SUV pequeno)', preco: 650 },
           { id: 'pelicula-completo-grande', curto: 'Carro completo: SUV grande e caminhonete', nome: 'Película térmica no carro completo (SUV grande e caminhonete)', preco: 750 },
@@ -456,7 +458,7 @@ const CATEGORIAS = [
 
   {
     id: 'estofados', menu: 'Sofá e estofados', titulo: 'Sofá e estofados', veiculo: 'carro', avulso: true,
-    intro: 'Higienização no seu endereço: sofás, poltronas, cadeiras e colchões sem manchas, ácaros e odores.',
+    intro: 'Higienização no seu endereço: sofás, poltronas, cadeiras e colchões. O resultado nas manchas depende do tecido e do tempo delas.',
     notas: [
       'Os valores são "a partir de" e podem variar conforme as dimensões, o tecido e o nível de sujeira. O valor final é confirmado na avaliação.',
       'Atendimento mínimo de R$ 150 por orçamento, somando todos os itens.',
@@ -472,7 +474,7 @@ const CATEGORIAS = [
           { id: 'sofa-l', curto: 'Sofá em L, por lugar', nome: 'Higienização de sofá em L (por lugar)', preco: { min: 100 }, un: true },
         ],
         fotos: [['t/e88', 'Sofá cinza pronto depois da higienização'], ['t/e87', 'Sofá higienizado no endereço do cliente']],
-        destaques: ['Remove manchas, ácaros e odores', 'Impermeabilização opcional'],
+        destaques: ['Limpeza contra manchas, ácaros e odores', 'Impermeabilização opcional'],
         inclui: ['Inspeção do tecido', 'Aplicação de produtos profissionais', 'Escovação técnica', 'Extração das impurezas', 'Sanitização', 'Finalização aromática'],
       },
       {

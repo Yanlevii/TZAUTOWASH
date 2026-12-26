@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
-<link rel="stylesheet" href="estilo.css?v=20261225a">
+<link rel="stylesheet" href="estilo.css?v=20261225b">
 <style>
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Polimento","serviceType":"Polimento","url":"https://tzautowash.com.br/polimento/","description":"Polimento comercial e técnico, restauração de faróis e lixamento de peça em Fortaleza, a domicílio ou no nosso espaço. Veja o que cada um inclui e os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"Polimento","item":"https://tzautowash.com.br/polimento/"}]}]}</script>
@@ -600,7 +600,7 @@
   <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261225a"></script>
+<script src="dados.js?v=20261225b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1282,10 +1282,10 @@ function natalHTML() {
   </div>`;
 }
 
-/* Nas páginas de serviço, pergunta sobre polimento só na de polimento; sobre a duração da proteção, só em vitrificação e PPF. */
+/* Nas páginas de serviço, a pergunta geral sobre polimento não aparece; sobre a duração da proteção, só em vitrificação e PPF. */
 function faqNaPagina(q) {
   if (!PAGINA) return true;
-  if (/polimento/i.test(q)) return PAGINA === 'polimentos';
+  if (/polimento/i.test(q)) return false; // a página de polimento já tem essa pergunta na lista dela
   if (/prote[çc][ãa]o/i.test(q)) return PAGINA === 'vitrificacao' || PAGINA === 'ppf';
   return true;
 }
@@ -2248,6 +2248,26 @@ function ligarContatos() {
   for (const e of document.querySelectorAll('[data-cidade]')) e.textContent = EMPRESA.cidade;
   $('ano').textContent = new Date().getFullYear();
   if ('IntersectionObserver' in window) {
+    /* Os botões flutuantes somem enquanto estão em cima de um preço, para o cliente conseguir ler. */
+    (function botoesSemCobrirPreco() {
+      const botoes = [$('flutua'), $('orcFlutua')].filter(Boolean);
+      const PRECOS = '.linha .valor, .linha-add, .parc, .parc-card, .cb-parc, .eco';
+      let pedido = false;
+      const conferir = () => {
+        pedido = false;
+        const caixas = [...document.querySelectorAll(PRECOS)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.bottom > 0 && r.top < innerHeight);
+        for (const b of botoes) {
+          const a = b.getBoundingClientRect();
+          b.classList.toggle('sobre-preco', caixas.some(r => r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top));
+        }
+      };
+      const agendar = () => { if (!pedido) { pedido = true; requestAnimationFrame(conferir); } };
+      document.addEventListener('scroll', agendar, { passive: true, capture: true }); // capture: pega também a rolagem das faixas
+      addEventListener('resize', agendar);
+      if ('ResizeObserver' in window) new ResizeObserver(agendar).observe(document.body);
+      agendar();
+    })();
+
     /* O botão flutuante do WhatsApp some enquanto os botões do topo estão na tela, para não cobrir nada. */
     const vendo = new Set();
     const obs = new IntersectionObserver(entradas => {

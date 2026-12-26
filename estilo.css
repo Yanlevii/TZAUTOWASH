@@ -878,6 +878,8 @@ html:not([data-pagina]) [data-so-pagina] { display: none; }
 .linha-add:focus-visible, .orc-flutua:focus-visible, .orc-min:focus-visible { outline: 2px solid var(--ouro2); outline-offset: 3px; }
 .orc-flutua { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); z-index: 41; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 1px solid rgba(216,176,98,.6); background: radial-gradient(circle at 32% 26%, #2c2416, #0b0b0c 72%); box-shadow: 0 14px 34px -10px rgba(216,176,98,.5); cursor: pointer; transition: transform .3s var(--ease), opacity .3s, bottom .3s var(--ease); }
 .orc-flutua svg { width: 32px; height: 27px; }
+/* Em cima de um preço o botão some (sem sair do lugar, para a conferência não ficar piscando). */
+.zap-flutua.sobre-preco:not(:focus-visible), .orc-flutua.sobre-preco:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .orc-flutua:hover { transform: translateY(-2px); }
 .orc-flutua.pulou { animation: orcPulo .55s var(--ease); }
 @keyframes orcPulo { 35% { transform: scale(1.2); } 70% { transform: scale(.95); } }
