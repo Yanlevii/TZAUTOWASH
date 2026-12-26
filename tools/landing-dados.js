@@ -152,7 +152,7 @@ module.exports = {
       ['escudo', 'Impermeabilização', 'Opcional, pra proteger o tecido depois.']],
     fita: 'Sofá|Poltrona|Cadeira estofada|Colchão|Impermeabilização',
     sobre: { titulo: 'Higienização de <span class="ouro">sofá e estofados</span>',
-      texto: ['A higienização tira a sujeira que fica dentro do tecido, junto com manchas, ácaros e odores. É o mesmo cuidado que a TZ tem com os bancos dos carros.',
+      texto: ['A higienização puxa a sujeira que fica dentro do tecido e combate ácaros e odores. Manchas podem sair ou clarear, conforme o tecido. É o mesmo cuidado que a TZ tem com os bancos dos carros.',
         'O atendimento é no seu endereço. Os valores são "a partir de" e podem variar conforme as dimensões, o tecido e o nível de sujeira. O atendimento mínimo é de R$ 150 por orçamento, somando todos os itens.'],
       lista: ['Manchas, ácaros e odores', 'Escovação técnica e extração', 'Sanitização e finalização aromática', 'Impermeabilização, se você quiser'] },
     escolha: { titulo: 'O que dá pra <span class="ouro">higienizar</span>', cards: [
