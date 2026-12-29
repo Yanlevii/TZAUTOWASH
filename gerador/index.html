@@ -832,7 +832,7 @@ function mkPre(){
   .concat((CATX.novo||[]).map(function(x){return {id:x.id,c:x.c,n:x.n,d:x.d||'',p:+x.p||0,u:!!x.u}}));
  all.forEach(function(x){if(cats.indexOf(x.c)<0)cats.push(x.c)});
  cats.forEach(function(c){all.forEach(function(x){if(x.c===c)out.push(x)})});
- out.push({id:'taxa-deslocamento',c:'Deslocamento',n:'Taxa de deslocamento',d:'Calculada pelos km até o local do serviço.',p:0});
+ out.push({id:'taxa-deslocamento',c:'Deslocamento',n:'Taxa de deslocamento',d:'Taxa de deslocamento referente ao atendimento em domicílio, incluindo combustível, transporte dos materiais e equipamentos e percurso de ida e volta.',p:0});
  out.push({id:'personalizado',c:'Outros',n:'Serviço personalizado',d:'',p:0});
  return out;
 }
@@ -860,18 +860,26 @@ CAMPOS.forEach(function(c){$(c).oninput=function(){try{localStorage.setItem('orc
 function itBr(it){return (+it.q||0)*(+it.p||0)}
 function itDesc(it){if(it.b)return itBr(it);var b=itBr(it),v=num(it.dv);return it.dt==='p'?b*Math.min(Math.max(v,0),100)/100:Math.min(Math.max(v,0),b)}
 function itFin(it){return Math.max(0,itBr(it)-itDesc(it))}
-/* Taxa de deslocamento: km (ida e volta ou total) × valor por km, com km grátis opcional. Valor por km e km grátis ficam salvos neste aparelho. */
+/* Taxa de deslocamento: até o limite de ida é grátis; acima dele, cobra toda a ida. A tarifa já inclui a volta. */
 var DESL_RX=/^taxa de deslocamento/i;
-function kmCfg(){var c={v:2.5,g:5};try{var x=JSON.parse(localStorage.getItem('orc_km')||'{}');if(+x.v>0)c.v=+x.v;if(x.g5&&+x.g>=0)c.g=+x.g}catch(e){}return c}
-function kmSalva(k){try{localStorage.setItem('orc_km',JSON.stringify({v:num(k.v)||2.5,g:Math.max(0,num(k.g)),g5:1}))}catch(e){}}
+var KM_DESC='Taxa de deslocamento referente ao atendimento em domicílio, incluindo combustível, transporte dos materiais e equipamentos e percurso de ida e volta.';
+function kmPos(v){var n=num(v);return Number.isFinite(n)?Math.max(0,n):0}
+function kmCfg(){var c={v:2.5,g:5};try{var x=JSON.parse(localStorage.getItem('orc_km_ida_v2')||'{}');if(x.v!=null&&Number.isFinite(+x.v)&&+x.v>=0)c.v=+x.v;if(x.g!=null&&Number.isFinite(+x.g)&&+x.g>=0)c.g=+x.g}catch(e){}return c}
+function kmSalva(k){try{localStorage.setItem('orc_km_ida_v2',JSON.stringify({v:kmPos(k.v),g:kmPos(k.g)}))}catch(e){}}
 function kmF(n){return String(Math.round(n*100)/100).replace('.',',')}
-function kmIni(it){if(!DESL_RX.test(it.n||''))return false;if(!it.km){var c=kmCfg();it.km={m:'iv',k:'',v:c.v,g:c.g}}return true}
-function kmConta(it){var k=it.km,km=num(k.k),tot=k.m==='iv'?km*2:km,g=Math.max(0,num(k.g)),cob=Math.max(0,tot-g),v=num(k.v);return {km:km,tot:tot,g:g,cob:cob,v:v,val:Math.round(cob*v*100)/100}}
-function kmTxt(it){var c=kmConta(it),t='Deslocamento até o local do serviço: '+(it.km.m==='iv'?kmF(c.km)+' km de ida e '+kmF(c.km)+' km de volta ('+kmF(c.tot)+' km no total)':kmF(c.tot)+' km no total (ida e volta)');
- t+=c.g>0?'. Os primeiros '+kmF(c.g)+' km não são cobrados, então ficam '+kmF(c.cob)+' km a '+brl(c.v)+' por km.':', a '+brl(c.v)+' por km.';
- return t+' O valor cobre o combustível e o tempo gasto no trajeto.'}
-function kmCalc(it,forca){var c=kmConta(it);if(!(c.km>0)){if(forca)it.p=0;return}it.q=1;it.p=c.val;var t=kmTxt(it);if(!it.d||it.d===it.dAuto||/^Calculada pelos km/.test(it.d))it.d=t;it.dAuto=t}
-function kmRes(it){var c=kmConta(it);return c.km>0?kmF(c.cob)+' km × '+brl(c.v)+' = <b>'+brl(c.val)+'</b>'+(c.g>0?' ('+kmF(c.tot)+' km menos '+kmF(c.g)+' grátis)':''):'Informe os km para calcular.'}
+function kmIni(it){if(!DESL_RX.test(it.n||'')||it.kmLegacy)return false;if(!it.km){var c=kmCfg();it.km={m:'iv',k:'',v:c.v,g:c.g,rule:2,f:kmPos(it.p)>0?kmPos(it.p):''}}return true}
+function kmConta(it){var k=it.km,km=kmPos(k.k),ida=k.m==='t'?km/2:km,tot=ida*2,g=kmPos(k.g),v=kmPos(k.v),cob=ida<=g?0:ida,auto=Math.round((cob*v+Number.EPSILON)*100)/100,manual=k.f!=null&&k.f!=='';return {km:km,ida:ida,tot:tot,g:g,cob:cob,v:v,auto:auto,manual:manual,val:manual?Math.round((kmPos(k.f)+Number.EPSILON)*100)/100:auto}}
+function kmTxt(it){return KM_DESC}
+function kmCalc(it,forca){
+ if(!it.km||(!forca&&it.km.rule!==2))return;
+ var c=kmConta(it);it.km.rule=2;it.q=1;it.p=c.val;
+ var t=kmTxt(it);if(!it.d||it.d===it.dAuto||/^Calculada pelos km/.test(it.d)||(/^Deslocamento até o local do serviço:/.test(it.d)&&/O valor cobre o combustível e o tempo gasto no trajeto\.$/.test(it.d)))it.d=t;it.dAuto=t
+}
+function kmRes(it){
+ if(it.km.rule!==2)return 'Valor do orçamento anterior: <b>'+brl(kmPos(it.p))+'</b>. Edite os dados de deslocamento para aplicar a regra atual.';
+ var c=kmConta(it),t=it.km.k===''||it.km.k==null?'Informe os km para calcular.':kmF(c.ida)+' km de ida ('+kmF(c.tot)+' km ida e volta). '+(c.ida<=c.g?'Até '+kmF(c.g)+' km de ida: <b>Gratuito</b>.':kmF(c.ida)+' km de ida × '+brl(c.v)+' = <b>'+brl(c.auto)+'</b>. Tarifa inclui ida e volta.');
+ return t+(c.manual?' Valor final ajustado: <b>'+brl(c.val)+'</b>.':'')
+}
 /* Sofá e estofados: atendimento mínimo de R$ 150 por orçamento (soma dos itens), com opção de desligar. */
 var MIN_EST=150,ESTOF=/sofa|estofad|poltrona|colchao|almofada|puff|cabeceira/;
 function totais(){
@@ -908,10 +916,11 @@ function draw(){
   return '<div class="item"><div class="top"><span>Item '+(i+1)+'</span><button class="rm" data-r="'+i+'">Remover</button></div>'+
   '<div class="f"><label>Serviço</label><input data-i="'+i+'" data-k="n" value=""></div>'+
   '<div class="f"><label>Descrição (editável)</label><textarea data-i="'+i+'" data-k="d"></textarea></div>'+
-  (KM?'<div class="g2"><div><label>Como informar</label><select data-ki="'+i+'" data-kk="m"><option value="iv">Km de ida (dobra pra volta)</option><option value="t">Km total (ida + volta)</option></select></div>'+
+  (KM?'<div class="g2"><div><label>Como informar</label><select data-ki="'+i+'" data-kk="m"><option value="iv">Km de ida</option><option value="t">Km total (ida + volta)</option></select></div>'+
   '<div><label id="kml'+i+'">'+(it.km.m==='iv'?'Km de ida':'Km total')+'</label><input data-ki="'+i+'" data-kk="k" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ex.: 15"></div></div>'+
-  '<div class="g2"><div><label>Valor por km (R$)</label><input data-ki="'+i+'" data-kk="v" type="number" min="0" step="0.01" inputmode="decimal"></div>'+
-  '<div><label>Km grátis</label><input data-ki="'+i+'" data-kk="g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5"></div></div>'+
+  '<div class="g2"><div><label>Tarifa por km de ida (R$)</label><input data-ki="'+i+'" data-kk="v" type="number" min="0" step="0.01" inputmode="decimal"></div>'+
+  '<div><label>Gratuito até (km de ida)</label><input data-ki="'+i+'" data-kk="g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="5"></div></div>'+
+  '<div class="f"><label>Valor final da taxa (R$) · opcional</label><input data-ki="'+i+'" data-kk="f" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Vazio = cálculo automático"></div>'+
   '<div class="note" id="kmr'+i+'" style="text-align:left;margin:0 0 8px">'+kmRes(it)+'</div>':
   '<div class="g2"><div><label>'+(/por lugar/i.test(it.n||'')?'Lugares':'Quantidade')+'</label><input data-i="'+i+'" data-k="q" type="number" min="1" step="1" inputmode="numeric"></div>'+
   '<div><label>Preço unitário (R$)</label><input data-i="'+i+'" data-k="p" type="number" min="0" step="0.01" inputmode="decimal"></div></div>')+
@@ -993,7 +1002,7 @@ function coletar(){
  var T=totais();
  return {cli:$('cli').value.trim(),tel:$('tel').value.trim(),vei:$('vei').value.trim(),num:$('num').value.trim(),dt:$('dt').value,val:$('val').value,
   dtipo:$('dtipo').value,dval:$('dval').value,parc:$('parc').value,ass:$('ass').checked,semMin:!$('min150').checked,agd:$('agd').value,agh:$('agh').value,agf:$('agf').value,status:$('ost').value||'Enviado',pag:$('pag').value,obs:$('obs').value,repasse:repasseForm(),vint:Math.max(0,Math.round(num($('vint').value)*100)/100)||0,
-  itens:IT.map(function(x){var r={n:String(x.n||''),d:String(x.d||''),q:+x.q||0,p:+x.p||0};if(x.b)r.b=true;if(num(x.dv)>0){r.dt=x.dt==='p'?'p':'v';r.dv=num(x.dv)}if(x.km)r.km={m:x.km.m==='t'?'t':'iv',k:x.km.k===''?'':num(x.km.k),v:num(x.km.v),g:num(x.km.g),a:!!x.d&&x.d===x.dAuto};return r}),total:Math.round(T.t*100)/100};
+  itens:IT.map(function(x){var r={n:String(x.n||''),d:String(x.d||''),q:+x.q||0,p:+x.p||0};if(x.b)r.b=true;if(num(x.dv)>0){r.dt=x.dt==='p'?'p':'v';r.dv=num(x.dv)}if(x.km){r.km={m:x.km.m==='t'?'t':'iv',k:x.km.k===''?'':num(x.km.k),v:num(x.km.v),g:num(x.km.g),a:!!x.d&&x.d===x.dAuto};if(x.km.rule===2){r.km.rule=2;r.km.f=x.km.f==null||x.km.f===''?'':kmPos(x.km.f)}}return r}),total:Math.round(T.t*100)/100};
 }
 async function salvar(){
  if(!IT.length&&!$('cli').value.trim())return false;
@@ -1035,7 +1044,7 @@ function abrir(id,dup){
  var o=find(id);if(!o)return;
  limpar();
  ['cli','tel','vei','dtipo','dval','parc','pag','obs'].forEach(function(k){if(o[k]!=null)$(k).value=o[k]});$('ass').checked=!!o.ass;$('min150').checked=!o.semMin;repasseExibir(o);
- IT=(o.itens||[]).map(function(x){var r={n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''};if(x.km){r.km={m:x.km.m,k:x.km.k,v:x.km.v,g:x.km.g};if(x.km.a)r.dAuto=x.d}return r});
+ IT=(o.itens||[]).map(function(x){var r={n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''};if(x.km){r.km=Object.assign({},x.km);if(x.km.a)r.dAuto=x.d}else if(DESL_RX.test(r.n||''))r.kmLegacy=true;return r});
  if(dup){$('msg').textContent='Cópia do Nº '+o.num+'. Ajuste e salve como novo orçamento.'}
  else{$('agd').value=o.agd||'';$('agh').value=o.agh||'';$('agf').value=o.agf||'';$('ost').value=STS.indexOf(o.status)>-1?o.status:'Enviado';CUR={id:o.id,criado:o.criado};$('num').value=o.num;$('dt').value=o.dt||$('dt').value;$('val').value=o.val||$('val').value}
  draw();setEd();window.scrollTo(0,0);
@@ -1172,7 +1181,7 @@ document.addEventListener('input',rascunho);document.addEventListener('change',r
   var r=JSON.parse(localStorage.getItem('orc_rasc')||'null');if(!r||!r.o)return;var o=r.o;
   if(o.obs==='Garantia de 30 dias sobre o serviço executado. Prazo sujeito à avaliação do veículo.')o.obs='';['cli','tel','vei','num','dt','val','dtipo','dval','parc','pag','obs','agd','agh'].forEach(function(k){if(o[k]!=null&&o[k]!=='')$(k).value=o[k]});if(STS.indexOf(o.status)>-1)$('ost').value=o.status;if(r.ait)$('ait').value=r.ait;
   $('ass').checked=!!o.ass;$('min150').checked=!o.semMin;repasseExibir(o);
-  IT=(o.itens||[]).map(function(x){var r={n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''};if(x.km){r.km={m:x.km.m,k:x.km.k,v:x.km.v,g:x.km.g};if(x.km.a)r.dAuto=x.d}return r});
+  IT=(o.itens||[]).map(function(x){var r={n:x.n,d:x.d,q:x.q,p:x.p,b:!!x.b,dt:x.dt||'v',dv:x.dv||''};if(x.km){r.km=Object.assign({},x.km);if(x.km.a)r.dAuto=x.d}else if(DESL_RX.test(r.n||''))r.kmLegacy=true;return r});
   CUR=r.cur||null;numEd=!!r.numEd;draw();setEd();
  }catch(e){}
 })();
@@ -1351,7 +1360,7 @@ function passo(){
  }
  if(k==='km'){
   var ik=IT[IT.length-1];kmIni(ik);
-  ask('Quantos km de ida até o cliente?','A volta entra na conta. '+brl(num(ik.km.v))+' por km'+(num(ik.km.g)>0?', '+kmF(num(ik.km.g))+' km grátis':'')+'. Valor por km e km grátis mudam no formulário.',{mode:'decimal',ph:'Ex.: 15',skip:false,
+  ask('Quantos km de ida até o cliente?','Até '+kmF(kmPos(ik.km.g))+' km de ida é grátis. Acima disso, '+brl(kmPos(ik.km.v))+' por km de toda a ida, com a volta inclusa. Para informar ida e volta, escreva o número seguido de “total”. Tarifa, limite e valor final podem ser ajustados no formulário.',{mode:'text',ph:'Ex.: 15 ou 30 km total',skip:false,
    chips:[5,10,15,20].map(function(n){return {t:n+' km',f:function(){responder(String(n))}}})});return;
  }
  if(k==='preco'){
@@ -1438,7 +1447,7 @@ function responder(v){
  if(k==='vei'){if(v){$('vei').value=v;cvLog('Veículo/item',v)}ir('svc');return}
  if(k==='svc'){if(!v)return;svcOpcoes(v,false);$('cvi').value='';return}
  if(k==='qtd'){var nq=Math.round(money(v)||0);if(nq<1){$('cvh').textContent='Diga só o número, ex.: 4.';return}IT[IT.length-1].q=nq;draw();cvLog('Quantidade',String(nq));ir('preco');return}
- if(k==='km'){var ik=IT[IT.length-1],kv=num(String(v).replace(/[^0-9.,]/g,''));if(!(kv>0)){$('cvh').textContent='Diga só o número de km, ex.: 15.';return}kmIni(ik);ik.km.m='iv';ik.km.k=kv;kmCalc(ik,true);draw();cvLog('Deslocamento',kmF(kv*2)+' km · '+brl(ik.p));ir('mais');return}
+ if(k==='km'){var ik=IT[IT.length-1],kmInput=/^(\d+(?:[.,]\d+)?)\s*(?:km\s*)?(?:(?:de\s+)?ida\s*e\s*volta|total|(?:de\s+)?ida)?$/i.exec(v),kv=kmInput?num(kmInput[1]):-1;if(kv<0||!Number.isFinite(kv)){$('cvh').textContent='Informe os km de ida (ex.: 15) ou o total (ex.: 30 km total).';return}kmIni(ik);ik.km.m=/total|ida\s*e\s*volta/i.test(v)?'t':'iv';ik.km.k=kv;kmCalc(ik,true);draw();cvLog('Deslocamento',kmF(kmConta(ik).ida)+' km de ida · '+brl(ik.p));ir('mais');return}
  if(k==='preco'){var m=money(v);if(m==null){$('cvh').textContent='Não entendi o valor. Digite só o número, ex.: 350.';return}
   IT[IT.length-1].p=m;draw();cvLog('Valor',brl(m)+(IT[IT.length-1].q>1?' /un.':''));ir('mais');return}
  if(k==='desc'){
@@ -1449,7 +1458,7 @@ function responder(v){
  }
  if(k==='rev'){
   var it=IT[CV.ed];if(!it||!CV.campo)return;
-  if(CV.campo==='p'){var mv=money(v);if(mv==null){$('cvh').textContent='Não entendi o valor. Digite só o número, ex.: 350.';return}it.p=mv;it.b=false;cvLog('Valor',it.n+': '+brl(mv))}
+  if(CV.campo==='p'){var mv=money(v);if(mv==null){$('cvh').textContent='Não entendi o valor. Digite só o número, ex.: 350.';return}if(it.km){it.km.f=mv;kmCalc(it,true)}else it.p=mv;it.b=false;cvLog('Valor',it.n+': '+brl(mv))}
   else{var qv=Math.round(money(v)||0);if(qv<1){$('cvh').textContent='Diga só o número, ex.: 4.';return}it.q=qv;cvLog('Quantidade',it.n+': '+qv)}
   draw();CV.campo=null;CV.ed=-1;
   if(CV.volta==='rev'){CV.volta=null;CV.i=CVS.indexOf('conf')}
