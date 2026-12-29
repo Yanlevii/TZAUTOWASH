@@ -347,6 +347,12 @@ header{position:relative}
 .v2bc.cur i{background:var(--gg);box-shadow:0 0 18px -4px rgba(214,176,94,.7)}
 .v2bc em{font-style:normal;font-size:.68rem;color:var(--muted);white-space:nowrap}.v2bc.cur em{color:var(--g2);font-weight:600}
 .v2bc span{font-size:.64rem;line-height:1.25;color:var(--muted);text-align:center;white-space:nowrap}.v2bc.cur span{color:var(--g2)}
+button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v2bs{margin-top:6px;display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}.v2bs b{font-weight:600;white-space:nowrap}.v2bs.fa b,.v2sl .fa{color:#e0a27c}
+.v2sn,.v2sd p{margin:10px 0 0;font-size:.76rem;line-height:1.4;color:var(--muted)}
+.v2sd h4{margin:16px 0 2px;font-size:.82rem;font-weight:600;color:var(--g2)}
+.v2sl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln);font-size:.86rem}.v2sl div{flex:1;min-width:0}.v2sl div b{display:block;font-weight:600;overflow-wrap:anywhere}.v2sl small{color:var(--muted);font-size:.75rem;line-height:1.35}.v2sl .al{color:#e0a27c}.v2sl strong{font-weight:600;white-space:nowrap}
+.v2sl button,.v2sx{background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font:inherit;font-size:.8rem;cursor:pointer}.v2sx{width:100%;margin-top:12px}
 .v2bt{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}.v2bt b{color:var(--g2)}
 /* Barra de abas */
 .tabs{background:rgba(12,12,14,.9);border-top:1px solid var(--ln);overflow:visible;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -726,11 +732,11 @@ header{position:relative}
 </section>
 
 <section class="tab" data-t="hist">
-<h2>Fechado por semana</h2>
+<h2>Recebido por semana</h2>
 <div class="card" id="hbar"></div>
 <h2>Orçamentos salvos</h2>
 <div class="card">
-<div class="hf"><input id="hq" placeholder="Buscar cliente, carro, serviço ou nº"><select id="hfs"><option value="">Todos</option><option value="__ab">Em aberto</option><option value="__inc">Incompletos</option><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Em execução</option><option>Executado</option><option>Recusado</option></select></div>
+<div class="hf"><input id="hq" placeholder="Buscar cliente, carro, serviço ou nº"><select id="hfs" autocomplete="off" aria-label="Filtrar por status"><option value="">Todos</option><option value="__ab">Em aberto</option><option value="__inc">Incompletos</option><option>Enviado</option><option>Aguardando autorização</option><option>Agendado</option><option>Confirmado</option><option>Em execução</option><option>Executado</option><option>Recusado</option></select></div>
 <div id="hprox"></div>
 <div class="hchip" id="hchip"></div><div class="sum" id="hsum"></div>
 <div id="hl"></div>
@@ -1102,6 +1108,7 @@ function grupo(c){if(!c)return 'Sem data';var d=new Date(c),h=new Date();h.setHo
  var M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return M[d.getMonth()].replace(/^./,function(x){return x.toUpperCase()})+(d.getFullYear()!==h.getFullYear()?' de '+d.getFullYear():'')}
 function quando(o){if(!o.criado)return 'em '+fd(o.dt);var d=new Date(o.criado),g=grupo(o.criado),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);return g==='Hoje'?'hoje às '+hm:g==='Ontem'?'ontem às '+hm:'em '+fd(iso(o.criado))}
 function renderHist(){
+ if($('hfs').selectedIndex<0)$('hfs').value='';
  var q=norm($('hq').value),f=$('hfs').value,S=STS;
  var cnt={},fech=0;S.forEach(function(k){cnt[k]=0});
  ORC.forEach(function(o){cnt[o.status]=(cnt[o.status]||0)+1;if(['Aprovado','Agendado','Confirmado','Em execução','Executado'].indexOf(o.status)>-1)fech+=valorInt(o)});
@@ -2282,17 +2289,46 @@ function hero(){
  px.innerHTML='<div class="v2pt"><b>'+esc(nx.agh||(df===0?'Hoje':df===1?'Amanhã':DS[dd.getDay()].slice(0,3)))+'</b><span>'+(nx.agh?(df===0?'hoje':df===1?'amanhã':DS[dd.getDay()].slice(0,3)+' '+dm(dd)):dm(dd))+'</span></div><div class="rt"><small><i></i>Próximo atendimento'+(nx.status==='Agendado'?' · a confirmar':'')+'</small><b>'+esc(nx.cli||'Sem nome')+'</b><span>'+esc([nx.vei,svcs(nx)].filter(Boolean).join(' · '))+'</span></div><em>'+esc(real(+nx.total||0))+'</em>';
  px.onclick=function(){abrir(nx.id,false)};
 }
+/* Recebido por semana: conta só pagamento lançado como recebido no Financeiro, pela data do pagamento (igual à tela Recebidos, Uber fora).
+   Serviço fechado que ainda não foi pago aparece à parte, pela data do serviço, e nunca entra na barra. */
+var SW='';
+function semana(ai,zi){
+ var U=window.gesU,G=window.GES,hj=isoD(new Date()),rec=[],falta=[],t=0,lq=0,fp=0;
+ if(!U||!G)return {rec:rec,falta:falta,t:0,lq:0,fp:0};
+ (G.fin||[]).forEach(function(f){
+  if(!f||f.k!=='r'||f.pago===false||!f.dt||f.dt<ai||f.dt>zi||!(+f.valor>0)||(!f.orc&&f.cat==='Uber'))return;
+  var o=f.orc?lista().filter(function(x){return x.id===f.orc})[0]:null;
+  t+=+f.valor;lq+=U.liq(f);rec.push({dt:f.dt,v:+f.valor,id:o?o.id:'',n:o?(o.cli||'Sem nome'):(f.desc||f.cat||'Entrada'),num:o?o.num:''})});
+ lista().forEach(function(o){
+  var d=o.agd||o.dt;if(FECH.indexOf(o.status)<0||!d||d<ai||d>zi)return;
+  var v=U.n2(cobraTZ(o)-U.recOrc(o.id));if(v<.01)return;
+  var ult=o.agd?fim(o):d,velho=ult<hj;fp+=v;
+  falta.push({dt:d,v:v,id:o.id,n:o.cli||'Sem nome',num:o.num,al:velho||o.status==='Executado',st:o.status==='Executado'?'feito, sem pagamento lançado':!o.agd?'sem data de serviço':velho?'a data passou e não tem pagamento lançado':d<=hj?'ainda não terminou':'ainda vai acontecer'})});
+ var ord=function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0};
+ return {rec:rec.sort(ord),falta:falta.sort(ord),t:U.n2(t),lq:U.n2(lq),fp:U.n2(fp)};
+}
+function semLinha(x,c){return '<div class="v2sl"><div><b>'+esc(x.n)+'</b><small>'+esc(fd(x.dt).slice(0,5))+(x.num?' · Nº '+esc(x.num):'')+(x.st?' · <span'+(x.al?' class="al"':'')+'>'+esc(x.st)+'</span>':'')+'</small></div><strong'+(c?' class="'+c+'"':'')+'>'+esc(brl(x.v))+'</strong>'+(x.id?'<button type="button" data-swo="'+esc(x.id)+'" aria-label="Abrir orçamento '+esc(x.num||'')+'">Abrir</button>':'')+'</div>'}
 function barras(){
  var h=$('hbar');if(!h)return;
- var L=lista(),wk=[],mx=1;
- var F=fixa();for(var w=F-5;w<=F;w++){var a=seg(w),z=mais(a,6),ai=isoD(a),zi=isoD(z);
-  var v=L.filter(function(o){var dt=o.agd||o.dt;return FECH.indexOf(o.status)>-1&&dt&&dt>=ai&&dt<=zi}).reduce(function(s,o){return s+(valorInt(o))},0);
-  wk.push({a:a,z:z,v:v,cur:w===F});if(v>mx)mx=v}
- var at=wk[5];
- h.innerHTML='<div class="v2bh"><b>Fechado por semana</b><span>últimas 6, em R$</span></div><div class="v2bw">'+wk.map(function(x,i){
-  return '<div class="v2bc'+(x.cur?' cur':'')+'" style="--j:'+i+'"><em>'+(x.v?curto(x.v):'-')+'</em><i style="height:'+Math.max(4,Math.round(96*x.v/mx))+'px"></i><span>'+dm(x.a)+'<br>a '+dm(x.z)+'</span></div>'}).join('')+
-  '</div><div class="v2bt"><span>'+(F?'Próxima semana':'Esta semana')+' ('+dm(at.a)+' a '+dm(at.z)+')</span><b>'+esc(real(at.v))+'</b></div>';
+ var wk=[],mx=1;
+ for(var w=-5;w<=0;w++){var a=seg(w),z=mais(a,6),d=semana(isoD(a),isoD(z));d.a=a;d.z=z;d.k=isoD(a);d.cur=w===0;wk.push(d);if(d.t>mx)mx=d.t}
+ var at=wk.filter(function(x){return x.k===SW})[0],ab=!!at;if(!at){SW='';at=wk[5]}
+ var foco=document.activeElement&&h.contains(document.activeElement)&&document.activeElement.dataset.sw;
+ h.innerHTML='<div class="v2bh"><b>Dinheiro que entrou</b><span>últimas 6, em R$</span></div><div class="v2bw">'+wk.map(function(x,i){
+  return '<button type="button" class="v2bc'+(x===at?' cur':'')+'" data-sw="'+x.k+'" aria-expanded="'+(ab&&x===at)+'" aria-label="Semana de '+dm(x.a)+' a '+dm(x.z)+': recebido '+esc(brl(x.t))+(x.fp?', falta receber '+esc(brl(x.fp)):'')+'" style="--j:'+i+'"><em>'+(x.t?curto(x.t):'-')+'</em><i style="height:'+Math.max(4,Math.round(96*x.t/mx))+'px"></i><span>'+dm(x.a)+'<br>a '+dm(x.z)+'</span></button>'}).join('')+
+  '</div><div class="v2bt"><span>'+(at.cur?'Esta semana':'Semana')+' ('+dm(at.a)+' a '+dm(at.z)+')</span><b>'+esc(brl(at.t))+'</b></div>'+
+  (at.t-at.lq>=.01?'<div class="v2bs"><span>Líquido, já sem a taxa do cartão</span><b>'+esc(brl(at.lq))+'</b></div>':'')+
+  (at.fp?'<div class="v2bs fa"><span>Fechado e ainda não recebido</span><b>'+esc(brl(at.fp))+'</b></div>':'')+
+  (ab?'<div class="v2sd"><h4>Recebido na semana</h4>'+(at.rec.length?at.rec.map(function(x){return semLinha(x)}).join(''):'<p>Nenhum pagamento lançado nessa semana.</p>')+
+   (at.falta.length?'<h4>Fechado e ainda não recebido</h4>'+at.falta.map(function(x){return semLinha(x,'fa')}).join('')+(at.falta.some(function(x){return x.al})?'<p>Já recebeu? Lança o pagamento. Não aconteceu? Abre e troca o status pra Recusado.</p>':''):'')+
+   '<button type="button" class="v2sx" data-sw="'+at.k+'">Fechar a lista</button></div>':
+   '<p class="v2sn">Toca numa semana pra ver de onde veio. Conta o dia em que o pagamento entrou. Uber fica fora.</p>');
+ [].forEach.call(h.querySelectorAll('[data-sw]'),function(b){b.onclick=function(){SW=SW===b.dataset.sw?'':b.dataset.sw;barras()}});
+ [].forEach.call(h.querySelectorAll('[data-swo]'),function(b){b.onclick=function(){abrir(b.dataset.swo,false)}});
+ if(foco){var fb=h.querySelector('.v2bc[data-sw="'+foco+'"]');if(fb)fb.focus({preventScroll:true})}
 }
+
+window.tzBarras=function(){try{barras()}catch(e){}};
 
 /* Editar nome, WhatsApp e veículo direto no Histórico */
 function edBotoes(){[].forEach.call($('hl').querySelectorAll('.ha [data-op]'),function(b){if(b.previousElementSibling&&b.previousElementSibling.dataset.ed)return;var e=document.createElement('button');e.dataset.ed=b.dataset.op;e.textContent='Editar';b.parentNode.insertBefore(e,b)})}
@@ -2669,6 +2705,7 @@ window.gesAvalLink=function(o){var g=(G.cfg&&G.cfg.google)||{},l=[g.avaliar,g.pe
  return 'https://wa.me/55'+d+'?text='+encodeURIComponent('Oi'+(n?', '+n:'')+'! Obrigado por confiar na TZ Auto Wash. Se puder, deixa sua avaliação no Google, ajuda muito: '+l)};
 window.gesNovoAvulso=function(){FORM={k:'r',cat:'Prestação de serviço',sa:1,forma:'pix'};ir('fin');var fm=$('gsform');if(fm){fm.scrollIntoView({block:'center'});var d=$('gfdesc');if(d)d.focus()}};
 window.gesU={put:put,del:del,render:render,toast:toast,nv:nv,n2:n2,fq:fq,taxa:taxa,liq:liq,ir:ir,kpi:kpi,opt:opt,recOrc:recOrc,mes:mes,periodo:periodo,MES:MES};
+if(window.tzBarras)tzBarras(); /* o gráfico do Histórico desenha antes do Financeiro carregar */
 
 /* ---- cliques ---- */
 document.addEventListener('click',function(e){
