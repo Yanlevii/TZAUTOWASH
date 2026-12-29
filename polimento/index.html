@@ -1052,7 +1052,7 @@ function mapaSVG() {
   const ox = px(0), oy = py(0);
   const aneis = MAPA.aneis.slice().reverse().map(km => `<circle class="mapa-anel${taxaIda(km) ? '' : ' livre'}" cx="${ox}" cy="${oy}" r="${km * E}"/>`).join('');
   const rotulos = MAPA.aneis.map((km, i) => {
-    const ang = [283, 283, 222][i] * Math.PI / 180;
+    const ang = [312, 283, 222][i] * Math.PI / 180;
     return `<text class="mapa-rot" x="${px(km * Math.cos(ang))}" y="${py(km * Math.sin(ang)) + 4}" text-anchor="middle">${kmTxt(km)}: ${taxaTxt(km)}</text>`;
   }).join('');
   const bairros = MAPA.bairros.map(([nome, lat, lon]) => {
