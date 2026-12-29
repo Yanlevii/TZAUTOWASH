@@ -39,14 +39,15 @@ const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
    Preço, preço cheio e itens vêm do combo indicado (e dos ajustes dele no painel). Não aparece enquanto o Natal estiver no ar. */
 const OFERTA_MES = { de: '2027-01-01', ate: '2027-01-31', combo: 'combo-brilho-plus', nome: 'Combo Verão', mes: 'janeiro', lema: 'Seu carro perdeu o brilho e está cheio de marcas?' };
 
-/* Taxa de deslocamento, como o gerador de orçamentos calcula: ida e volta, com os km de cortesia tirados do total. */
-const DESLOCAMENTO = { porKm: 2.5, cortesiaKm: 5 };
-const OBS_DESLOCAMENTO = `Atendimento a domicílio: os primeiros ${DESLOCAMENTO.cortesiaKm} km rodados não são cobrados. Acima disso, R$ ${DESLOCAMENTO.porKm.toFixed(2).replace('.', ',')} por km rodado (ida e volta), contando a partir da Rua Hill Moraes, 362.`;
+/* Taxa de deslocamento, como o gerador de orçamentos calcula: grátis até o limite de ida; acima dele, cobra toda a ida (a volta já está na tarifa). */
+const DESLOCAMENTO = { porKm: 2.5, gratisIdaKm: 5 };
+const OBS_DESLOCAMENTO = `Atendimento a domicílio: até ${DESLOCAMENTO.gratisIdaKm} km de ida não tem taxa. Acima disso, R$ ${DESLOCAMENTO.porKm.toFixed(2).replace('.', ',')} por km de ida, com a volta já inclusa, contando a partir da Rua Hill Moraes, 362.`;
 
 /* Mapa das taxas: ponto de partida (posição aproximada da rua), anéis em km de ida e bairros só de referência. [latitude, longitude] */
 const MAPA = {
   origem: [-3.77525, -38.47683],
-  aneis: [2.5, 5, 10, 15],
+  aneis: [5, 10, 15],
+  tabela: [5, 6, 10, 15],
   bairros: [['Aldeota', -3.73274, -38.49937], ['Praia do Futuro', -3.72228, -38.46528], ['Centro', -3.73471, -38.53097],
     ['Barra do Ceará', -3.70355, -38.58422], ['Parangaba', -3.77665, -38.56578], ['Messejana', -3.81948, -38.49288]],
 };

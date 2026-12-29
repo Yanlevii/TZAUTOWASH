@@ -1040,7 +1040,7 @@ function comeceHTML() {
     `<li><a href="${href}"><span class="comece-txt"><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="comece-preco"><small>a partir de</small><b>${real(preco)}</b></span></a></li>`).join('')}</ul>`;
 }
 /* Mapa das taxas, desenhado a partir do MAPA e do DESLOCAMENTO (dados.js). Norte para cima, distâncias em linha reta. */
-const taxaIda = km => Math.max(0, 2 * km - DESLOCAMENTO.cortesiaKm) * DESLOCAMENTO.porKm;
+const taxaIda = km => (km <= DESLOCAMENTO.gratisIdaKm ? 0 : km * DESLOCAMENTO.porKm);
 const kmTxt = km => String(km).replace('.', ',') + ' km';
 const taxaTxt = km => (taxaIda(km) > 0 ? real2(taxaIda(km)) : 'sem taxa');
 function mapaSVG() {
@@ -1050,7 +1050,7 @@ function mapaSVG() {
   const ox = px(0), oy = py(0);
   const aneis = MAPA.aneis.slice().reverse().map(km => `<circle class="mapa-anel${taxaIda(km) ? '' : ' livre'}" cx="${ox}" cy="${oy}" r="${km * E}"/>`).join('');
   const rotulos = MAPA.aneis.map((km, i) => {
-    const ang = [283, 310, 283, 222][i] * Math.PI / 180;
+    const ang = [283, 283, 222][i] * Math.PI / 180;
     return `<text class="mapa-rot" x="${px(km * Math.cos(ang))}" y="${py(km * Math.sin(ang)) + 4}" text-anchor="middle">${kmTxt(km)}: ${taxaTxt(km)}</text>`;
   }).join('');
   const bairros = MAPA.bairros.map(([nome, lat, lon]) => {
@@ -1065,15 +1065,16 @@ function mapaSVG() {
   </svg>`;
 }
 function areasHTML() {
-  const ex = 10, rodado = 2 * ex, cobrado = rodado - DESLOCAMENTO.cortesiaKm;
+  const ex = 10;
   return `<div class="wrap">
     <header class="secao-cab"><p class="eyebrow">Onde atendemos</p><h2 id="t-areas">Todos os bairros <span class="ouro">de Fortaleza</span></h2><p class="intro">A domicílio, com taxa de deslocamento a partir da Rua Hill Moraes, 362. No nosso espaço, não tem deslocamento.</p></header>
     <div class="areas-grade">
       <figure class="mapa">${mapaSVG()}<figcaption>TZ: Rua Hill Moraes, 362. Posições aproximadas, em linha reta. A taxa final vale pela rota de carro.</figcaption></figure>
       <div>
         <table class="taxas"><thead><tr><th scope="col">Distância de ida (pela rota)</th><th scope="col">Taxa</th></tr></thead>
-          <tbody>${MAPA.aneis.map(km => `<tr><th scope="row">${taxaIda(km) ? kmTxt(km) : 'Até ' + kmTxt(km)}</th><td>${taxaTxt(km)}</td></tr>`).join('')}</tbody></table>
-        <p class="taxas-ex">Exemplo: ${ex} km de ida são ${rodado} km contando a volta. Tirando os ${DESLOCAMENTO.cortesiaKm} km de cortesia, ficam ${cobrado} km × ${real2(DESLOCAMENTO.porKm)} = <b>${real2(taxaIda(ex))}</b>.</p>
+          <tbody>${MAPA.tabela.map(km => `<tr><th scope="row">${taxaIda(km) ? kmTxt(km) : 'Até ' + kmTxt(km)}</th><td>${taxaTxt(km)}</td></tr>`).join('')}</tbody></table>
+        <p class="taxas-ex">Exemplo: ${ex} km de ida × ${real2(DESLOCAMENTO.porKm)} = <b>${real2(taxaIda(ex))}</b>. A volta já está no valor.</p>
+        ${pendenteHTML(`A confirmar com o Yan: usei a regra nova do teu gerador (mudou hoje). Pela antiga, ${ex} km davam R$ 37,50.`)}
         <p class="acoes"><a class="btn btn-p" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Hil+de+Moraes+362+Fortaleza" target="_blank" rel="noopener">Ver o endereço no mapa</a></p>
       </div>
     </div>
