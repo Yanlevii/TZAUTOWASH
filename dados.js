@@ -39,8 +39,23 @@ const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
    Preço, preço cheio e itens vêm do combo indicado (e dos ajustes dele no painel). Não aparece enquanto o Natal estiver no ar. */
 const OFERTA_MES = { de: '2027-01-01', ate: '2027-01-31', combo: 'combo-brilho-plus', nome: 'Combo Verão', mes: 'janeiro', lema: 'Seu carro perdeu o brilho e está cheio de marcas?' };
 
-/* Taxa de deslocamento, como o gerador de orçamentos calcula (ida e volta, 5 km livres). */
-const OBS_DESLOCAMENTO = 'Atendimento a domicílio: os primeiros 5 km rodados não são cobrados. Acima disso, R$ 2,50 por km rodado (ida e volta), contando a partir da Rua Hill Moraes, 362.';
+/* Taxa de deslocamento, como o gerador de orçamentos calcula: ida e volta, com os km de cortesia tirados do total. */
+const DESLOCAMENTO = { porKm: 2.5, cortesiaKm: 5 };
+const OBS_DESLOCAMENTO = `Atendimento a domicílio: os primeiros ${DESLOCAMENTO.cortesiaKm} km rodados não são cobrados. Acima disso, R$ ${DESLOCAMENTO.porKm.toFixed(2).replace('.', ',')} por km rodado (ida e volta), contando a partir da Rua Hill Moraes, 362.`;
+
+/* Mapa das taxas: ponto de partida (posição aproximada da rua), anéis em km de ida e bairros só de referência. [latitude, longitude] */
+const MAPA = {
+  origem: [-3.77525, -38.47683],
+  aneis: [2.5, 5, 10, 15],
+  bairros: [['Aldeota', -3.73274, -38.49937], ['Praia do Futuro', -3.72228, -38.46528], ['Centro', -3.73471, -38.53097],
+    ['Barra do Ceará', -3.70355, -38.58422], ['Parangaba', -3.77665, -38.56578], ['Messejana', -3.81948, -38.49288]],
+};
+
+/* Condições que dependem do dono. Com confirmado: false, o texto NÃO aparece no site (só na prévia de aprovação). */
+const CONDICOES = {
+  remarcacao: { titulo: 'Remarcação', texto: 'Precisa remarcar? Sem cobrança: avise com 24h de antecedência pelo WhatsApp.', confirmado: false, duvida: 'Proposta minha (as 24h). Confirma?' },
+  garantia: { titulo: 'Garantia', texto: '', confirmado: false, duvida: 'Depende do serviço: quais têm garantia e de quanto tempo?' },
+};
 
 /* Perfil no Google: aparece no topo e nos depoimentos. O que estiver salvo no painel (tela Site) vale mais do que isto aqui.
    perfil: página da TZ no Google Maps. avaliar: link que já abre a caixa de escrever a avaliação (termina em /review). */
@@ -373,7 +388,7 @@ const CATEGORIAS = [
     notas: ['A aplicação não inclui restauração ou correção de danos preexistentes.', OBS_DURABILIDADE],
     servicos: [
       {
-        id: 'ppf-kit-basico', fotoOferta: 't/f132',
+        id: 'ppf-kit-basico', tempo: 'varia conforme o carro', fotoOferta: 't/f132',
         etapas: ['Limpeza e preparação das superfícies', 'Corte da película transparente na medida de cada peça', 'Aplicação nas soleiras das portas', 'Aplicação nas conchas das maçanetas', 'Aplicação nas quinas das portas', 'Acabamento das bordas e conferência final'],
         oferta: 'Película transparente nos pontos que mais riscam no dia a dia: soleiras, conchas das maçanetas e quinas das portas.', nome: 'PPF Kit Básico',
         p: [['', 550, 349, 'no Pix ou cartão à vista']],
@@ -385,7 +400,7 @@ const CATEGORIAS = [
         obs: ['Já inclui as quinas e as conchas: não precisa somar a TZ Proteção de Portas.'],
       },
       {
-        id: 'tz-protecao-portas', fotoOferta: 't/p03',
+        id: 'tz-protecao-portas', tempo: 'varia conforme o carro', fotoOferta: 't/p03',
         etapas: ['Limpeza e preparação das quinas e das conchas das maçanetas', 'Corte da película transparente na medida de cada peça', 'Aplicação nas quinas das 4 portas', 'Aplicação nas conchas das maçanetas das 4 portas', 'Acabamento das bordas e conferência final (não inclui as soleiras)'],
         oferta: 'Película transparente nas quinas e nas conchas das maçanetas das 4 portas, os pontos que mais lascam e riscam no dia a dia.', nome: 'TZ Proteção de Portas',
         p: [['As 4 portas', 300, 150]],
@@ -395,7 +410,7 @@ const CATEGORIAS = [
         obs: ['Não inclui as soleiras.', 'Já está dentro do PPF Kit Básico.'],
       },
       {
-        id: 'ppf-frontal', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Frontal', nivel: 'Premium',
+        id: 'ppf-frontal', tempo: 'no mínimo 2 dias', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Frontal', nivel: 'Premium',
         etapas: ['Avaliação do veículo e da pintura', 'Lavagem e descontaminação das peças', 'Corte da película transparente na medida das peças da frente', 'Aplicação nas peças combinadas na avaliação', 'Acabamento das bordas e conferência final'],
         p: [['', 'Sob consulta']],
         desc: 'Proteção da frente do veículo, a parte mais atingida por pedras, areia e insetos. Indicado para quem pega estrada.',
@@ -406,7 +421,7 @@ const CATEGORIAS = [
         fotos: [['t/f053', 'Carro branco com o PPF frontal aplicado'], ['t/f010', 'Película posicionada sobre o capô antes do corte'], ['t/f011', 'Película sobre o capô durante a aplicação']],
       },
       {
-        id: 'ppf-full', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Full', nivel: 'Premium',
+        id: 'ppf-full', tempo: '4 a 5 dias', prazo: 'Durabilidade de até 6 anos', nome: 'PPF Full', nivel: 'Premium',
         etapas: ['Avaliação do veículo e da pintura', 'Lavagem e descontaminação da pintura', 'Corte da película transparente na medida de cada peça', 'Aplicação em toda a pintura', 'Acabamento das bordas e conferência final'],
         p: [['', 'Sob consulta']],
         desc: 'Película em toda a pintura do veículo: a proteção mais completa contra riscos leves, pedras e o desgaste do dia a dia.',
@@ -416,7 +431,7 @@ const CATEGORIAS = [
         obs: ['O valor depende do modelo do veículo. Envie o modelo e o ano para receber o orçamento.', 'A aplicação não inclui restauração ou correção de danos preexistentes.'],
       },
       {
-        id: 'ppf-localizado', nome: 'PPF localizado', zap: 'PPF localizado',
+        id: 'ppf-localizado', tempo: 'varia conforme a peça', nome: 'PPF localizado', zap: 'PPF localizado',
         etapas: ['Limpeza e preparação da peça', 'Corte da película transparente na medida da peça', 'Aplicação da película', 'Acabamento das bordas'],
         lista: [
           { id: 'ppf-multimidia', curto: 'Multimídia', nome: 'PPF multimídia', preco: 250 },
@@ -584,7 +599,7 @@ const CATEGORIAS = [
         ],
       },
       {
-        id: 'moto-ppf-tanque', tipo: 'PPF', nome: 'PPF no tanque da moto', novo: true,
+        id: 'moto-ppf-tanque', tempo: 'varia conforme a moto', tipo: 'PPF', nome: 'PPF no tanque da moto', novo: true,
         etapas: ['Limpeza e preparação do tanque', 'Corte da película na medida do tanque', 'Aplicação da película transparente', 'Acabamento nas bordas'],
         p: [['', 'Sob consulta']],
         desc: 'Película transparente no tanque, contra riscos de zíper, roupas e joelhos e o desgaste do uso diário.',

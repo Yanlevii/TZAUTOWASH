@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
-<link rel="stylesheet" href="estilo.css?v=20261225b">
+<link rel="stylesheet" href="estilo.css?v=20261229a">
 <style>
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Película térmica","serviceType":"Película térmica","url":"https://tzautowash.com.br/pelicula/","description":"Película térmica no carro completo, no para-brisa ou em vidro avulso, em Fortaleza. Menos calor, proteção UV e privacidade. Veja os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"Película térmica","item":"https://tzautowash.com.br/pelicula/"}]}]}</script>
@@ -151,6 +151,8 @@
   <noscript><p class="wrap noscript">Para ver os serviços e preços, ative o JavaScript ou fale com a TZ Auto Wash pelo WhatsApp: <a href="https://wa.me/5585996558272">(85) 9 9655-8272</a>.</p></noscript>
 
   <!-- Página inicial: primeiro os serviços (#categorias), depois as ofertas e os combos. Nas páginas de serviço, #servicos traz os preços da categoria. -->
+  <section id="comece" class="wrap comece" aria-labelledby="t-comece" hidden></section>
+
   <section id="oferta-mes" class="wrap mes-sec" aria-label="Oferta do mês" hidden></section>
 
   <section id="sobre" class="secao lp-sobre" aria-labelledby="t-sobre">
@@ -382,6 +384,12 @@
     </div>
   </section>
 
+  <section id="areas" class="secao" aria-labelledby="t-areas" style="padding-top:0">
+  </section>
+
+  <section id="condicoes" class="secao" aria-labelledby="t-condicoes" style="padding-top:0">
+  </section>
+
   <section id="duvidas" class="secao" aria-labelledby="t-duvidas">
     <div class="wrap duvidas-grid">
       <header class="secao-cab">
@@ -541,7 +549,7 @@
   <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261225b"></script>
+<script src="dados.js?v=20261229a"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -623,6 +631,17 @@ function parcelaHTML(s) {
   return '';
 }
 
+/* Prévia para o dono aprovar: só o script da prévia define window.TZ_PREVIA. No site no ar ela não existe. */
+const PREVIA = window.TZ_PREVIA || null;
+const pendenteHTML = t => (PREVIA ? `<p class="pendente">${esc(t)}</p>` : '');
+/* Tempo do serviço: aparece quando o dono informou; na prévia, mostra o que ainda falta. */
+function tempoHTML(s, cid) {
+  if (s.tempo) return `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>`;
+  if (cid === 'adicionais') return '';
+  const sug = PREVIA && PREVIA.horas && PREVIA.horas[s.id];
+  return pendenteHTML(`Tempo: a confirmar com o Yan${sug ? ` (sugestão: ${sug})` : ''}`);
+}
+
 /* Ancoragem: cada categoria mostra do serviço mais completo ao mais básico (ordem em ANCORA, no dados.js). */
 (function aplicarAncora() {
   if (typeof ANCORA !== 'object' || !ANCORA) return;
@@ -649,7 +668,10 @@ function valorHTML(preco, promo, cond, de) {
 function linhaHTML(l, add) {
   const [rot, preco, promo, cond] = l;
   const botao = add ? `<button class="linha-add" type="button" data-add="${esc(add.id)}" aria-label="Adicionar ${esc(add.nome)} ao orçamento">+</button>` : '';
-  return `<div class="linha${rot ? '' : ' unica'}${add ? ' com-add' : ''}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valorHTML(preco, promo, cond, l.de)}</span>${botao}</div>`;
+  const valor = l.msg && /^sob /i.test(String(preco))
+    ? `<a class="valor-zap" data-msg="${esc(l.msg)}" href="${zap(l.msg)}" target="_blank" rel="noopener">Pedir valor no WhatsApp<span class="sr">: ${esc(l.nome)}</span></a>`
+    : valorHTML(preco, promo, cond, l.de);
+  return `<div class="linha${rot ? '' : ' unica'}${add ? ' com-add' : ''}">${rot ? `<span class="rot">${esc(rot)}</span>` : ''}<span class="valor">${valor}</span>${botao}</div>`;
 }
 const linhasDoServico = s => s.p || (s.lista || []).map(i => [i.curto || i.nome, i.preco]);
 
@@ -691,6 +713,11 @@ function brindeNatal(item) {
 
 /* Catálogo */
 const avisoHTML = a => (a && a.linhas ? `<div class="aviso-card"><strong>${esc(a.titulo || '')}</strong>${a.linhas.map(([v, t]) => `<p><b>${esc(v)}</b> ${esc(t)}</p>`).join('')}${a.nota ? `<p class="aviso-nota">${esc(a.nota)}</p>` : ''}</div>` : '');
+/* Item de PPF ou película sem preço: a linha ganha a mensagem pronta para pedir o valor. */
+function pedirValor(cid, linha, nome) {
+  if (cid === 'ppf' || cid === 'pelicula') Object.assign(linha, { nome, msg: `${SAUDACAO} Gostaria de saber o valor: ${nome}.` });
+  return linha;
+}
 function cardHTML(s, cid) {
   const temPromo = (s.p || []).some(l => l[2] != null);
   const natalAqui = natal && (temPromo || !!s.natal);
@@ -719,12 +746,14 @@ function cardHTML(s, cid) {
     <h3>${esc(s.titulo || s.nome)}</h3>
     ${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}
     ${s.destaques ? `<ul class="destaques">${s.destaques.map(d => `<li>${ICONE.check}<span>${esc(d)}</span></li>`).join('')}</ul>` : ''}
-    <div class="precos">${s.p ? s.p.map(l => linhaHTML(l) + (s.comTaxa ? '' : parcLinhaHTML(natal && typeof l[2] === 'number' ? l[2] : l[1]))).join('') : (s.lista || []).map(i => linhaHTML([i.curto || i.nome, i.preco], i)).join('')}</div>
+    <div class="precos">${s.p ? s.p.map(l => linhaHTML(pedirValor(cid, l.slice(), s.nome)) + (s.comTaxa ? '' : parcLinhaHTML(natal && typeof l[2] === 'number' ? l[2] : l[1]))).join('') : (s.lista || []).map(i => linhaHTML(pedirValor(cid, [i.curto || i.nome, i.preco], i.nome), i)).join('')}</div>
     ${parcelaHTML(s)}
     ${brinde}
     ${prazoHTML(s)}
     ${avisoHTML(s.aviso)}
-    ${s.tempo ? `<p class="tempo">${ICONE.relogio}<span>Tempo estimado: ${esc(s.tempo)}</span></p>` : ''}
+    ${tempoHTML(s, cid)}
+    ${s.p && s.p[0][0] === 'Valor de referência' ? pendenteHTML('Preço por porte: a confirmar com o Yan') : ''}
+    ${(s.id === 'ppf-frontal' || s.id === 'ppf-full') ? pendenteHTML('Preço "a partir de": a confirmar com o Yan') : ''}
     ${partes.length ? `<details class="mais"><summary>${resumo}</summary>${partes.join('')}</details>` : ''}
     ${opcionalHTML(s)}
     ${s.p ? `<button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">+ Adicionar ao orçamento<span class="sr">: ${esc(s.nome)}</span></button>` : ''}
@@ -938,6 +967,72 @@ function categoriasHomeHTML() {
       <div class="cat-grade">${cards}</div>
     </div>
   </section>`;
+}
+/* Os 3 serviços principais, no começo da página inicial, com preço. Tudo vem do dados.js (e dos ajustes do painel). */
+function comeceHTML() {
+  const achar = id => { for (const c of CATEGORIAS) for (const s of c.servicos) if (s.id === id) return s; return null; };
+  const num = x => (typeof x === 'number' ? x : x && x.min);
+  const cards = [];
+  const pol = achar('polimento-tecnico'), combo = achar('combo-brilho-plus'), vit = achar('tz-protection');
+  if (natal && pol && typeof pol.p[0][2] === 'number') cards.push(['Polimento + Fusso Coat', 'Oferta de Natal', pol.p[0][2], '#natal']);
+  else if (combo) cards.push([combo.doMes ? combo.nome : 'Polimento + Fusso Coat', 'Polimento técnico com proteção', num(combo.p[0][1]), combo.doMes ? '#oferta-mes' : '#combosHome']);
+  if (vit) cards.push(['Vitrificação', 'Proteção de até 3 anos', num(vit.p[0][1]), 'vitrificacao/#svc-tz-protection']);
+  const hig = ['hig-couro', 'hig-tecido-sem', 'hig-tecido-com'].map(achar).filter(Boolean).map(s => num(s.p[0][1])).filter(n => n > 0);
+  if (hig.length) cards.push(['Higienização', 'Bancos de couro ou tecido', Math.min(...hig), 'higienizacao/']);
+  return `<h2 id="t-comece" class="comece-tit">Comece por aqui</h2><ul>${cards.map(([nome, sub, preco, href]) =>
+    `<li><a href="${href}"><span class="comece-txt"><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="comece-preco"><small>a partir de</small><b>${real(preco)}</b></span></a></li>`).join('')}</ul>`;
+}
+/* Mapa das taxas, desenhado a partir do MAPA e do DESLOCAMENTO (dados.js). Norte para cima, distâncias em linha reta. */
+const taxaIda = km => Math.max(0, 2 * km - DESLOCAMENTO.cortesiaKm) * DESLOCAMENTO.porKm;
+const kmTxt = km => String(km).replace('.', ',') + ' km';
+const taxaTxt = km => (taxaIda(km) > 0 ? real2(taxaIda(km)) : 'sem taxa');
+function mapaSVG() {
+  const E = 16, XMIN = -15.5, XMAX = 7, YMAX = 10, YMIN = -11, W = (XMAX - XMIN) * E, H = (YMAX - YMIN) * E;
+  const [lat0, lon0] = MAPA.origem;
+  const px = x => +((x - XMIN) * E).toFixed(1), py = y => +((YMAX - y) * E).toFixed(1);
+  const ox = px(0), oy = py(0);
+  const aneis = MAPA.aneis.slice().reverse().map(km => `<circle class="mapa-anel${taxaIda(km) ? '' : ' livre'}" cx="${ox}" cy="${oy}" r="${km * E}"/>`).join('');
+  const rotulos = MAPA.aneis.map((km, i) => {
+    const ang = [283, 310, 283, 222][i] * Math.PI / 180;
+    return `<text class="mapa-rot" x="${px(km * Math.cos(ang))}" y="${py(km * Math.sin(ang)) + 4}" text-anchor="middle">${kmTxt(km)}: ${taxaTxt(km)}</text>`;
+  }).join('');
+  const bairros = MAPA.bairros.map(([nome, lat, lon]) => {
+    const x = px((lon - lon0) * 111.08), y = py((lat - lat0) * 110.57);
+    return `<circle class="mapa-ponto" cx="${x}" cy="${y}" r="2.6"/><text class="mapa-bairro" x="${x}" y="${y - 7}" text-anchor="middle">${esc(nome)}</text>`;
+  }).join('');
+  return `<svg class="mapa-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de Fortaleza com as faixas da taxa de deslocamento a partir da Rua Hill Moraes">
+    ${aneis}${bairros}${rotulos}
+    <text class="mapa-mar" x="${W - 10}" y="20" text-anchor="end">MAR</text>
+    <circle class="mapa-tz-halo" cx="${ox}" cy="${oy}" r="11"/><circle class="mapa-tz" cx="${ox}" cy="${oy}" r="5"/>
+    <text class="mapa-tz-rot" x="${ox + 2}" y="${oy - 15}" text-anchor="middle">TZ</text>
+  </svg>`;
+}
+function areasHTML() {
+  const ex = 10, rodado = 2 * ex, cobrado = rodado - DESLOCAMENTO.cortesiaKm;
+  return `<div class="wrap">
+    <header class="secao-cab"><p class="eyebrow">Onde atendemos</p><h2 id="t-areas">Todos os bairros <span class="ouro">de Fortaleza</span></h2><p class="intro">A domicílio, com taxa de deslocamento a partir da Rua Hill Moraes, 362. No nosso espaço, não tem deslocamento.</p></header>
+    <div class="areas-grade">
+      <figure class="mapa">${mapaSVG()}<figcaption>TZ: Rua Hill Moraes, 362. Posições aproximadas, em linha reta. A taxa final vale pela rota de carro.</figcaption></figure>
+      <div>
+        <table class="taxas"><thead><tr><th scope="col">Distância de ida (pela rota)</th><th scope="col">Taxa</th></tr></thead>
+          <tbody>${MAPA.aneis.map(km => `<tr><th scope="row">${taxaIda(km) ? kmTxt(km) : 'Até ' + kmTxt(km)}</th><td>${taxaTxt(km)}</td></tr>`).join('')}</tbody></table>
+        <p class="taxas-ex">Exemplo: ${ex} km de ida são ${rodado} km contando a volta. Tirando os ${DESLOCAMENTO.cortesiaKm} km de cortesia, ficam ${cobrado} km × ${real2(DESLOCAMENTO.porKm)} = <b>${real2(taxaIda(ex))}</b>.</p>
+        <p class="acoes"><a class="btn btn-p" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Hil+de+Moraes+362+Fortaleza" target="_blank" rel="noopener">Ver o endereço no mapa</a></p>
+      </div>
+    </div>
+  </div>`;
+}
+function condicoesHTML() {
+  const sem = PAGAMENTO.parcelasSemJuros;
+  const cards = [['Pagamento', `${PAGAMENTO.formas}. Em até ${sem}x sem juros no cartão; no PPF Kit Básico, o parcelado tem a taxa da maquininha.`, '']];
+  for (const c of Object.values(CONDICOES)) {
+    if (c.confirmado && c.texto) cards.push([c.titulo, c.texto, '']);
+    else if (PREVIA) cards.push([c.titulo, c.texto, c.duvida]);
+  }
+  return `<div class="wrap">
+    <header class="secao-cab"><p class="eyebrow">Antes de agendar</p><h2 id="t-condicoes">Pagamento <span class="ouro">e condições</span></h2></header>
+    <div class="info cond-info"><dl>${cards.map(([t, x, duvida]) => `<div${duvida ? ' class="em-aberto"' : ''}><dt>${esc(t)}</dt><dd>${esc(x)}${duvida ? `<p class="pendente">A confirmar com o Yan. ${esc(duvida)}</p>` : ''}</dd></div>`).join('')}</dl></div>
+  </div>`;
 }
 /* Vídeo curto dos cards. No celular, um de cada vez, uma vez só, conforme os cards aparecem; no computador, com o mouse em cima.
    Não baixa nada com animações pausadas, menos movimento pedido no aparelho, economia de dados ou internet lenta. */
@@ -1292,7 +1387,11 @@ function montarPagina() {
     $('oferta-mes').hidden = !daVez;
     $('oferta-mes').innerHTML = daVez ? comboCardHTML({ ...daVez, destaque: `Oferta de ${OFERTA_MES.mes}` }) : '';
     ligarClipes();
+    $('comece').innerHTML = comeceHTML();
+    $('comece').hidden = false;
   }
+  $('areas').innerHTML = areasHTML();
+  $('condicoes').innerHTML = condicoesHTML();
   $('faq').innerHTML = PERGUNTAS.filter(q => (q[2] !== 'natal' || natal) && faqNaPagina(q[0]))
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
   montarSelect();
@@ -2192,7 +2291,7 @@ function ligarContatos() {
     /* Os botões flutuantes somem enquanto estão em cima de um preço, para o cliente conseguir ler. */
     (function botoesSemCobrirPreco() {
       const botoes = [$('flutua'), $('orcFlutua')].filter(Boolean);
-      const PRECOS = '.linha .valor, .linha-add, .parc, .parc-card, .cb-parc, .eco';
+      const PRECOS = '.linha .valor, .linha-add, .parc, .parc-card, .cb-parc, .eco, .comece-preco, .taxas td';
       let pedido = false;
       const conferir = () => {
         pedido = false;
