@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   if (!window.HTMLCanvasElement) return;
-  var BASE = document.querySelector('base') ? document.baseURI : location.href;
+  var painel = document.currentScript && document.currentScript.hasAttribute('data-painel');
+  var BASE = painel ? new URL('../',location.href).href : document.querySelector('base') ? document.baseURI : location.href;
   var url = function (p) { return new URL(p, BASE).href; };
   var EMP = typeof EMPRESA === 'object' && EMPRESA ? EMPRESA : { nome: 'TZ Auto Wash', telefone: '(85) 9 9655-8272', instagram: 'tzautowash', whatsapp: '5585996558272' };
   var SITE = 'tzautowash.com.br';
@@ -378,8 +379,8 @@
     else if (item.etapas || item.id==='impermeabilizacao-estofado') d.sub='';
     if (/^vit-/.test(item.id)) d.notas=d.notas.filter(function(t){return !/rodas/i.test(t)||item.id==='vit-rodas'||item.id==='vit-aro'}).filter(function(t){return !/plásticos externos/i.test(t)||item.id==='vit-plasticos-ext'}).filter(function(t){return !/faróis/i.test(t)||item.id==='vit-farois'});
   }
-  function abrir(art, indice, formato) {
-    var d = ler(art);
+  function abrir(art, indice, formato, ficha) {
+    var d = ficha || ler(art);
     if (!d.titulo) return;
     escolher(d,indice);
     var fmt = 'story', arquivos = {}, pdf = null, pdfF = null, aberto = true, foco = document.activeElement;
@@ -392,7 +393,7 @@
       + '<p class="tzc-msg" aria-live="polite"></p></div>';
     document.body.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, msg = $('.tzc-p > .tzc-msg');
-    copiarLink(el, art, msg, d.link);
+    if (!ficha) copiarLink(el, art, msg, d.link);
     var fechar = function () { aberto = false; Object.keys(arquivos).forEach(function (k) { if (arquivos[k].url) URL.revokeObjectURL(arquivos[k].url); }); el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
     var tecla = function (e) { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', tecla);
@@ -710,6 +711,13 @@
     };
   }
 
+  if (painel) {
+    var estiloPainel=document.createElement('style');
+    estiloPainel.textContent=css.slice(css.indexOf('.tzc{'))+'.tzc{z-index:99999}';
+    document.head.appendChild(estiloPainel);
+    window.compartilharFichaTZ=function(ficha){abrir(null,null,'post',ficha)};
+    return;
+  }
   /* ---------- Botão em cada card: só o ícone, no canto de cima ---------- */
   function colocar(raiz) {
     Array.prototype.forEach.call((raiz || document).querySelectorAll('article.oferta, article.card'), function (art) {

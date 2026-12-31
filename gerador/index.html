@@ -166,6 +166,17 @@ input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:2
 .cih{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .cih b{font-weight:600}.cih span{color:var(--gold2);white-space:nowrap;font-size:.9rem}.cih span.ab{color:var(--muted)}
 .ci small{display:block;color:var(--muted);margin-top:4px;font-size:.8rem;line-height:1.4}
+@font-face{font-family:'Barlow Condensed';src:url('../assets/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('../assets/fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+.cih{flex-wrap:wrap}.cih b{overflow-wrap:anywhere}.ci .ha button{min-height:42px}
+.ci .ha [data-ficha]{color:var(--gold2);border-color:var(--gold)}
+#cfilter{margin:8px 0}.ci details{margin-top:8px;font-size:.86rem;color:var(--muted)}
+.ci summary{cursor:pointer;color:var(--gold2)}.ci p{white-space:pre-wrap;overflow-wrap:anywhere}
+#cresult{margin:6px 0 10px;font-size:.82rem;color:var(--muted)}
 .cform .f{margin-bottom:10px}
 .cform .chk{margin:4px 0 10px}
 
@@ -705,7 +716,12 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 <div class="gsch"></div>
 <h2>Catálogo de serviços</h2>
 <div class="card">
-<input id="cq" placeholder="Buscar no catálogo" autocomplete="off">
+<input type="search" id="cq" aria-label="Buscar no catálogo" placeholder="Buscar serviço, veículo ou etapa" autocomplete="off">
+<select id="cfilter" aria-label="Filtrar serviços">
+<option value="">Todas as categorias</option><option value="todos">Listar todos os serviços</option>
+<option value="preco">Preço a combinar</option><option value="material">Material sem custo salvo</option>
+<option value="estimado">Custos estimados</option><option value="proprio">Personalizados</option>
+</select><div id="cresult" aria-live="polite"></div>
 <div class="cchips" id="cchips"></div>
 <div id="cl"></div>
 <div class="bar" style="margin-top:12px"><span id="cn"></span><button class="btn sm" id="cnew">+ Novo serviço</button></div>
@@ -767,6 +783,7 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 </div>
 
 <script src="../dados.js?v=20261231c"></script>
+<script defer data-painel src="../assets/js/compartilhar.js?v=20261231e"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -1553,33 +1570,86 @@ function catForm(x){
   '<label class="chk"><input type="checkbox" id="ce_u"'+(x&&x.u?' checked':'')+'> Cobrado por unidade (porta, lugar, peça)</label>'+
   '<div class="ha"><button id="ce_ok" style="border-color:var(--gold);color:var(--gold2)">Salvar</button><button id="ce_x">Cancelar</button></div></div>';
 }
+function buscaSvc(p,q){
+ var texto=nrm(p.c+' '+p.n+' '+(p.d||''));
+ return nrm(q).split(/\s+/).every(function(t){return texto.indexOf(t)>=0});
+}
+function fichaCliente(p){
+ var itens=[],notas=[],sub='',minimo=/Valor a partir de /i.test(p.d||'');
+ var b=p.base&&BASE.find(function(v){return sid(v.n)===p.id});
+ var serv=b&&CATEGORIAS.flatMap(function(c){return c.servicos}).find(function(x){return x.id===b.sid||(x.lista||[]).some(function(i){return i.id===b.sid})});
+ var foto=serv&&(serv.foto||(serv.fotos&&serv.fotos[0]&&serv.fotos[0][0])||serv.fotoOferta);
+ (p.d||'').split(/\n+/).forEach(function(l){
+  l=l.trim();if(!l)return;
+  if(/^\d+\.\s/.test(l))itens.push(l.replace(/^\d+\.\s*/,''));
+  else if(/^Valor a partir de /i.test(l)&&b&&b.p===p.p)notas.push('Valor sujeito a avaliação.');
+  else if(!itens.length&&!sub)sub=l;
+  else notas.push(l);
+ });
+ if(b&&b.natal&&!natalNoPainel())return null;
+ if(serv&&b.d===p.d){
+  (serv.obs||[]).forEach(function(t){
+   if(!p.d.includes(t)&&!serv.lista)notas.push(t);
+  });
+  if(serv.tempo)notas.push('Tempo estimado: '+serv.tempo);
+  if(serv.aviso&&serv.aviso.linhas){
+   notas.push(serv.aviso.titulo);
+   serv.aviso.linhas.forEach(function(x){notas.push(x.join(' '))});
+   if(serv.aviso.nota)notas.push(serv.aviso.nota);
+  }
+  if(['vit-farois','vit-rodas','vit-plasticos-ext','vit-aro'].includes(b.sid)){
+   (serv.obs||[]).forEach(function(t){if((b.sid==='vit-farois'?/faróis/:b.sid==='vit-plasticos-ext'?/plásticos externos/:/rodas/).test(t))notas.push(t)});
+  }
+  if(/estofados e residencial/i.test(p.c))notas.push('Atendimento mínimo de R$ 150 em estofados.');
+ }
+ return {titulo:p.n,kicker:p.c,selo:b&&b.natal?'Oferta de Natal':'',itens:itens,notas:notas,sub:sub,brindes:[],
+  foto:foto?'../assets/fotos/'+foto+'.webp':'../assets/hero-1.webp',
+  validade:b&&b.natal&&CAMPANHA.natalAte?'Válido até '+CAMPANHA.natalAte.split('-').reverse().join('/'):'',
+  precos:[{rot:p.u?'Por unidade':'Investimento',nota:minimo?'a partir de':'',por:p.p?brl(+p.p):'A combinar'}]};
+}
+function filtroSvc(p,f){
+ if(!f||f==='todos')return true;
+ if(f==='preco')return !p.p&&p.id!=='taxa-deslocamento';
+ if(f==='proprio')return !p.base&&p.id!=='taxa-deslocamento';
+ var c=window.gesSvc&&window.gesSvc(p.n);
+ return p.id!=='taxa-deslocamento'&&(f==='material'?!c:!!(c&&c.est));
+}
 function renderCat(){
- var q=nrm($('cq').value),cats=[],cnt={};
+ var filtro=$('cfilter').value,visiveis=0,q=nrm($('cq').value.trim()),cats=[],cnt={};
  PRE.forEach(function(p){if(p.c==='Outros')return;if(cats.indexOf(p.c)<0)cats.push(p.c);cnt[p.c]=(cnt[p.c]||0)+1});
  if(CF&&cats.indexOf(CF)<0)CF='';
  if(CF&&!q){$('cchips').style.display='block';$('cchips').innerHTML='<div class="ctop"><div><b>'+esc(CF)+'</b><span>'+cnt[CF]+(cnt[CF]>1?' serviços':' serviço')+'</span></div><button class="cback" data-cc="'+esc(CF)+'">‹ Categorias</button></div>'}
- else if(q){$('cchips').style.display='none';$('cchips').innerHTML=''}
+ else if(q||filtro){$('cchips').style.display='none';$('cchips').innerHTML=''}
  else{$('cchips').style.display='';$('cchips').innerHTML=cats.map(function(c){return '<button data-cc="'+esc(c)+'">'+esc(c)+'<span>'+cnt[c]+(cnt[c]>1?' serviços':' serviço')+'</span></button>'}).join('')}
  [].forEach.call($('cchips').querySelectorAll('[data-cc]'),function(b){b.onclick=function(){CF=CF===b.dataset.cc?'':b.dataset.cc;CED=null;renderCat()}});
  var h='';
  if(CED==='__novo')h+=catForm(null);
- if(!CF&&!q){
+ if(!CF&&!q&&!filtro){
   h+='';
  }else{
   var g='';
   PRE.forEach(function(x){
    if(x.c==='Outros')return;
    if(CF&&!q&&x.c!==CF)return;
-   if(q&&nrm(x.c+' '+x.n+' '+x.d).indexOf(q)<0)return;
+   if(!filtroSvc(x,filtro)||!buscaSvc(x,q))return;
+   visiveis++;
    if(x.c!==g){g=x.c;if(!CF||q)h+='<div class="cg">'+esc(g)+'</div>'}
    if(CED===x.id){h+=catForm(x);return}
    h+='<div class="ci"><div class="cih"><b>'+esc(x.n)+'</b><span'+(x.p?'':' class="ab"')+'>'+(x.p?brl(x.p)+(x.u?' /un.':''):'a combinar')+'</span></div>'+
-    '<small>'+esc(x.d.length>140?x.d.slice(0,140)+'...':x.d)+'</small>'+
-    '<div class="ha"><button data-ce="'+esc(x.id)+'">Editar</button><button class="del" data-cr="'+esc(x.id)+'">Remover</button></div></div>';
+    (x.d?'<details><summary>Ver descrição completa</summary><p>'+esc(x.d)+'</p></details>':'<small>Sem descrição</small>')+
+    (window.resumoMaterialTZ?window.resumoMaterialTZ(x):'')+
+    '<div class="ha">'+(x.id==='taxa-deslocamento'?'':'<button type="button" data-ficha="'+esc(x.id)+'">Compartilhar</button>')+'<button data-ce="'+esc(x.id)+'">Editar</button><button class="del" data-cr="'+esc(x.id)+'">Remover</button></div></div>';
   });
   if(!g&&CED!=='__novo')h+='<div class="empty">Nenhum serviço encontrado.</div>';
  }
  $('cl').innerHTML=h;
+ $('cresult').textContent=q||filtro||CF?visiveis+(visiveis===1?' serviço encontrado':' serviços encontrados'):'Escolha uma categoria ou use a busca.';
+ [].forEach.call($('cl').querySelectorAll('[data-ficha]'),function(b){b.onclick=function(){
+  var p=catItem(b.dataset.ficha),d=p&&fichaCliente(p);
+  if(!d){$('cresult').textContent='Serviço indisponível. Atualize o catálogo.';return}
+  if(!window.compartilharFichaTZ){$('cresult').textContent='Não foi possível abrir a ficha. Recarregue a página.';return}
+  window.compartilharFichaTZ(d);
+ }});
  var nrem=CATX.rem.length;
  $('cn').innerHTML=(PRE.length-1)+' serviços'+(nrem?' · '+nrem+' removido'+(nrem>1?'s':'')+' <button class="btn sm" id="crs" style="margin-left:6px">Restaurar</button>':'');
  if($('crs'))$('crs').onclick=function(){CATX.rem=[];catSalvar()};
@@ -1594,14 +1664,23 @@ function renderCat(){
   $('ce_x').onclick=function(){CED=null;renderCat()};
   $('ce_ok').onclick=function(){
    var o={n:$('ce_n').value.trim(),c:$('ce_c').value,d:$('ce_d').value.trim(),p:money($('ce_p').value)||0,u:$('ce_u').checked};
-   if(!o.n){$('ce_n').focus();return}
+   var nome=$('ce_n');
+   nome.setCustomValidity(!o.n?'Informe o nome do serviço.':PRE.some(function(p){return p.id!==CED&&nrm(p.n.trim())===nrm(o.n)})?'Já existe um serviço com esse nome. Inclua o porte ou outra diferença.':'');
+   if(!nome.reportValidity()||!$('ce_p').reportValidity())return;
+   var anterior=catItem(CED);
+   if(anterior&&anterior.p!==o.p&&/Valor a partir de |Combo: de /.test(o.d)&&o.d.includes(brl(+anterior.p))){
+    $('ce_d').setCustomValidity('Ainda há um preço antigo na descrição. Confira antes de salvar.');
+    $('ce_d').oninput=function(){this.setCustomValidity('')};$('ce_d').reportValidity();return
+   }
+   $('ce_d').setCustomValidity('');
    if(window.salvarMatTZ&&!window.salvarMatTZ(catItem(CED),o.n))return;
    if(CED==='__novo'){o.id='n'+Date.now();CATX.novo.push(o);CF=o.c}
    else{var x=catItem(CED);if(x&&x.base)CATX.ed[x.id]=o;else CATX.novo=CATX.novo.map(function(n){return n.id===CED?{id:n.id,n:o.n,c:o.c,d:o.d,p:o.p,u:o.u}:n})}
-   CED=null;catSalvar();
+   CF=o.c;$('cq').value='';$('cfilter').value='';CED=null;catSalvar();
   };
  }
 }
+$('cfilter').onchange=function(){CF='';CED=null;renderCat()};
 $('cq').oninput=function(){CED=null;renderCat()};
 $('cnew').onclick=function(){CED='__novo';renderCat();$('ce_n').focus()};
 
@@ -1996,7 +2075,7 @@ var ABAS=['ag','orc','cli','hist','svc','ges'];
 function aba(t){
  if(ABAS.indexOf(t)<0)t='ag';
  [].forEach.call(document.querySelectorAll('.tab'),function(e){e.classList.toggle('on',e.dataset.t===t)});
- [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.dataset.t===t||(t==='svc'&&b.dataset.t==='ges'))});if(t==='ges'&&window.gesRender)gesRender();
+ [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.dataset.t===t||(t==='svc'&&b.dataset.t==='ges'))});if(t==='ges'&&window.gesRender)gesRender();if(t==='svc'&&CED===null)renderCat();
  try{localStorage.setItem('tz-aba',t)}catch(e){}
  window.scrollTo(0,0);
 }
@@ -2463,7 +2542,7 @@ function put(o){
  var l=o.tipo==='cfg'?null:G[o.tipo];
  if(l){var i=l.findIndex(function(x){return x.id===o.id});if(i>-1)l[i]=o;else l.push(o)}else G.cfg=o;
  lsG();render();try{window.agwRender&&agwRender()}catch(e){}
- if(COL)return COL.doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(function(e){toast('Não salvou na nuvem: '+((e&&(e.code||e.message))||e))});
+ if(COL)return COL.doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(function(e){toast('Não salvou na nuvem: '+((e&&(e.code||e.message))||e));return false});
  return Promise.resolve();
 }
 function del(o){
@@ -2915,6 +2994,14 @@ function campoMat(p){
  (c&&c.mats&&c.mats.length?'<small>Estoque vinculado: '+brl(est.v)+'. Informe acima só o material extra.'+(est.falta.length?' Há produto sem preço.':'')+'</small>':'')+
  '<label class="chk"><input id="ce_est" type="checkbox"'+((c?c.est:r)?' checked':'')+'> Valor estimado</label><small id="ce_res" aria-live="polite"></small></div>';
 }
+window.resumoMaterialTZ=function(p){
+ if(p.id==='taxa-deslocamento')return '';
+ var c=svcDe(p.n),ref=!c&&sugestaoMat(p),m=custoMat(c);
+ if(!c&&!ref)return '<small>Material sem custo informado</small>';
+ var v=c?U.n2(m.v+(+c.matv||0)):ref.v;
+ var label=c?(c.est?'Material estimado':'Material cadastrado'):ref.nota.startsWith('Média')?'Material médio':'Material sugerido';
+ return '<small>'+label+' · '+brl(v)+(p.u?' por unidade':'')+(m.falta.length?' · confira os preços do estoque':p.p?' · Após material '+brl(U.n2(p.p-v)):'')+'</small>';
+};
 window.campoMatTZ=campoMat;
 window.ligarMatTZ=function(p){
  var el=$('ce_mat');if(!el)return;
@@ -2928,7 +3015,7 @@ window.ligarMatTZ=function(p){
 };
 window.salvarMatTZ=function(p,nome){
  var el=$('ce_mat');if(!el)return true;
- if(!el.reportValidity())return false;
+ el.oninput();if(!el.reportValidity())return false;
  if(!el.value.trim())return true;
  var c=p&&svcDe(p.n),outro=svcDe(nome),v=U.n2(U.nv(el.value)),est=$('ce_est').checked;
  if(outro&&outro!==c){$('ce_res').textContent='Já existe um custo para esse nome. Escolha outro nome.';return false}
@@ -2971,13 +3058,13 @@ gesV.ren=function(){
  var cfg=gesCfg(),mg=+cfg.marg||0,h='';
  if(!(+cfg.hora>0))h+='<div class="gsi al" style="margin-bottom:10px"><div class="tx"><b>Defina o valor da sua hora</b><small>Em Financeiro, Ajustes. Sem ele, a mão de obra entra como zero.</small></div><div class="ac"><button data-a="cfg">Abrir</button></div></div>';
  h+='<input id="gsrq" placeholder="Buscar serviço" value="'+esc(RQ)+'" style="margin-bottom:10px">';
- if(RS)h+=rForm();
+ if(RS)return rForm();
  var q=nrm2(RQ),cat='',rows='';
  catalogo().forEach(function(p){
-  if(q&&nrm2(p.c+' '+p.n).indexOf(q)<0)return;
+  if(!buscaSvc(p,q)||p.id==='taxa-deslocamento')return;
   if(p.c!==cat){cat=p.c;rows+='<div class="note" style="text-align:left;margin:8px 0 0;color:var(--gold)">'+esc(cat)+'</div>'}
-  var c=svcDe(p.n),ref=c?null:sugestaoMat(p),r=c?calc(c,+p.p||0):null,bad=r&&mg>0&&r.marg<mg;
-  rows+='<div class="gsi'+(bad?' al r':'')+'"><div class="tx"><b>'+esc(p.n)+'</b><small>'+(r?'Custo '+brl(r.custo)+' · saldo '+brl(r.luc)+' · margem '+Math.round(r.marg)+'%'+(r.est?' · estimativa inicial':''):ref?(ref.nota.startsWith('Média')?'Material médio ':'Material estimado ')+brl(ref.v):'Custos ainda não informados')+'</small></div><span class="v">'+(p.p?brl(+p.p):'')+'</span><div class="ac"><button'+(c?'':' class="ok"')+' data-a="re" data-n="'+esc(p.n)+'">'+(c?'Editar':'Informar custos')+'</button></div></div>';
+  var c=svcDe(p.n),ref=c?null:sugestaoMat(p),r=c?calc(c,+p.p||0):null,incompleto=c&&custoMat(c).falta.length,bad=r&&!incompleto&&p.p>0&&mg>0&&r.marg<mg;
+  rows+='<div class="gsi'+(bad?' al r':'')+'"><div class="tx"><b>'+esc(p.n)+'</b><small>'+(r?'Custo '+brl(r.custo)+(incompleto?' · confira o estoque':p.p?' · saldo '+brl(r.luc)+' · margem '+Math.round(r.marg)+'%':' · preço a combinar')+(r.est?' · estimativa inicial':''):ref?(ref.nota.startsWith('Média')?'Material médio ':'Material estimado ')+brl(ref.v):'Custos ainda não informados')+'</small></div><span class="v">'+(p.p?brl(+p.p):'')+'</span><div class="ac"><button'+(c?'':' class="ok"')+' data-a="re" data-n="'+esc(p.n)+'">'+(c?'Editar':'Informar custos')+'</button></div></div>';
  });
  h+='<div class="card"><div class="gsl">'+(rows||'<div class="gsemp">Nenhum serviço encontrado.</div>')+'</div></div>';
  h+='<div class="note">Só você vê estes números. O cliente não vê custos nem margem.</div>';
@@ -2993,6 +3080,28 @@ var CHK={lav:['Fotos do antes','Pré-lavagem e enxágue','Lavagem técnica','Rod
 function chkPadrao(nome,cat){var t=nrm2(cat+' '+nome);return t.indexOf('vitrif')>-1?CHK.vit:t.indexOf('ppf')>-1?CHK.ppf:t.indexOf('pelicul')>-1?CHK.pel:t.indexOf('polim')>-1||t.indexOf('cristaliz')>-1?CHK.pol:/higien|estof|sofa|banco|colch|tapete|cadeira/.test(t)?CHK.hig:t.indexOf('lav')>-1?CHK.lav:CHK.out}
 function chkDe(nome){var c=svcDe(nome);if(c&&c.chk&&c.chk.length)return c.chk;var p=catalogo().filter(function(x){return nrm2(x.n)===nrm2(nome)})[0];return chkPadrao(nome,p?p.c:'')}
 window.gesChk=chkDe;
+function prevCustos(c,p){
+ var r=calc(c,+p.p||0),cfg=gesCfg(),faltas=custoMat(c).falta;
+ var outros=U.n2(r.custo-r.mat-r.mo-r.des);
+ return U.kpi('Custo total',brl(r.custo),'','Material '+brl(r.mat)+' · deslocamento '+brl(r.des)+' · outros '+brl(outros))+
+ U.kpi('Sua mão de obra',brl(r.mo),'',r.h?(+cfg.hora?r.h+' h × '+brl(+cfg.hora):'Defina o valor da hora'):'Informe as horas')+
+ (p.p>0&&!faltas.length?U.kpi('Saldo da empresa',brl(r.luc),r.luc<0?'neg':'pos','Venda '+brl(+p.p))+U.kpi('Margem',Math.round(r.marg)+'%',r.marg<(+cfg.marg||0)?'neg':''):
+ U.kpi('Saldo e margem','—','',faltas.length?'Faltam preços no estoque':'Preço a combinar'));
+}
+function validarCustos(){
+ var lista=['grmv','grh','grd','gro'];
+ return lista.every(function(id){
+  var el=$(id),s=el.value.trim();
+  if(s&&!/^\d+(?:[.,]\d{1,2})?$/.test(s)){$('grm').textContent='Confira o campo. Use zero ou um número positivo com até duas casas decimais.';el.focus();return false}
+  return true;
+ });
+}
+document.addEventListener('input',function(e){
+ if(!RS||!['grmv','grh','grd','gro','grt','grest'].includes(e.target.id))return;
+ rLer();$('grm').textContent='';
+ var p=catalogo().find(function(x){return nrm2(x.n)===nrm2(RS.nome)})||{p:0};
+ $('rprev').innerHTML=prevCustos(RS,p);
+});
 function rForm(){
  var c=RS,p=catalogo().filter(function(x){return nrm2(x.n)===nrm2(c.nome)})[0]||{p:0},r=calc(c,+p.p||0),cfg=gesCfg(),pr=(G.est||[]);
  var mats=(c.mats||[]).map(function(m,i){var q=prod(m.p);return '<div class="gsi"><div class="tx"><b>'+esc(q?q.nome:'Produto apagado')+'</b><small>'+U.fq(m.q,q&&q.un)+(q&&cu(q)?' · '+brl(U.n2((+m.q||0)*cu(q))):'')+'</small></div><div class="ac"><button data-a="rmm" data-i="'+i+'">Tirar</button></div></div>'}).join('');
@@ -3004,7 +3113,7 @@ function rForm(){
  '<div class="g2"><div><label>Horas de trabalho</label><input id="grh" inputmode="decimal" value="'+(c.h?String(c.h).replace('.',','):'')+'" placeholder="Ex.: 2,5"></div><div><label>Deslocamento (R$)</label><input id="grd" inputmode="decimal" value="'+(c.desl?String(c.desl).replace('.',','):'')+'"></div></div>'+
  '<div class="g2"><div><label>Outros custos (R$)</label><input id="gro" inputmode="decimal" value="'+(c.out?String(c.out).replace('.',','):'')+'"></div><div><label>Taxa de cartão</label><select id="grt">'+U.opt([['','Sem taxa (Pix)'],['debito','Débito'],['cred','Crédito à vista'],['parc','Crédito parcelado']],c.tx||'')+'</select></div></div>'+
  '<label class="gsck" style="margin-top:6px"><input type="checkbox" id="grest"'+(c.est?' checked':'')+'>Valores são estimativa inicial</label>'+
- '<div class="gsk" style="margin-top:4px">'+U.kpi('Custo total',brl(r.custo),'','materiais '+brl(r.mat)+' · deslocamento '+brl(r.des)+(r.taxa+r.imp+r.desg+r.desp+r.out>0?' · outros '+brl(U.n2(r.taxa+r.imp+r.desg+r.desp+r.out)):''))+U.kpi('Sua mão de obra',brl(r.mo),'',r.h?String(r.h).replace('.',',')+' h × '+brl(+cfg.hora||0):'informe as horas')+U.kpi('Saldo da empresa',brl(r.luc),r.luc<0?'neg':'pos','venda '+brl(+p.p||0)+' menos o custo total')+U.kpi('Margem',Math.round(r.marg)+'%',(+cfg.marg>0&&r.marg<+cfg.marg)?'neg':'')+'</div>'+
+ '<div class="gsk" id="rprev" aria-live="polite">'+prevCustos(c,p)+'</div>'+
  '<div><label>Checklist do serviço (um passo por linha)</label><textarea id="grc" rows="6">'+esc((c.chk&&c.chk.length?c.chk:chkPadrao(c.nome,p.c||'')).join('\n'))+'</textarea></div>'+
  '<div class="bt"><button class="cta" data-a="rs" style="margin:0">Salvar</button><button class="sec" data-a="rx">Fechar</button></div><div class="msg" id="grm"></div></div>';
 }
@@ -3092,7 +3201,7 @@ document.addEventListener('change',function(e){
  var k=e.target.closest&&e.target.closest('#gsov [data-k]');if(k&&OS){OS.os.chk[k.dataset.k]=k.checked;osLer();osSalvar().then(osRender);return}
  if(e.target.id==='grmp')unSel();
 });
-document.addEventListener('input',function(e){if(e.target.id==='gsrq'){RQ=e.target.value;var p=e.target.selectionStart;U.render();var n=$('gsrq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
+document.addEventListener('input',function(e){if(e.target.id==='gsrq'){if(RS)rLer();RQ=e.target.value;var p=e.target.selectionStart;U.render();var n=$('gsrq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
 /* botão OS nos cartões */
 function osBtn(id){var a=document.createElement('button');a.type='button';a.className='v2os';a.dataset.os=id;a.textContent='Ordem de serviço';return a}
 function osBotoes(){
@@ -3115,9 +3224,9 @@ window.gesClique=function(a,id,b){
  else if(a==='lcc'){var t=window.__gsLista||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){U.toast('Lista copiada.')}).catch(function(){prompt('Copie a lista:',t)})}
  else if(a==='re'){var n=b.dataset.n,c=svcDe(n);var sug=!c&&sugestaoMat(catalogo().find(function(p){return p.n===n}));RS=c?JSON.parse(JSON.stringify(c)):{nome:n,mats:[],matv:sug?sug.v:0,est:!!sug};if(!RS.mats)RS.mats=[];U.render();$('gsform').scrollIntoView({block:'start'});unSel()}
  else if(a==='rx'){RS=null;U.render()}
- else if(a==='rma'){rLer();var pid=$('grmp').value,p2=prod(pid),q=U.nv($('grmq').value),qq=p2?conv(q,$('grmu').value,p2.un):null;if(!p2||!(q>0)||qq==null){$('grm').textContent='Escolha o produto e a quantidade.';return}if(!RS.id&&!RS.mats.length&&RS.est){var ref=sugestaoMat(catalogo().find(function(p){return p.n===RS.nome}));if(ref&&RS.matv===ref.v)RS.matv=0}RS.mats.push({p:pid,q:U.n2(qq*1000)/1000});U.render();unSel()}
- else if(a==='rmm'){rLer();RS.mats.splice(+b.dataset.i,1);U.render();unSel()}
- else if(a==='rs'){if(!/^\d*(?:[,.]\d{1,2})?$/.test($('grmv').value.trim())){$('grm').textContent='Confira o valor dos materiais.';return}rLer();var o=Object.assign({},RS,{tipo:'svcc',id:RS.id||('sc'+Date.now())});RS=null;U.put(o).then(function(){U.toast('Custos salvos.');try{totais()}catch(e){}})}
+ else if(a==='rma'){if(!validarCustos())return;rLer();var pid=$('grmp').value,p2=prod(pid),q=U.nv($('grmq').value),qq=p2?conv(q,$('grmu').value,p2.un):null;if(!p2||!(q>0)||qq==null){$('grm').textContent='Escolha o produto e a quantidade.';return}if(!RS.id&&!RS.mats.length&&RS.est){var ref=sugestaoMat(catalogo().find(function(p){return p.n===RS.nome}));if(ref&&RS.matv===ref.v)RS.matv=0}RS.mats.push({p:pid,q:U.n2(qq*1000)/1000});U.render();unSel()}
+ else if(a==='rmm'){if(!validarCustos())return;rLer();RS.mats.splice(+b.dataset.i,1);U.render();unSel()}
+ else if(a==='rs'){if(!validarCustos())return;rLer();var o=Object.assign({},RS,{tipo:'svcc',id:RS.id||('sc'+Date.now())});RS=null;U.put(o).then(function(ok){if(ok!==false)U.toast('Custos salvos.');try{totais()}catch(e){}})}
  else if(_gc)_gc(a,id,b);
 };
 U.render();
