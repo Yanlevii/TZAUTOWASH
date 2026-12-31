@@ -1064,6 +1064,64 @@ function lsSet(a){try{localStorage.setItem('orc_hist',JSON.stringify(a));return 
 function prox(){var m=0;ORC.forEach(function(o){var n=parseInt(o.num,10);if(n>m)m=n});return ('00'+(m+1)).slice(-Math.max(3,String(m+1).length))}
 function proxNum(){if(!CUR&&!numEd)$('num').value=prox()}
 function setEd(){$('edst').textContent=CUR?'Editando orçamento Nº '+$('num').value:'Novo orçamento';var b=$('odel');if(b){b.hidden=!(CUR&&find(CUR.id));b.classList.remove('ok');b.textContent='Excluir este orçamento'}}
+/* A véspera é o dia anterior ao início do atendimento em Fortaleza. */
+const calendarioTZ = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'});
+function amanhaTZ(){return calendarioTZ.format(Date.now()+86400000)}
+function telAgendaTZ(t){
+ var d=String(t||'').replace(/\D/g,'').replace(/^0(?=\d{10,11}$)/,'').replace(/^55(?=\d{10,11}$)/,'');
+ return /^\d{10,11}$/.test(d)?d:'';
+}
+function lembreteTZ(o,dia){
+ if(!o||o.agd!==dia||!['Agendado','Confirmado'].includes(o.status))return '';
+ var nome=String(o.cli||'').trim().split(/\s+/)[0];
+ if(!nome||/^(sem|cliente|não|nao)$/i.test(nome))nome='';
+ var data=dia.slice(8)+'/'+dia.slice(5,7);
+ var hora=/^([01]?\d|2[0-3]):[0-5]\d$/.test(o.agh)?o.agh:'';
+ return 'Oi'+(nome?', '+nome:'')+'! Tudo bem? Aqui é da TZ Auto Wash. 😊\n\n'+
+   'Passando para lembrar do seu atendimento de amanhã, '+data+(hora?', às '+hora:'')+'.\n'+
+   (hora?'Pode confirmar se está tudo certo para esse horário?':'Pode confirmar se amanhã está tudo certo e me dizer qual horário fica melhor para você?');
+}
+function linkAgendaTZ(t,id){
+ var d=telAgendaTZ(t);
+ if(!d)return null;
+ var dia=amanhaTZ(),o,lista=[];
+ if(id){
+   o=find(id);
+   if(!o||telAgendaTZ(o.tel)!==d)return null;
+ }else{
+   lista=ORC.filter(x=>x.agd===dia&&telAgendaTZ(x.tel)===d&&lembreteTZ(x,dia));
+   if(lista.length===1)o=lista[0];
+
+ }
+ var msg=lembreteTZ(o,dia);
+ if(lista.length>1)msg='Oi! Tudo bem? Aqui é da TZ Auto Wash. 😊\n\nPassando para lembrar dos seus atendimentos de amanhã, '+dia.slice(8)+'/'+dia.slice(5,7)+'. Pode confirmar os atendimentos, por favor?';
+ return {d:d,url:'https://wa.me/55'+d+(msg?'?text='+encodeURIComponent(msg):''),lembrete:!!msg};
+}
+function botaoAgendaTZ(t,id,classe,soLembrete){
+ var info=linkAgendaTZ(t,id);
+ if(!info||soLembrete&&!info.lembrete)return '';
+ var texto=info.lembrete?(id?'Lembrar':'Lembrar no WhatsApp'):'WhatsApp';
+ return '<a class="'+classe+'" data-tz-tel="'+info.d+'" data-tz-ag="'+esc(id||'')+'" href="'+esc(info.url)+'" target="_blank" rel="noopener"><span>'+texto+'</span></a>';
+}
+/* Revalida na volta ao painel e no toque, inclusive após meia-noite ou remarcação. */
+function atualizarZapTZ(a){
+ var info=linkAgendaTZ(a.dataset.tzTel,a.dataset.tzAg);
+ if(!info){a.removeAttribute('href');return false}
+ a.href=info.url;
+ var rotulo=info.lembrete?(a.dataset.tzAg?'Lembrar':'Lembrar no WhatsApp'):'WhatsApp';
+ var span=a.querySelector('span');
+ if(span&&span.textContent!==rotulo)span.textContent=rotulo;
+ a.title=info.lembrete?'Lembrar e pedir confirmação para amanhã':'Abrir conversa no WhatsApp';
+ a.setAttribute('aria-label',a.title+(a.dataset.tzNome?' • '+a.dataset.tzNome:''));
+ return true;
+}
+document.addEventListener('click',function(e){
+ var a=e.target.closest('a[data-tz-tel]');
+ if(a&&!atualizarZapTZ(a)){e.preventDefault();alert('O contato mudou. Abra a ficha atualizada antes de continuar.')}
+},true);
+function atualizarAtalhosTZ(){document.querySelectorAll('a[data-tz-tel]').forEach(atualizarZapTZ)}
+window.addEventListener('focus',atualizarAtalhosTZ);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)atualizarAtalhosTZ()});
 function find(id){for(var i=0;i<ORC.length;i++)if(ORC[i].id===id)return ORC[i];return null}
 $('num').oninput=function(){numEd=true};
 function cents(v){var n=Number(v);return Number.isFinite(n)?Math.round(n*100):0}
@@ -2199,7 +2257,7 @@ function listaCli(){
   m.fech=m.orcs.filter(function(o){return FECH.indexOf(o.status)>-1}).reduce(function(t,o){return t+(valorInt(o))},0);
   m.ult=m.orcs.map(function(o){return o.agd||o.dt||''}).sort().pop()||'';return m});
 }
-function waLink(t){var d=dig(t);return 'https://wa.me/55'+d}
+
 window.renderCli=function(){
  var q=norm($('kq').value),L=listaCli().filter(function(m){return !q||norm([m.nome,m.tel,dig(m.tel),m.veis.join(' ')].join(' ')).indexOf(q)>-1})
   .sort(function(a,b){return (b.ult||'').localeCompare(a.ult||'')||norm(a.nome).localeCompare(norm(b.nome))});
@@ -2209,7 +2267,7 @@ window.renderCli=function(){
   '<small>'+esc([m.tel,m.veis.join(', ')].filter(Boolean).join(' · '))+'</small>'+
   (m.orcs.length?'<small>Fechado: '+brl(m.fech)+(m.ult?' · último: '+esc(fd(m.ult)):'')+'</small>':'')+
   (m.c&&m.c.obs?'<small>'+esc(m.c.obs)+'</small>':'')+
-  '<div class="ka"><a href="'+waLink(m.tel)+'" target="_blank" rel="noopener">WhatsApp</a><button data-kn="'+esc(m.k)+'">Novo orçamento</button>'+(m.orcs.length?'<button data-kh="'+esc(m.k)+'">Ver orçamentos</button>':'')+'<button data-ke="'+esc(m.k)+'">Editar</button></div></div>'}).join('')
+  '<div class="ka">'+botaoAgendaTZ(m.tel,'','',false)+'<button data-kn="'+esc(m.k)+'">Novo orçamento</button>'+(m.orcs.length?'<button data-kh="'+esc(m.k)+'">Ver orçamentos</button>':'')+'<button data-ke="'+esc(m.k)+'">Editar</button></div></div>'}).join('')
   :'<div class="empty">'+(q?'Nenhum cliente encontrado.':'Nenhum cliente ainda. Ao salvar um orçamento com telefone, o cliente entra aqui.')+'</div>';
 };
 function achar(k){return listaCli().filter(function(m){return m.k===k})[0]}
@@ -2537,11 +2595,12 @@ $('hl').addEventListener('click',function(ev){
 });
 
 /* Botão de WhatsApp do cliente na agenda e no Histórico */
-function waUrl(t){var d=String(t||'').replace(/\D/g,'');if(d.length<10)return '';if(!(d.indexOf('55')===0&&d.length>11))d='55'+d;return 'https://wa.me/'+d}
-function waBtn(o){var u=waUrl(o&&o.tel);if(!u)return null;var a=document.createElement('a');a.className='v2wa';a.href=u;a.target='_blank';a.rel='noopener';
- a.setAttribute('aria-label','Abrir conversa no WhatsApp: '+(o.cli||'cliente'));a.title='WhatsApp';
- a.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>WhatsApp';
- return a}
+function waBtn(o){
+ if(!o||!telAgendaTZ(o.tel))return null;
+ var a=document.createElement('a');a.className='v2wa';a.target='_blank';a.rel='noopener';
+ a.dataset.tzTel=telAgendaTZ(o.tel);a.dataset.tzAg=o.id;a.dataset.tzNome=o.cli||'cliente';
+ a.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg><span>WhatsApp</span>';
+ return atualizarZapTZ(a)?a:null}
 function porId(id){return ORC.filter(function(x){return x.id===id})[0]}
 function waBotoes(){
  [].forEach.call(document.querySelectorAll('#agwd .agw-card'),function(c){var b=c.querySelector('[data-ag]'),ac=c.querySelector('.agw-ac');if(!b||!ac||ac.querySelector('.v2wa'))return;var a=waBtn(porId(b.dataset.ag));if(a)ac.insertBefore(a,ac.children[1]||null)});
@@ -2756,7 +2815,7 @@ function proximos(){
  var hj=iso(Date.now()),l=ORC.filter(function(o){return (o.status==='Agendado'||o.status==='Confirmado'||o.status==='Em execução')&&o.agd&&(o.agf||o.agd)>=hj})
   .sort(function(a,b){return (a.agd+(a.agh||'99'))<(b.agd+(b.agh||'99'))?-1:1}).slice(0,6);
  if(!l.length)return '<div class="gsemp">Nenhum agendamento pela frente.</div>';
- return l.map(function(o){return '<div class="gsi"><div class="tx"><b>'+fdia(o.agd,o.agh)+'</b><small>'+resumo(o).replace('<small>',' · ').replace('</small>','')+'</small></div><span class="gsbad '+(o.status==='Confirmado'?'c':'a')+'">'+(o.status==='Agendado'?'Pré-confirmado':esc(o.status))+'</span><div class="ac"><button data-a="ab" data-id="'+o.id+'">Abrir</button></div></div>'}).join('');
+ return l.map(function(o){return '<div class="gsi"><div class="tx"><b>'+fdia(o.agd,o.agh)+'</b><small>'+resumo(o).replace('<small>',' · ').replace('</small>','')+'</small></div><span class="gsbad '+(o.status==='Confirmado'?'c':'a')+'">'+(o.status==='Agendado'?'Pré-confirmado':esc(o.status))+'</span><div class="ac">'+botaoAgendaTZ(o.tel,o.id,'v2wa',true)+'<button data-a="ab" data-id="'+o.id+'">Abrir</button></div></div>'}).join('');
 }
 function conflitos(){
  var l=ORC.filter(function(o){return o.agd&&o.agh&&['Agendado','Confirmado','Em execução'].indexOf(o.status)>-1&&o.agd>=iso(Date.now())}),r=[];
@@ -2769,7 +2828,7 @@ function alertas(ar){
  if(venc.length){n++;h+='<div class="gsi al r"><div class="tx"><b>'+venc.length+(venc.length===1?' pagamento atrasado':' pagamentos atrasados')+'</b><small>'+brl(venc.reduce(function(a,x){return a+x.valor},0))+' de serviços feitos há mais de 3 dias</small></div><div class="ac"><button data-a="fr">Ver</button></div></div>'}
  var ap=aPagar().filter(function(f){return (f.venc||f.dt)<=iso(Date.now()+3*864e5)});
  if(ap.length){n++;h+='<div class="gsi al r"><div class="tx"><b>'+ap.length+(ap.length===1?' conta a pagar':' contas a pagar')+' até '+fd(iso(Date.now()+3*864e5)).slice(0,5)+'</b><small>'+brl(ap.reduce(function(a,f){return a+(+f.valor||0)},0))+'</small></div><div class="ac"><button data-a="fr">Ver</button></div></div>'}
- ORC.forEach(function(o){if(o.status==='Agendado'&&(o.agd===hj||o.agd===am)){n++;h+='<div class="gsi al"><div class="tx"><b>Confirmar '+esc(o.cli||'cliente')+'</b><small>'+fdia(o.agd,o.agh)+' ainda está pré-confirmado</small></div><div class="ac"><button data-a="ab" data-id="'+o.id+'">Abrir</button></div></div>'}});
+ ORC.forEach(function(o){if(o.status==='Agendado'&&(o.agd===hj||o.agd===am)){n++;h+='<div class="gsi al"><div class="tx"><b>Confirmar '+esc(o.cli||'cliente')+'</b><small>'+fdia(o.agd,o.agh)+' ainda está pré-confirmado</small></div><div class="ac">'+botaoAgendaTZ(o.tel,o.id,'v2wa',true)+'<button data-a="ab" data-id="'+o.id+'">Abrir</button></div></div>'}});
  (window.gesConflitosX||conflitos)().forEach(function(c){n++;h+='<div class="gsi al r"><div class="tx"><b>Dois serviços no mesmo horário</b><small>'+fdia(c[0].agd,c[0].agh)+': '+esc(c[0].cli||'?')+' e '+esc(c[1].cli||'?')+'</small></div><div class="ac"><button data-a="ab" data-id="'+c[0].id+'">Abrir</button></div></div>'});
  (G.est||[]).forEach(function(p){if(+p.min>0&&(+p.qtd||0)<=+p.min){n++;h+='<div class="gsi al"><div class="tx"><b>Repor '+esc(p.nome)+'</b><small>Tem '+fq(p.qtd,p.un)+', mínimo '+fq(p.min,p.un)+'</small></div><div class="ac"><button data-a="ve">Ver</button></div></div>'}});
  if(window.gesAlertasExtra)h+=window.gesAlertasExtra();
@@ -3329,7 +3388,7 @@ function cartao(o){
  var it=(o.itens||[]).map(function(x){return x.n}).join(', '),cf=ATV.indexOf(o.status)>-1?conflitosDe(o):[];
  var ini=String(o.cli||'?').trim().split(/\s+/).slice(0,2).map(function(p){return p.charAt(0)}).join('').toUpperCase();
  return '<div class="gsi wrap agc st'+(COR[o.status]||'o')+'"><span class="agav" aria-hidden="true">'+esc(ini)+'</span><div class="tx"><b>'+esc(o.cli||'Sem nome')+'</b><small>'+(o.agh?'<em class="agh">'+esc(o.agh)+'</em> · ':'')+(o.vei?esc(o.vei)+' · ':'')+esc(it||'')+(o.agf&&o.agf>o.agd?' · até '+fd(o.agf).slice(0,5):'')+'</small>'+(repasseValor(o)?'<small>'+esc(repasseCartao(o))+'</small>':'')+(cf.length?'<small style="color:#ff9c8a">Mesmo horário que '+esc(cf.map(function(x){return x.cli||'?'}).join(', '))+'</small>':'')+'<div class="agtg">'+badge(o)+'</div></div><span class="agvl">'+brl(valorInt(o))+'</span>'+
- '<div class="ac"><button data-ag2="ab" data-id="'+o.id+'">Abrir</button><button data-ag2="rm" data-id="'+o.id+'">Remarcar</button>'+(ATV.indexOf(o.status)>-1||o.status==='Executado'?'<button data-os="'+o.id+'">OS</button>':'')+(o.tel&&String(o.tel).replace(/\D/g,'').length>=10?'<a class="v2wa" href="https://wa.me/55'+String(o.tel).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(o.cli||'cliente')+'">WhatsApp</a>':'')+'</div></div>';
+ '<div class="ac"><button data-ag2="ab" data-id="'+o.id+'">Abrir</button><button data-ag2="rm" data-id="'+o.id+'">Remarcar</button>'+(ATV.indexOf(o.status)>-1||o.status==='Executado'?'<button data-os="'+o.id+'">OS</button>':'')+botaoAgendaTZ(o.tel,o.id,'v2wa',false)+'</div></div>';
 }
 function vDia(){
  var l=doDia(DIA),t=l.reduce(function(a,o){return a+(o.status!=='Aguardando autorização'&&o.status!=='Enviado'?valorInt(o):0)},0);
@@ -3632,7 +3691,7 @@ function fRender(){
  var cr=creditos(d),ind=cr.ind.map(function(x){return nomeDe(x)||x});
  var h='<div class="gsovb"><div class="gsovh"><b>'+esc(nome)+'</b><button class="btn sm" data-fxa="x">Fechar</button></div>';
  h+='<div class="note" style="text-align:left;margin:0 0 10px">'+esc(c.tel||(os[0]&&os[0].tel)||d)+((c.veis&&c.veis.length)?' · '+esc(c.veis.join(', ')):'')+'</div>';
- h+='<div class="gsadd"><a class="sec v2wa gsbig" href="'+wa(d)+'" target="_blank" rel="noopener">WhatsApp</a><button class="sec" data-fxa="novo">Novo orçamento</button></div>';
+ h+='<div class="gsadd">'+botaoAgendaTZ(d,'','sec v2wa gsbig',false)+'<button class="sec" data-fxa="novo">Novo orçamento</button></div>';
  h+='<div class="gsk">'+U.kpi('Serviços feitos',String(feitos.length),'',brl(U.n2(tot)))+U.kpi('Já pagou',brl(U.n2(pago)),'pos')+U.kpi('Falta pagar',brl(U.n2(pend)),pend>0?'neg':'')+'</div>';
  h+='<label class="gsovt">Como chegou</label><div class="g2"><select id="fxo"><option value="">Não sei</option>'+U.opt(ORIG,c.origem||'')+'</select><input id="fxi" placeholder="Indicado por (nome ou telefone)" value="'+esc(c.indic||'')+'"></div>'+
   '<button class="btn sm" data-fxa="sorig" style="margin-top:8px">Salvar origem</button>';
