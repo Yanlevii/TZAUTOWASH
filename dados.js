@@ -750,3 +750,29 @@ const RISCOS = [
   ['Risco no verniz', 'A avaliação define o limite', 'O Polimento Técnico pode corrigir, conforme a espessura do verniz medida antes. A prioridade é preservar a pintura original, por isso a correção não é garantida.', 58, false],
   ['Passou do verniz', 'O polimento não resolve', 'Quando o risco chega à base, ao primer ou à chapa, o defeito exige repintura e não está incluso nos polimentos.', 150, true],
 ];
+
+/* Regras de um único atendimento. Valores continuam no catálogo. */
+function tzCobertura(id,lista){
+  const extras={
+    'tz-protection':['polimento-tecnico','polimento-comercial'],
+    'polimento-tecnico':['polimento-comercial'],
+    'moto-polimento-tecnico':['moto-polimento-comercial'],
+    'combo-full-protection':['combo-ppf-plus','combo-ceramic'],
+    'ppf-farol-par':['ppf-farol-un']
+  };
+  const ids=new Set([...(lista||[]),...(extras[id]||[])]);
+  if(ids.has('ppf-kit-basico')) ids.add('tz-protecao-portas');
+  return [...ids];
+}
+function tzAlternativas(a,b){
+  return a!==b && [
+    ['tz-manutencao','tz-detail','tz-detail-premium'],
+    ['moto-manutencao','moto-detail','moto-premium'],
+    ['farol-express','farol-completa'],
+    ['hig-tecido-com','hig-tecido-sem'],
+    ['pelicula-completo','pelicula-completo-grande']
+  ].some(g=>g.includes(a)&&g.includes(b));
+}
+function tzPorteOk(id,tipo){
+  return !(id==='pelicula-completo' && tipo==='cam' || id==='pelicula-completo-grande' && tipo==='hs');
+}

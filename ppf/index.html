@@ -555,7 +555,7 @@
   <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261231c"></script>
+<script src="dados.js?v=20261231f"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -682,6 +682,7 @@ function linhaDoTipo(item, tipo) {
   return item.linhas.find(l => (ROTULOS_TIPO[tipo] || []).includes(l[0])) || null;
 }
 function valorItem(item, tipo) {
+  if (!item || !tzPorteOk(item.id,tipo)) return null;
   const l = linhaDoTipo(item, tipo);
   if (!l) return null;
   const [rot, preco, promo, cond] = l;
@@ -1367,8 +1368,18 @@ function montarPagina() {
   }
   $('faq').innerHTML = PERGUNTAS.filter(q => (q[2] !== 'natal' || natal) && faqNaPagina(q[0]))
     .map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
+  const principalAnterior=$('servico').value;
   montarSelect();
+  if (principalAnterior && !$('servico').value){
+    const opcoes=[...$('servico').options].map(o=>o.value);
+    $('servico').value=MAIS.find(id=>opcoes.includes(id))||'';
+  }
+  const assinaturaAntes=ultimoPedido;
   atualizarTudo();
+  if(prontoOrc && assinaturaAntes && assinaturaAntes!==assinaturaOrc()){
+    revisaoOrc='O catálogo mudou. Confira os itens e o total atualizado.';
+    atualizarResumo();guardarOrc();
+  }
   observarSecoes();
   prepararEntradas();
 }
@@ -1376,12 +1387,17 @@ function montarPagina() {
 /* Formulário de orçamento (simulador): um serviço principal, outros serviços somados, adicionais,
    pacotes promocionais, ofertas de Natal e parcelamento. Tudo sai do catálogo (dados.js) e dos pacotes do painel. */
 const chaveOrc = 'tz.orcamento.v2';
+let revisaoOrc='', ultimoPedido=null;
+function assinaturaOrc(){
+  const lista=selecionados(), c=calcular(tipoAtual(),lista);
+  return JSON.stringify([lista.map(x=>[x.item.id,x.q,x.v.completo]),c.total,c.minimo,c.brinde]);
+}
 let prontoOrc = false, ultimoTipo = '', quantidades = {};
 const quantificavel = it => grupo(it.cat)==='res' || /^(ppf-(porta|paralama|retrovisor|farol-un|farol-fume)|hig-banco|polimento-localizado|lixamento(-polimento)?-peca|pelicula-vidro)$/.test(it.id);
 function ajustarQuantidade(id,delta) {
   const linha = selecionados().find(x=>x.item.id===id);
   if (!linha || !quantificavel(linha.item)) return;
-  quantidades[id] = Math.min(99,Math.max(1,linha.q+delta));
+  quantidades[id] = Math.min(id==='ppf-farol-un'?2:99,Math.max(1,linha.q+delta));
   atualizarTudo();
 }
 function guardarOrc(){
@@ -1391,14 +1407,14 @@ function guardarOrc(){
     for(const k of ['nome','modelo','bairro','obs','codInd']) campos[k]=$(k).value;
     sessionStorage.setItem(chaveOrc,JSON.stringify({tipo:tipoAtual(),id:$('servico').value,mais:MAIS,
       ads:selecionados().filter(x=>x.papel==='ad').map(x=>x.item.id),q:quantidades,parc:PARC,pac:PAC,
-      quando:QUANDO,campos,local:document.querySelector('input[name="local"]:checked')?.value}));
+      assinatura:assinaturaOrc(),aviso:revisaoOrc,quando:QUANDO,campos,local:document.querySelector('input[name="local"]:checked')?.value}));
   } catch {}
 }
 function restaurarOrc(){
   prontoOrc=true;
   let d;
   try { d=JSON.parse(sessionStorage.getItem(chaveOrc)); } catch { return; }
-  if(d?.tipo===''){ $('form').reset(); $('servico').value=''; MAIS=[]; MARCAR=new Set(); PAC=null; PARC=1; QUANDO.dia=QUANDO.turno=''; montarSelect(); atualizarTudo(); return; }
+  if(d?.tipo===''){ revisaoOrc=''; $('form').reset(); $('servico').value=''; MAIS=[]; MARCAR=new Set(); PAC=null; PARC=1; QUANDO.dia=QUANDO.turno=''; montarSelect(); atualizarTudo(); return; }
   if(!d || !Object.hasOwn(TIPOS,d.tipo) || !Array.isArray(d.mais) || !Array.isArray(d.ads)) return;
   document.querySelector('input[name="tipo"][value="'+d.tipo+'"]').checked=true;
   const destino=document.querySelector(d.local==='espaco' && d.tipo!=='res'?'input[name="local"][value="espaco"]':'input[name="local"][value="casa"]');
@@ -1408,6 +1424,11 @@ function restaurarOrc(){
   for(const k of ['nome','modelo','bairro','obs','codInd']) if(typeof d.campos?.[k]==='string') $(k).value=d.campos[k].slice(0,$(k).maxLength>0?$(k).maxLength:1000);
   $('servico').value='';
   if([...$('servico').options].some(o=>o.value===d.id)) $('servico').value=d.id;
+  const possiveis=[...$('servico').options].map(o=>o.value);
+  if(d.id && !$('servico').value){
+    revisaoOrc='O serviço principal saiu do catálogo. Mantivemos as opções disponíveis. Confira o pedido.';
+    $('servico').value=[...d.mais,...d.ads].find(id=>possiveis.includes(id))||'';
+  }else revisaoOrc=typeof d.aviso==='string'?d.aviso:'';
   MAIS=d.mais.filter(id=>typeof id==='string' && Object.hasOwn(ITENS,id));
   MARCAR=new Set(d.ads);
   PARC=Number.isInteger(d.parc)&&d.parc>=1&&d.parc<=maxParcelas()?d.parc:1;
@@ -1416,6 +1437,10 @@ function restaurarOrc(){
   if(typeof d.quando?.dia==='string') QUANDO.dia=d.quando.dia;
   QUANDO.turno=['m','t'].includes(d.quando?.turno)?d.quando.turno:'';
   atualizarTudo();
+  if(d.id && d.assinatura!==assinaturaOrc() && !revisaoOrc){
+    revisaoOrc='O catálogo mudou desde sua última visita. Confira os itens, preços e brindes atualizados.';
+    atualizarResumo(); guardarOrc();
+  }
 }
 function parcelasTexto(valor,n){
   const cents=Math.round(valor*100), parte=Math.floor(cents/n), resto=cents%n;
@@ -1467,19 +1492,12 @@ function inclusosEm(item, principal) {
   const m = new Map();
   if (item.servico) {
     for (const id of item.servico.jaInclui || []) m.set(id, 'Já incluso');
-    if (natal && principal && item.servico.natal && natalVale(principal)) for (const id of item.servico.natal.inclui || []) m.set(id, 'Incluso na oferta de Natal');
+    if (natal && principal && item.servico.natal && natalVale(item)) for (const id of item.servico.natal.inclui || []) m.set(id, 'Incluso na oferta de Natal');
   }
-  const coberturas = {
-    'tz-protection':['polimento-tecnico','polimento-comercial'],
-    'polimento-tecnico':['polimento-comercial'],
-    'moto-polimento-tecnico':['moto-polimento-comercial'],
-    'ppf-farol-par':['ppf-farol-un']
-  };
-  for(const id of coberturas[item.id]||[]) m.set(id,'Já contemplado');
-  if(m.has('ppf-kit-basico')) m.set('tz-protecao-portas','Já incluso');
+  for(const id of tzCobertura(item.id,[...m.keys()])) if(!m.has(id)) m.set(id,'Já contemplado');
   return m;
 }
-const lavagem = id => ['tz-manutencao','tz-detail','tz-detail-premium','moto-manutencao','moto-detail','moto-premium'].includes(id);
+
 /* Itens já cobertos pelos serviços escolhidos (principal e somados). */
 function inclusosTodos() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
@@ -1497,7 +1515,8 @@ function limparMais() {
   const ads = (ADICIONAIS[veic(tipo)] || []);
   MAIS = [...new Set(MAIS)].filter(id => id !== principal.id && ITENS[id] && !ads.includes(id) && doVeiculo(ITENS[id], tipo) && valorItem(ITENS[id], tipo));
   MAIS = MAIS.filter(id => ![principal.id, ...MAIS].some(o => o !== id && inclusosEm(ITENS[o], principal).has(id)));
-  MAIS = MAIS.filter(id => !inclusosEm(ITENS[id],principal).has(principal.id) && !(lavagem(id)&&lavagem(principal.id)));
+  MAIS = MAIS.filter((id,i,a)=>!a.slice(0,i).some(k=>tzAlternativas(k,id)));
+  MAIS = MAIS.filter(id => !inclusosEm(ITENS[id],principal).has(principal.id) && !tzAlternativas(id,principal.id));
 }
 function montarMais() {
   const tipo = tipoAtual(), principal = ITENS[$('servico').value];
@@ -1580,8 +1599,7 @@ function calcular(tipo, sel) {
   });
   for (const a of aplicados) final += a.v.preco;
   const pacEco = comboEco + aplicados.reduce((t, a) => t + a.v.eco, 0);
-  const principal = sel[0] && sel[0].item;
-  const brinde = principal && !aplicados.some(a => a.p.itens.includes(principal.id)) && natalVale(principal) ? brindeNatal(principal) : '';
+  const brinde = sel.filter(x=>!usados.has(x.item.id)&&natalVale(x.item)).map(x=>brindeNatal(x.item)).filter(Boolean).join(' · ');
   /* minimo: soma dos valores iniciais, só quando todos os itens têm algum valor. */
   const piso=tipo==='res' && sel.length ? 150 : 0;
   return { linhas, aplicados, cheio, natalEco, pacEco, comboEco, brinde, piso, total: fechado && sel.length ? Math.max(piso,final) : null, minimo: !fechado && !semValor ? Math.max(piso,final+inicial) : 0 };
@@ -1618,6 +1636,8 @@ function montarSugestoes(c) {
   const tipo = tipoAtual(), sel = selecionados(), box = $('sugestoes');
   if (!sel.length || !c) { box.hidden = true; box.innerHTML = ''; return; }
   const ids = new Set(sel.map(x => x.item.id)), inc = inclusosTodos(), out = [];
+  const par=ofertaFarol(c);
+  if(par) out.push(`<button type="button" class="sug sug-pac" data-somar="ppf-farol-par"><span><b>Par de faróis por ${real(par.preco)}</b><small>Economize ${real(par.eco)} nas duas unidades.</small></span><em>Trocar</em></button>`);
   if(c.total && !c.aplicados.length && sel.length>1 && sel.every(x=>x.q===1)){
     const melhor=Object.values(ITENS).filter(it=>it.servico?.combo && doVeiculo(it,tipo) && !ids.has(it.id) && sel.every(x=>inclusosEm(it,it).has(x.item.id)))
       .map(it=>({it,v:valorItem(it,tipo)})).filter(x=>exato(x.v)&&x.v.numero<c.total).sort((a,b)=>a.v.numero-b.v.numero)[0];
@@ -1650,12 +1670,19 @@ function montarPe(c) {
   const valor = c.total != null ? `<small>Estimativa</small><b>${real(c.total)}</b>` : c.minimo ? `<small>A partir de</small><b>${real(c.minimo)}</b>` : '<small>Total</small><b class="pe-txt">Na avaliação</b>';
   el.innerHTML = `${valor}${eco > 0 && c.total != null ? `<em>Economia de ${real(eco)}</em>` : '<em class="pe-ver">Ver resumo</em>'}`;
 }
+function ofertaFarol(c){
+  const un=c?.linhas.find(x=>x.item.id==='ppf-farol-un'&&x.q===2&&!x.pac);
+  if (!un || !exato(un.v)) return null;
+  const par=valorItem(ITENS['ppf-farol-par'],tipoAtual());
+  if(exato(par)&&par.numero<un.v.numero*2)return {preco:par.numero,eco:un.v.numero*2-par.numero};
+  return null;
+}
 function controle(x){
   const it=x.item, lista=it.servico?.inclui||it.servico?.etapas||[];
   const info=lista.length?`<details style="margin-top:6px"><summary style="color:var(--ouro2);cursor:pointer">O que está incluso</summary><small>${lista.map(esc).join('<br>')}</small></details>`:'';
   if(!quantificavel(it))return info;
-  const btn=(d,t)=>`<button type="button" class="chip" style="min-width:40px;min-height:40px;color:var(--ouro2)" data-quant="${it.id}" data-delta="${d}" aria-label="${d>0?'Aumentar':'Diminuir'} quantidade de ${esc(it.nome)}" ${x.q+d<1||x.q+d>99?'disabled':''}>${t}</button>`;
-  return `<small>${it.id.startsWith('sofa-')?'Lugares':'Quantidade'} · ${esc(x.v.curto)} cada</small><span style="display:inline-flex;align-items:center;gap:10px;margin-top:5px">${btn(-1,'−')}${x.q}${btn(1,'+')}</span>${info}`;
+  const btn=(d,t)=>`<button type="button" class="chip" style="min-width:40px;min-height:40px;color:var(--ouro2)" data-quant="${it.id}" data-delta="${d}" aria-label="${d>0?'Aumentar':'Diminuir'} quantidade de ${esc(it.nome)}" ${x.q+d<1||x.q+d>(it.id==="ppf-farol-un"?2:99)?'disabled':''}>${t}</button>`;
+  return `<small>${it.id.startsWith('sofa-')?'Lugares':'Quantidade'} · ${esc(x.v.curto)} cada</small><span style="display:inline-flex;align-items:center;gap:10px;margin-top:5px">${btn(-1,'−')}${x.q}${btn(1,'+')}</span>${it.id==='ppf-farol-un'&&ofertaFarol(calcular(tipoAtual(),selecionados()))?'<button type="button" class="sug" data-somar="ppf-farol-par">Trocar pelo par e pagar menos</button>':''}${info}`;
 }
 function atualizarResumo() {
   const tipo = tipoAtual(), id = $('servico').value;
@@ -1689,7 +1716,7 @@ function atualizarResumo() {
       ${c.linhas[0].item.avulso ? '<p class="nota">Serviços avulsos podem sofrer ajustes conforme o deslocamento.</p>' : ''}`;
   }
   montarPe(c);
-  $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${corpo}<p class="nota">O valor final é confirmado após a avaliação das condições do serviço e do local de atendimento.</p>`;
+  $('resumo').innerHTML = `<h3>Resumo do orçamento</h3>${revisaoOrc?'<p role="alert" style="color:var(--ouro2)">'+esc(revisaoOrc)+'</p>':''}${corpo}<p class="nota">O valor final é confirmado após a avaliação das condições do serviço e do local de atendimento.</p>`;
   return c;
 }
 function atualizarTudo() {
@@ -1702,6 +1729,7 @@ function atualizarTudo() {
   montarPagamento(c && c.total, c);
   contarOrc();
   montarQuando();
+  ultimoPedido=assinaturaOrc();
   ultimoTipo=tipoAtual();
   quantidades=Object.fromEntries(selecionados().filter(x=>x.q>1).map(x=>[x.item.id,x.q]));
   guardarOrc();
@@ -1776,6 +1804,7 @@ document.addEventListener('click', e => {
   if (b.dataset.dia) { QUANDO.dia = QUANDO.dia === b.dataset.dia ? '' : b.dataset.dia; QUANDO.turno = ''; }
   else QUANDO.turno = QUANDO.turno === b.dataset.turno ? '' : b.dataset.turno;
   montarQuando();
+  ultimoPedido=assinaturaOrc();
   ultimoTipo=tipoAtual();
   quantidades=Object.fromEntries(selecionados().filter(x=>x.q>1).map(x=>[x.item.id,x.q]));
   guardarOrc();
@@ -1896,7 +1925,7 @@ function mostrarPainel() {
 function abrirOrc(alvo) {
   verFeito(false);
   mostrarPainel();
-  const el = alvo || (tipoAtual() ? ($('servico').value ? null : $('servico')) : document.querySelector('input[name="tipo"]'));
+  const el = alvo || (revisaoOrc ? $('resumo') : null) || (tipoAtual() ? ($('servico').value ? null : $('servico')) : document.querySelector('input[name="tipo"]'));
   if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
   else $('orcRolagem').focus({ preventScroll: true });
   iniciouOrcamento();
@@ -1930,6 +1959,7 @@ const noOrc = id => $('servico').value === id || MAIS.includes(id) || !!document
 function colocarNoOrc(id) {
   const tipo = tipoAtual(), it = ITENS[id];
   if (!doVeiculo(it,tipo)) return "Escolha o tipo de atendimento correspondente.";
+  if(!tzPorteOk(id,tipo)) return 'Para este veículo, selecione a película de '+(tipo==='cam'?'SUV grande e caminhonete.':'hatch, sedan e SUV pequeno.');
   if (!valorItem(it, tipo)) return `${it.nome} não tem preço para ${tipo === 'suv' ? 'SUV' : TIPOS[tipo].toLowerCase()}.`;
   if (noOrc(id) && quantificavel(it)) { ajustarQuantidade(id,1); return ""; }
   if (noOrc(id)) return `${it.nome} já está no seu orçamento.`;
@@ -1939,8 +1969,8 @@ function colocarNoOrc(id) {
     return `Escolha primeiro o serviço principal para somar ${it.nome}.`;
   }
   if(inclusosTodos().has(id)) return it.nome+' já está contemplado no orçamento.';
-  const outra=lavagem(id) && [principal,...MAIS].find(lavagem);
-  if(outra && !confirm('Substituir '+ITENS[outra].nome+' por '+it.nome+' neste veículo?')) return 'Lavagem anterior mantida.';
+  const outra=[principal,...MAIS].find(k=>tzAlternativas(k,id));
+  if(outra && !confirm('Substituir '+ITENS[outra].nome+' por '+it.nome+' neste veículo?')) return 'Serviço anterior mantido.';
   if(outra && outra!==principal) MAIS=MAIS.filter(i=>i!==outra);
   if ((outra===principal || inclusosEm(it,it).has(principal)) && [...$('servico').options].some(o => o.value === id)) {
     const antes = ITENS[principal].nome;
@@ -2026,7 +2056,7 @@ function ligarFormulario() {
   $('limparPedido').addEventListener('click',()=>{
     if(!confirm('Limpar os itens e os dados deste orçamento em andamento?'))return;
     $('form').reset(); $('servico').value=''; MAIS=[]; MARCAR=new Set(); PAC=null; PARC=1;
-    PENDENTES=[]; quantidades={}; QUANDO.dia=QUANDO.turno='';
+    revisaoOrc=''; PENDENTES=[]; quantidades={}; QUANDO.dia=QUANDO.turno='';
     document.querySelector('input[name="local"]:checked').dispatchEvent(new Event('change'));
     avisoOrc(''); montarSelect(); atualizarTudo(); abrirOrc();
   });
@@ -2041,7 +2071,18 @@ function ligarFormulario() {
     if(ultimoTipo && veic(ultimoTipo)!==veic(r.value) && itensNoOrc() && !confirm('Trocar o atendimento e retirar os itens atuais?')){
       document.querySelector('input[name="tipo"][value="'+ultimoTipo+'"]').checked=true; PENDENTES=[];return;
     }
-    avisoOrc(''); montarSelect(); atualizarTudo(); aplicarPendentes(); iniciouOrcamento(); });
+    const anterior=$('servico').value;
+    const mesmoGrupo=ultimoTipo&&veic(ultimoTipo)===veic(r.value);
+    const perdePelicula=mesmoGrupo && [anterior,...MAIS].some(id=>!tzPorteOk(id,r.value));
+    if(perdePelicula&&!confirm('A película escolhida não serve para este porte. Retirar essa película e manter os demais serviços?')){
+      document.querySelector('input[name="tipo"][value="'+ultimoTipo+'"]').checked=true;return;
+    }
+    avisoOrc(''); montarSelect();
+    if(mesmoGrupo&&anterior&&!$('servico').value){
+      const ids=[...$('servico').options].map(o=>o.value);
+      $('servico').value=MAIS.find(id=>ids.includes(id))||'';
+    }
+    atualizarTudo(); aplicarPendentes(); iniciouOrcamento(); });
   $('servico').addEventListener('change', () => { atualizarTudo(); iniciouOrcamento(); });
   $('servicoMais').addEventListener('change', e => { if (e.target.value) { avisoOrc(colocarNoOrc(e.target.value)); e.target.value=''; } });
   $('listaAdicionais').addEventListener('change', atualizarTudo);
@@ -2079,6 +2120,14 @@ function ligarFormulario() {
   $('form').addEventListener('submit', e => {
     e.preventDefault();
     const tipo = tipoAtual(), sel = $('servico').value !== 'ajuda' ? selecionados() : [], c = sel.length ? calcular(tipo, sel) : null;
+    if(natal!==natalLigado()){ montarPagina(); revisaoOrc='A campanha mudou. Confira os novos valores antes de enviar.'; atualizarTudo(); abrirOrc($('resumo')); return; }
+    if(revisaoOrc && !confirm(revisaoOrc+' Deseja continuar com este orçamento?')){ abrirOrc($('resumo')); return; }
+    revisaoOrc='';atualizarResumo();guardarOrc();
+    const par=ofertaFarol(c);
+    if(par && confirm('O par custa '+real(par.preco)+'. Trocar as duas unidades e economizar '+real(par.eco)+'?')){ colocarNoOrc('ppf-farol-par'); abrirOrc($('resumo'));return; }
+    if(sel.some((x,i)=>!tzPorteOk(x.item.id,tipo)||sel.some((y,j)=>i!==j&&(x.item.id===y.item.id||tzAlternativas(x.item.id,y.item.id)||inclusosEm(y.item,sel[0].item).has(x.item.id))))){
+      avisoOrc('Confira os serviços incompatíveis ou já inclusos no pedido.'); atualizarTudo(); abrirOrc($('resumo'));return;
+    }
     medir('Lead', { content_name: sel.length ? sel[0].item.nome : 'Ajuda para escolher', content_ids: sel.map(x => x.item.id), num_items: sel.length, currency: 'BRL', value: c && c.total != null ? c.total : 0 });
     const url = zap(mensagem());
     const janela = window.open(url, '_blank');
@@ -2200,7 +2249,7 @@ function precoNormal(id, tipo) {
   return l && typeof l[1] === 'number' ? l[1] : null;
 }
 function valoresPacote(p, tipo) {
-  if (!tipo || p.preco[tipo] == null) return null;
+  if (!tipo || p.preco[tipo] == null || p.itens.some((id,i)=>!tzPorteOk(id,tipo)||p.itens.slice(0,i).some(k=>tzAlternativas(id,k)))) return null;
   let soma = 0;
   for (const id of p.itens) {
     const v = precoNormal(id, tipo);
