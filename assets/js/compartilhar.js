@@ -11,7 +11,7 @@
   var SITE = 'tzautowash.com.br';
   var OURO = '#d8b062', OURO2 = '#f2d79b', OURO3 = '#a98337', TXT = '#f4f2ee', MUT = '#b3aea5';
   var FT = "'Barlow Condensed', 'Arial Narrow', sans-serif", FI = "Inter, system-ui, sans-serif";
-  var FORMATOS = { story: { w: 1080, h: 1920, nome: 'Story' }, post: { w: 1080, h: 1350, nome: 'Conversa e post' } };
+  var FORMATOS = { story: { w: 1080, h: 1920, nome: 'Story' }, post: { w: 1080, h: 1350, nome: 'Ficha para conversa' } };
 
   var limpa = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
   var txt = function (el) { return el ? limpa(el.textContent) : ''; };
@@ -28,11 +28,11 @@
     var ancora = el.id || id || 'servicos';
     return 'https://' + SITE + '/' + caminho.split('#')[0] + '#' + encodeURIComponent(ancora);
   }
-  function copiarLink(el, alvo, msg) {
+  function copiarLink(el, alvo, msg, destino) {
     var botao = document.createElement('button');
     botao.type = 'button'; botao.textContent = 'Copiar link direto';
     botao.onclick = function () {
-      var link = linkPublico(alvo);
+      var link = destino || linkPublico(alvo);
       function manual() { prompt('Copie o link:', link); }
       if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
       navigator.clipboard.writeText(link).then(function () { msg.textContent = 'Link copiado. Cole na conversa.'; }, manual);
@@ -56,6 +56,25 @@
     var lis = art.querySelector('.combo-lista') ? art.querySelectorAll('.combo-lista li') : lista ? lista.querySelectorAll('li') : [];
     d.itens = Array.prototype.map.call(lis, txt).filter(Boolean);
     d.destaques = Array.prototype.map.call(art.querySelectorAll('.destaques li'), txt).filter(Boolean);
+    var id = (art.id || '').replace(/^svc-/, '');
+    var serv = typeof CATEGORIAS === 'undefined' ? null : CATEGORIAS.flatMap(function(c){return c.servicos}).find(function(s){return s.id === id});
+    if (serv && !natalSec) {
+      if (!serv.combo && !serv.inclui && serv.etapas) d.itens = serv.etapas.slice();
+      if (serv.lista) d.opcoes = serv.lista;
+      if (id==='lixamento') {
+        d.itens=d.itens.filter(function(t){return !/^Polimento/i.test(t)});
+
+      }
+      if(id==='ppf-localizado') d.itens=d.itens.map(function(t){return t.replace('película transparente','película')});
+      if(id==='estofados-lista') d.sub='Higienização por peça. A impermeabilização é um serviço à parte, cobrado por lugar.';
+      if (id === 'ppf-localizado') d.sub = 'Proteção com filme PPF na peça escolhida. O preço varia por área. A aplicação não corrige danos existentes.';
+      if (id==='estofados-lista'||id==='sofa') d.itens=d.itens.filter(function(t){return !/opcional/i.test(t)});
+      if (id === 'adicionais-lista') d.sub = 'Cada serviço adicional é contratado separadamente.';
+    }
+    d.notas = Array.from(art.querySelectorAll('.tempo, .combo-obs, details.mais > p, .aviso-card > strong, .aviso-card > p, .brinde .obs'), txt)
+      .filter(function(t,i,a){return t && a.indexOf(t)===i && !d.itens.includes(t) && t!==d.sub});
+    if(id==='lixamento'){d.notas.push('Polimento somente na opção que inclui essa etapa.')}
+    if (id==='sofa'||id==='estofados-lista') d.notas.push('Atendimento mínimo de R$ 150 em estofados. Impermeabilização cobrada à parte.');
     var cs = art.querySelector('.combo-selo'); if (cs && !d.selo) d.selo = txt(cs);
     var ecos = Array.prototype.map.call(art.querySelectorAll('.cb-eco'), function (e) { var m = /economia de (R\$\s?[\d.]+)/i.exec(txt(e)); return m ? m[1] : ''; }).filter(Boolean);
     if (!d.economia && ecos.length) {
@@ -127,7 +146,7 @@
   function blocos(ctx, d, W, k, story) {
     var L = W - 2 * 84, B = [];
     var add = function (font, cor, t, max, gap, extra) {
-      ctx.font = font; var ls = corta(ctx, quebrar(ctx, t, L - (extra && extra.ind || 0)), max, L - (extra && extra.ind || 0));
+      ctx.font = font; var ls = quebrar(ctx, t, L - (extra && extra.ind || 0));
       var lh = parseInt(font.match(/(\d+)px/)[1], 10) * (extra && extra.lh || 1.18);
       B.push({ font: font, cor: cor, linhas: ls, lh: lh, gap: gap, extra: extra || {} });
     };
@@ -135,17 +154,18 @@
     if (d.kicker && d.kicker !== d.validade && d.kicker.toLowerCase() !== d.titulo.toLowerCase()) add('700 ' + Math.round(34 * k) + 'px ' + FT, OURO, d.kicker.toUpperCase(), 1, 6, { esp: 3 });
     add('800 ' + fT + 'px ' + FT, TXT, d.titulo.toUpperCase(), 3, Math.round(18 * k), { lh: .98 });
     if (d.sub) add('400 ' + fS + 'px ' + FI, MUT, d.sub, story ? 3 : 2, Math.round(22 * k), { lh: 1.32 });
-    var maxIt = Math.max(3, Math.round((story ? 10 : 6) * k)), it = d.itens.slice(0, maxIt);
-    if (d.itens.length > maxIt) it = d.itens.slice(0, maxIt - 1);
-    var resto = d.itens.length - it.length;
+    var it = d.itens;
     if (it.length) {
-      add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, d.brindes.length ? 'O QUE É FEITO' : 'O QUE INCLUI', 1, 10, { esp: 4 });
-      it.forEach(function (t, i) { add('500 ' + fI + 'px ' + FI, TXT, t, 2, (i === it.length - 1 && !resto) ? Math.round(22 * k) : Math.round(8 * k), { ind: 52, check: true, lh: 1.25 }); });
-      if (resto) add('500 ' + fI + 'px ' + FI, MUT, '+ ' + resto + (resto === 1 ? ' item incluído' : ' itens incluídos'), 1, Math.round(22 * k), { ind: 52, lh: 1.25 });
+      add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, 'O QUE ESTÁ INCLUSO', 1, 10, { esp: 4 });
+      it.forEach(function (t, i) { add('500 ' + fI + 'px ' + FI, TXT, t, 2, (i === it.length - 1) ? Math.round(22 * k) : Math.round(8 * k), { ind: 52, check: true, lh: 1.25 }); });
     }
     if (d.brindes.length) {
       add('700 ' + Math.round(24 * k) + 'px ' + FI, OURO, d.brindeTit.toUpperCase(), 1, 10, { esp: 4 });
       d.brindes.forEach(function (t, i) { add('600 ' + fI + 'px ' + FI, OURO2, t, 2, i === d.brindes.length - 1 ? Math.round(22 * k) : Math.round(8 * k), { ind: 52, check: true, lh: 1.25 }); });
+    }
+    if (d.notas && d.notas.length) {
+      add('700 23px '+FI, OURO, 'ANTES DE CONTRATAR', 1, 10, {esp:2});
+      d.notas.forEach(function(t){add('400 24px '+FI, '#d0cdc8', t, 4, 9)});
     }
     var h = 0; B.forEach(function (b) { h += b.linhas.length * b.lh + b.gap; });
     return { B: B, h: h };
@@ -199,8 +219,22 @@
     return Promise.all([fontes(), carregar(d.foto || url('assets/hero-1.jpg')), carregar(url('assets/logo-tz.svg'))]).then(function (r) {
       var foto = r[1], logo = r[2];
       ctx.fillStyle = '#070708'; ctx.fillRect(0, 0, W, H);
+      // Primeiro mede todas as etapas. Reduz a foto antes de estender a ficha.
+      var rod = story ? 280 : 240, topo = Math.round(H * (story ? .36 : .30)), k, m, hp, dispo;
+      for (var i=0; i<=5; i++) {
+        k=1-i*.05;
+        m=blocos(ctx,d,W,k,story); hp=alturaPrecos(d,k);
+        if (topo+m.h+hp+rod+36<=H) break;
+        topo=Math.max(220,topo-60);
+      }
+      var minimo=Math.ceil(topo+m.h+hp+rod+36);
+      if (minimo>H) {
+        cv.height=H=minimo;
+        ctx.fillStyle='#070708'; ctx.fillRect(0,0,W,H);
+      }
+      dispo=H-rod-topo-hp-30;
       /* Foto do topo com degradê para o preto */
-      var fh = Math.round(H * (story ? .40 : .34));
+      var fh = topo + 32;
       if (foto) {
         var esc = Math.max(W / foto.width, fh / foto.height), w = foto.width * esc, h = foto.height * esc;
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, fh); ctx.clip();
@@ -215,35 +249,6 @@
       var rg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * .9); rg.addColorStop(0, 'rgba(216,176,98,.16)'); rg.addColorStop(1, 'rgba(216,176,98,0)');
       ctx.fillStyle = rg; ctx.fillRect(0, H * .4, W, H * .6);
       cabecalho(ctx, W, H, logo, d.selo);
-      /* Rodapé e preços: reserva espaço e encaixa o texto no meio */
-      var rod = story ? 280 : 240;
-      if (d.precos.length > 6) {
-        var top = story ? 534 : 320, bottom = H - rod - 18;
-        var passo = Math.min(story ? 88 : 70, Math.floor((bottom - top - 28) / d.precos.length));
-        ctx.fillStyle = '#09090b'; ctx.fillRect(30, top - 107, W - 60, bottom - top + 108);
-        ctx.font = '800 62px ' + FT; ctx.fillStyle = TXT;
-        ctx.fillText(d.titulo.toUpperCase(), 84, top - 34, W - 168);
-        ctx.fillStyle = 'rgba(255,255,255,.05)'; rret(ctx, 60, top, W - 120, passo * d.precos.length + 26, 24); ctx.fill();
-        d.precos.forEach(function (p, j) {
-          var y = top + 13 + passo * (j + .68);
-          var val = [p.de && 'de ' + p.de + ' por', p.nota, p.por, p.cond].filter(Boolean).join(' ');
-          ctx.textAlign = 'right'; ctx.fillStyle = OURO2; ctx.font = '700 ' + Math.min(42, Math.floor(passo * .66)) + 'px ' + FT;
-          var w = Math.min(430, ctx.measureText(val).width);
-          ctx.fillText(val, W - 94, y, 430);
-          ctx.textAlign = 'left'; ctx.fillStyle = TXT; ctx.font = '500 ' + Math.min(30, Math.floor(passo * .53)) + 'px ' + FI;
-          ctx.fillText(p.rot, 94, y, W - 214 - w);
-          if (j) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(94, top + 13 + j * passo, W - 188, 1); }
-        });
-        rodape(ctx, W, H, story, rod, d.validade || 'Valores sujeitos a avaliação');
-        return cv;
-      }
-      var k = 1, m, hp, topo = fh - (story ? 70 : 40), dispo;
-      for (var i = 0; i < 12; i++) {
-        m = blocos(ctx, d, W, k, story); hp = alturaPrecos(d, k);
-        dispo = H - rod - topo - hp - 30;
-        if (m.h <= dispo) break;
-        k -= .05;
-      }
       var y = topo + Math.max(0, (dispo - m.h) * (story ? .35 : .2));
       m.B.forEach(function (b) {
         ctx.font = b.font; ctx.fillStyle = b.cor;
@@ -251,7 +256,7 @@
         b.linhas.forEach(function (l, j) {
           y += b.lh;
           if (b.extra.check && j === 0) check(ctx, 84, y - b.lh * .62, b.lh * .48);
-          ctx.fillText(l, 84 + (b.extra.ind || 0), y - b.lh * .22);
+          ctx.fillText(l, 84 + (b.extra.ind || 0), y - b.lh * .22, W-168-(b.extra.ind||0));
         });
         y += b.gap;
       });
@@ -283,10 +288,7 @@
           ctx.textAlign = 'left';
           if (p.rot || p.cond) {
             ctx.font = '600 ' + Math.round(32 * k) + 'px ' + FI; ctx.fillStyle = TXT;
-            var rl = [p.rot];
-            ctx.font = '600 ' + Math.round(32 * k) + 'px ' + FI;
-            var r1 = [p.rot, p.cond].filter(Boolean).join(' · '); while (r1.length > 3 && ctx.measureText(r1).width > x - 100 - 10) r1 = r1.slice(0, -2).trim() + '…';
-            ctx.fillText(r1 || rl[0], 100, base - 6);
+            ctx.fillText([p.rot,p.cond].filter(Boolean).join(' · '),100,base-6,Math.max(80,x-110));
           }
           if (j < lin.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(100, yy + 4, W - 200, 2); }
         });
@@ -302,12 +304,13 @@
   function texto(d) {
     var t = ['*' + d.titulo + '* · TZ Auto Wash'];
     if (d.sub) t.push(d.sub);
-    if (d.itens.length) t.push('', 'O que inclui:'), d.itens.forEach(function (i) { t.push('✓ ' + i); });
+    if (d.itens.length) t.push('', 'O que está incluso:'), d.itens.forEach(function (i) { t.push('✓ ' + i); });
     if (d.brindes.length) t.push('', d.brindeTit + ':'), d.brindes.forEach(function (i) { t.push('🎁 ' + i); });
     if (d.precos.length) {
       t.push('');
       d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' + (p.nota ? p.nota + ' ' : '') : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
     }
+    if (d.notas && d.notas.length) t.push('', 'Antes de contratar:', d.notas.join('\n'));
     if (d.economia) t.push(d.economia);
     if (d.validade) t.push(d.validade + '.');
     t.push('', 'Agende: https://wa.me/' + EMP.whatsapp + ' · Instagram @' + EMP.instagram, d.link || 'https://' + SITE + '/');
@@ -358,26 +361,55 @@
     setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   }
 
-  function abrir(art) {
+  function escolher(d, indice) {
+    if (!d.opcoes || !d.opcoes[indice] || !d.precos[indice]) return;
+    var item=d.opcoes[indice], p=d.precos[indice];
+    d.kicker=d.titulo; d.titulo=item.nome;
+    d.precos=[Object.assign({},p,{rot:'Investimento'})];
+    var destino=new URL(d.link);
+    destino.searchParams.set('opcao',item.id);d.link=destino.href;
+    if (item.id==='impermeabilizacao-estofado') {d.itens=[];d.notas=['Atendimento mínimo de R$ 150 em estofados.']}
+    if (/^lixamento-/.test(item.id)){
+      d.notas=d.notas.filter(function(t){return !/^Polimento somente/.test(t)});
+      if(item.id==='lixamento-polimento-peca')d.itens.push('Polimento para remover marcas de lixa e recuperar o brilho');
+    }
+    if (item.etapas) d.itens=item.etapas.slice();
+    if (item.desc) d.sub=item.desc;
+    else if (item.etapas || item.id==='impermeabilizacao-estofado') d.sub='';
+    if (/^vit-/.test(item.id)) d.notas=d.notas.filter(function(t){return !/rodas/i.test(t)||item.id==='vit-rodas'||item.id==='vit-aro'}).filter(function(t){return !/plásticos externos/i.test(t)||item.id==='vit-plasticos-ext'}).filter(function(t){return !/faróis/i.test(t)||item.id==='vit-farois'});
+  }
+  function abrir(art, indice, formato) {
     var d = ler(art);
     if (!d.titulo) return;
+    escolher(d,indice);
     var fmt = 'story', arquivos = {}, pdf = null, pdfF = null, aberto = true, foco = document.activeElement;
     var el = document.createElement('div');
     el.className = 'tzc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Compartilhar ' + d.titulo);
     el.innerHTML = '<div class="tzc-p"><div class="tzc-cab"><b>Compartilhar</b><button class="tzc-x" type="button" aria-label="Fechar">×</button></div>'
-      + '<div class="tzc-fmt" role="group" aria-label="Formato"><button type="button" data-f="story" aria-pressed="true">Story (vertical)</button><button type="button" data-f="post" aria-pressed="false">Conversa e post</button></div>'
+      + '<div class="tzc-fmt" role="group" aria-label="Formato"><button type="button" data-f="story" aria-pressed="true">Story (vertical)</button><button type="button" data-f="post" aria-pressed="false">Ficha para conversa</button></div>'
       + '<div class="tzc-prev"><span class="tzc-msg">Montando a imagem…</span></div>'
       + '<div class="tzc-acoes"><button class="tzc-pri" type="button" data-a="img" disabled>' + ICO + 'Enviar imagem</button><button type="button" data-a="pdf" disabled>Enviar PDF</button><button type="button" data-a="txt">Copiar texto para o WhatsApp</button></div>'
       + '<p class="tzc-msg" aria-live="polite"></p></div>';
     document.body.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, msg = $('.tzc-p > .tzc-msg');
-    copiarLink(el, art, msg);
+    copiarLink(el, art, msg, d.link);
     var fechar = function () { aberto = false; Object.keys(arquivos).forEach(function (k) { if (arquivos[k].url) URL.revokeObjectURL(arquivos[k].url); }); el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
     var tecla = function (e) { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', tecla);
     el.addEventListener('click', function (e) { if (e.target === el) fechar(); });
     $('.tzc-x').onclick = fechar; $('.tzc-x').focus();
 
+    if (d.opcoes && d.opcoes.length===art.querySelectorAll('.precos .linha').length) {
+      var sel=document.createElement('select');
+      sel.style.cssText='width:100%;background:#181818;color:#f2d79b;padding:12px;border:1px solid #98783e;border-radius:10px;margin-bottom:10px;font-size:16px';
+      sel.setAttribute('aria-label','Serviço para enviar');
+      sel.add(new Option('Todas as opções', '-1'));
+      d.opcoes.forEach(function(op,i){sel.add(new Option(op.nome,String(i)))});
+      sel.value=String(indice==null?-1:indice);
+      sel.onchange=function(){fechar();abrir(art,Number(sel.value),fmt)};
+      $('.tzc-fmt').before(sel);
+      if (indice>=0) sel.focus();
+    }
     function gerar(f) {
       if (arquivos[f]) return arquivos[f].p;
       var reg = { p: null, file: null, url: '' };
@@ -407,7 +439,7 @@
     });
     /* O PDF usa a arte "conversa e post": gera em segundo plano para o botão já compartilhar no toque. */
     gerar('post').then(function () { return pdf; }).then(function () { if (aberto) { $('[data-a=pdf]').disabled = !pdfF; if (!pdfF) $('[data-a=pdf]').textContent = 'PDF indisponível agora'; } }).catch(function () { if (aberto) $('[data-a=pdf]').textContent = 'PDF indisponível agora'; });
-    mostrar();
+    if (formato==='post') $('[data-f=post]').click(); else mostrar();
 
     function enviar(file) {
       msg.textContent = '';
@@ -548,7 +580,7 @@
           } if (p.nota) { ctx.fillText(p.nota, xr, base - 4); xr -= ctx.measureText(p.nota).width + 10; }
           ctx.textAlign = 'left';
           var rot = [p.rot, p.cond].filter(Boolean).join(' · ');
-          if (rot) { ctx.font = '600 ' + (m.lin < 56 ? 24 : 26) + 'px ' + FI; ctx.fillStyle = TXT; ctx.fillText(corta(ctx, [rot], 1, Math.max(80, xr - tx - 12))[0], tx, base - 4); }
+          if (rot) { ctx.font = '600 ' + (m.lin < 56 ? 24 : 26) + 'px ' + FI; ctx.fillStyle = TXT; ctx.fillText(rot, tx, base - 4, Math.max(80, xr - tx - 12)); }
           if (j < m.precos.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(tx, ty + 2, tr - tx, 2); }
         });
         yy += m.h + P.gap;
@@ -563,6 +595,8 @@
     cat.itens.forEach(function (d) {
       t.push('', '*' + d.titulo + '*');
       if (d.sub) t.push(d.sub);
+      if (d.itens.length) t.push('Inclui: '+d.itens.join(' • '));
+      if (d.notas && d.notas.length) t.push(d.notas.join('\n'));
       d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' + (p.nota ? p.nota + ' ' : '') : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
       if (d.validade && !cat.natal) t.push(d.validade + '.');
       if (d.brindes.length) t.push('🎁 ' + d.brindeTit + ': ' + d.brindes.join(', '));
@@ -578,8 +612,8 @@
     var el = document.createElement('div');
     el.className = 'tzc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Compartilhar catálogo de ' + cat.titulo);
     el.innerHTML = '<div class="tzc-p"><div class="tzc-cab"><b>Catálogo: ' + cat.titulo.replace(/[<>&]/g, '') + '</b><button class="tzc-x" type="button" aria-label="Fechar">×</button></div>'
-      + '<p class="tzc-info">' + cat.itens.length + (cat.itens.length === 1 ? ' serviço' : ' serviços') + ' com os preços do site, numa lista só.</p>'
-      + '<div class="tzc-fmt" role="group" aria-label="Formato"><button type="button" data-f="story" aria-pressed="true">Story (vertical)</button><button type="button" data-f="post" aria-pressed="false">Conversa e post</button></div>'
+      + '<p class="tzc-info">' + cat.itens.length + (cat.itens.length === 1 ? ' serviço' : ' serviços') + ' com preços. O PDF também traz a ficha completa de cada serviço.</p>'
+      + '<div class="tzc-fmt" role="group" aria-label="Formato"><button type="button" data-f="story" aria-pressed="true">Story (vertical)</button><button type="button" data-f="post" aria-pressed="false">Ficha para conversa</button></div>'
       + '<div class="tzc-prev tzc-varias"><span class="tzc-msg">Montando o catálogo…</span></div>'
       + '<div class="tzc-acoes"><button class="tzc-pri" type="button" data-a="img" disabled>' + ICO + 'Enviar imagens</button><button type="button" data-a="pdf" disabled>Montando o PDF…</button><button type="button" data-a="txt">Copiar texto para o WhatsApp</button></div>'
       + '<p class="tzc-msg" aria-live="polite"></p></div>';
@@ -625,6 +659,11 @@
     mostrar();
     /* PDF: a lista (formato post) e depois uma página com o card completo de cada serviço. */
     var bp = $('[data-a=pdf]');
+    var detalhes=document.createElement('button');
+    detalhes.type='button'; detalhes.textContent='Enviar fichas completas em imagens'; detalhes.disabled=true;
+    $('.tzc-acoes').appendChild(detalhes);
+    var fichas=[];
+    detalhes.onclick=function(){enviar(fichas)};
     gerar('post').then(function (r) {
       return jspdf().then(function (J) {
         var pw = 540, ph = 675, doc = new J.jsPDF({ unit: 'px', format: [pw, ph], hotfixes: ['px_scaling'] });
@@ -633,7 +672,12 @@
           return pr.then(function () {
             if (!aberto) throw new Error('fechado');
             bp.textContent = 'Montando o PDF (' + (i + 1) + ' de ' + cat.itens.length + ')…';
-            return desenhar(d, 'post').then(function (cv) { doc.addPage([pw, ph]); doc.addImage(cv.toDataURL('image/jpeg', .85), 'JPEG', 0, 0, pw, ph); cv.width = 0; });
+            return desenhar(d, 'post').then(function (cv) { var altura=pw*cv.height/cv.width; doc.addPage([pw, altura]); doc.addImage(cv.toDataURL('image/jpeg', .85), 'JPEG', 0, 0, pw, altura);
+              return paraBlob(cv).then(function(blob){
+                fichas.push(new File([blob],nomeArq(d.titulo)+'.jpg',{type:'image/jpeg'}));
+                cv.width=0;
+                if(aberto && fichas.length===cat.itens.length) detalhes.disabled=false;
+              }); });
           });
         }, Promise.resolve()).then(function () { doc.setProperties({ title: 'Catálogo ' + cat.titulo + ' · TZ Auto Wash' }); return doc.output('blob'); });
       });
@@ -692,8 +736,21 @@
     if (b.classList.contains('tzc-cat')) abrirCatalogo(b.closest('section')); else abrir(b.closest('article'));
   });
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  colocar();
+  function marcarOpcao(){
+    var opcao=new URL(location.href).searchParams.get('opcao');
+    if (!opcao || !location.hash.startsWith('#svc-')) return;
+    var art=document.getElementById(location.hash.slice(1));
+    if(!art)return;
+    var b=Array.from(art.querySelectorAll('.linha [data-add]')).find(function(el){return el.dataset.add===opcao});
+    if(!b)return;
+    var linha=b.closest('.linha');
+    if(linha.classList.contains('tz-opcao'))return;
+    linha.classList.add('tz-opcao');
+    linha.style.cssText+=';background:#d8b06222;outline:2px solid #d8b062;border-radius:8px;scroll-margin:120px;';
+    linha.scrollIntoView({block:'center'});
+  }
+  colocar();marcarOpcao();
   var agendado = false;
-  if (window.MutationObserver) new MutationObserver(function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; colocar(); }); }).observe(document.body, { childList: true, subtree: true });
+  if (window.MutationObserver) new MutationObserver(function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; colocar();marcarOpcao(); }); }).observe(document.body, { childList: true, subtree: true });
   window.TZCompartilhar = { abrir: abrir, ler: ler, desenhar: desenhar, texto: texto, abrirCatalogo: abrirCatalogo, lerSecao: lerSecao, textoCatalogo: textoCatalogo };
 })();
