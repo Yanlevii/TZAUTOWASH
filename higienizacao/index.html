@@ -28,7 +28,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-400-normal.woff2" crossorigin>
 <script>(function (h) { h.classList.add('js'); if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima'); try { if (!localStorage.getItem('tz-cookies')) h.classList.add('sem-escolha'); } catch (e) {} })(document.documentElement);</script>
-<link rel="stylesheet" href="estilo.css?v=20261225b">
+<link rel="stylesheet" href="estilo.css?v=20261231c">
 <style>
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Higienização","serviceType":"Higienização","url":"https://tzautowash.com.br/higienizacao/","description":"Higienização de bancos de tecido e couro, teto, impermeabilização e remoção de pelos em Fortaleza, a domicílio ou no nosso espaço. Veja os preços.","areaServed":{"@type":"City","name":"Fortaleza"},"provider":{"@type":"AutomotiveBusiness","name":"TZ Auto Wash","url":"https://tzautowash.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://tzautowash.com.br/"},{"@type":"ListItem","position":2,"name":"Higienização","item":"https://tzautowash.com.br/higienizacao/"}]}]}</script>
@@ -553,7 +553,7 @@
   <p class="cookies-texto" id="cookTexto" hidden>Com a sua permissão, usamos o Meta Pixel (cookies da Meta) para saber quais serviços mais interessam aos visitantes e medir nossos anúncios no Instagram e no Facebook. Sem a sua permissão, nada disso é carregado. Você pode mudar a escolha quando quiser em "Cookies e privacidade", no rodapé.</p>
 </div>
 
-<script src="dados.js?v=20261225b"></script>
+<script src="dados.js?v=20261231c"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -574,8 +574,10 @@ function svcHref(id) {
   if (PAGINA || location.hash.length < 2) return;
   let h = '';
   try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
-  const c = CATEGORIAS.find(k => k.id === h || k.servicos.some(s => 'svc-' + s.id === h));
-  if (c && PAGINAS[c.id]) location.replace(PAGINAS[c.id].split('#')[0] + (c.id === h ? '#' + (PAGINAS[c.id].split('#')[1] || 'servicos') : '#' + h));
+  const c = CATEGORIAS.find(k => k.id === h || k.servicos.some(s => 'svc-' + s.id === h || (s.lista || []).some(i => 'svc-' + i.id === h)));
+  const pai = c && c.servicos.find(s => (s.lista || []).some(i => 'svc-' + i.id === h));
+  if (pai) h = 'svc-' + pai.id;
+  if (c && PAGINAS[c.id]) location.replace(PAGINAS[c.id].split('#')[0] + location.search + (c.id === h ? '#' + (PAGINAS[c.id].split('#')[1] || 'servicos') : '#' + h));
 })();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const real = v => 'R$ ' + v.toLocaleString('pt-BR');
@@ -741,7 +743,7 @@ function cardHTML(s, cid) {
     ${opcionalHTML(s)}
     ${s.p ? `<button class="btn btn-p btn-ouro add-orc" type="button" data-add="${s.id}">+ Adicionar ao orçamento<span class="sr">: ${esc(s.nome)}</span></button>` : ''}
     <a class="btn btn-p" data-msg="${esc(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" href="${zap(`${SAUDACAO} Gostaria de um orçamento: ${s.zap || s.nome}.`)}" target="_blank" rel="noopener">${ICONE.chat}Pedir orçamento</a>
-    ${!PAGINA && PAGINAS[cid] ? `<a class="card-pagina" href="${PAGINAS[cid]}#svc-${s.id}">Ver página completa<span class="sr">: ${esc(s.nome)}</span> <span aria-hidden="true">→</span></a>` : ''}
+    ${!PAGINA && PAGINAS[cid] ? `<a class="card-pagina" href="${PAGINAS[cid].split('#')[0]}#svc-${s.id}">Ver página completa<span class="sr">: ${esc(s.nome)}</span> <span aria-hidden="true">→</span></a>` : ''}
   </article>`;
 }
 /* Adicional opcional no card (ex.: corrente na lavagem de moto): marcado, entra na mensagem do WhatsApp. */
@@ -947,6 +949,10 @@ function categoriasHomeHTML() {
   return `<section class="secao cat-home" id="categorias" aria-labelledby="t-categorias">
     <div class="wrap">
       <header class="secao-cab"><p class="eyebrow">Serviços e preços</p><h2 id="t-categorias">Escolha o <span class="ouro">serviço</span></h2><p class="intro">Toque no serviço para ver o que está incluído, as opções e os preços.</p></header>
+      <div class="tz-localizar" role="search">
+        <input type="search" id="tzTermo" maxlength="80" aria-label="Buscar no catálogo" placeholder="Buscar serviço, peça ou proteção" aria-controls="tzAchados">
+        <div id="tzAchados" aria-live="polite" hidden></div>
+      </div>
       <div class="cat-grade">${cards}</div>
     </div>
   </section>`;
@@ -1141,7 +1147,36 @@ function irAoAlvo(id) {
   if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(ir, 60), { once: true });
 }
 const rolar = el => el.scrollIntoView({ behavior: ANIMA && !document.documentElement.classList.contains('pausado') ? 'smooth' : 'auto', block: 'start' });
+function localizarServicos(q) {
+  const termos = raiz(q).trim().split(/\s+/).filter(Boolean);
+  const achados = [];
+  if (!termos.length) return achados;
+  for (const c of CATEGORIAS) for (const s of c.servicos) {
+    if (s.oculto) continue;
+    const nome = s.titulo || s.nome;
+    const base = raiz([c.menu, c.titulo, nome, s.nome, s.kicker, s.tipo].join(' '));
+    const itens = (s.lista || []).filter(i => {
+      const texto = base + ' ' + raiz([i.nome, i.curto].join(' '));
+      return termos.every(t => texto.split(/[^a-z0-9]+/).some(p => p.startsWith(t)));
+    });
+    const geral = termos.every(t => base.split(/[^a-z0-9]+/).some(p => p.startsWith(t)));
+    if (!geral && !itens.length) continue;
+    achados.push({nome, grupo:c.menu, detalhe:geral ? '' : (itens[0].curto || itens[0].nome),
+      href:svcHref(s.id), prioridade:raiz(nome).startsWith(termos.join(' ')) ? 0 : geral ? 1 : 2});
+  }
+  return achados.sort((a,b) => a.prioridade - b.prioridade);
+}
 function ligarCatalogo() {
+  $('servicos').addEventListener('input', e => {
+    if (e.target.id !== 'tzTermo') return;
+    const box = $('tzAchados'), q = e.target.value.trim();
+    box.hidden = !q;
+    if (!q) { box.replaceChildren(); return; }
+    const lista = localizarServicos(q);
+    box.innerHTML = lista.length ? lista.map(r =>
+      `<a href="${esc(r.href)}"><span>${esc(r.nome)}<small>${esc([r.grupo,r.detalhe].filter(Boolean).join(' · '))}</small></span><span aria-hidden="true">→</span></a>`).join('') :
+      `<a href="${zap(SAUDACAO + ' Queria saber se vocês fazem ' + q + '.')}" target="_blank" rel="noopener">Não encontrou? Pergunte à equipe no WhatsApp ↗</a>`;
+  });
   /* Links para uma categoria ou serviço: tira filtro e busca para o destino estar visível antes da rolagem. */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
@@ -1183,7 +1218,7 @@ function natalHTML() {
   const fim = dataFimNatal();
   const servicos = [];
   for (const c of CATEGORIAS) for (const s of c.servicos)
-    if (s.natal || (s.p || []).some(l => l[2] != null)) servicos.push(s);
+    if (!s.oculto && (s.natal || (s.p || []).some(l => l[2] != null))) servicos.push(s);
   /* Ancoragem: a oferta de maior valor primeiro. */
   const topo = s => Math.max(0, ...(s.p || []).map(l => (l[2] != null ? l[2] : typeof l[1] === 'number' ? l[1] : 0)));
   servicos.sort((a, b) => topo(b) - topo(a));
@@ -1207,7 +1242,7 @@ function natalHTML() {
     const feito = (s.inclui || []).length ? `<details class="oferta-feito"><summary><span>O que é feito <span class="qtd">(${s.inclui.length} itens)</span></span></summary><ul>${s.inclui.map(t => `<li>${ICONE.check}<span>${esc(t)}</span></li>`).join('')}</ul>${obsNatal}</details>` : obsNatal;
     const brindes = s.natal ? (s.natal.inclui || []).map(id => ITENS[id] && ITENS[id].nome).filter(Boolean) : [];
     const ganha = brindes.length ? `<div class="oferta-brinde"><p class="oferta-rot">De brinde no combo</p><ul>${brindes.map(n => `<li>${ICONE.check}<span>${esc(n)}</span></li>`).join('')}</ul>${s.natal.valorBrinde ? `<p class="oferta-vb">Valor normal do brinde: ${real(s.natal.valorBrinde)}</p>` : ''}${s.natal.nota ? `<p class="oferta-vb">${esc(s.natal.nota)}</p>` : ''}</div>` : '';
-    return `<article class="oferta">
+    return `<article class="oferta" id="oferta-${esc(s.id)}">
       ${fotoPromoHTML(PUB.fotosNatal[s.id] || (fotoOk(s.fotoOferta) ? s.fotoOferta : ''), s.nome)}
       <h3>${esc(titulo)}</h3>
       ${sub}
@@ -2758,6 +2793,6 @@ if (typeof CATEGORIAS === 'undefined') {
 }
 </script>
 <script>try{if(localStorage.getItem('tz-aparelho')==='liberado'){var m=document.querySelector('.minha-area');if(m)m.hidden=false}}catch(e){}</script>
-<script src="assets/js/compartilhar.js?v=20261222c" defer></script>
+<script src="assets/js/compartilhar.js?v=20261231c" defer></script>
 </body>
 </html>

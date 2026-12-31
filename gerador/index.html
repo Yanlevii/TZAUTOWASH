@@ -541,6 +541,13 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 /* Código de acesso: aparelho novo vê a tela do código antes do login Google. A conferência fica no script do fim. */
 (function(){var a=null;try{a=localStorage.getItem('tz-ac')}catch(e){}if(!a)document.documentElement.classList.add('bloq')})();
 </script>
+<style>
+#itens .g2>*{min-width:0}
+#itens .note{line-height:1.5;overflow-wrap:anywhere}
+#itens [data-kk="f"]{border-color:#876d37}
+#msg a.sec,#msg button.sec{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:600px){#itens input:not([type=checkbox]),#itens select,#itens textarea,#cli,#tel,#vei,#dval,#obs{font-size:16px}#itens .rm{min-height:38px;padding-inline:12px}}
+</style>
 </head>
 <body>
 <div id="bloq"><div><h1>Acesso restrito</h1><p id="bqt">Esta área é só da equipe da TZ Auto Wash. Verificando…</p><form id="bqf" hidden><input id="bqk" type="password" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Código de acesso" aria-label="Código de acesso"><button class="cta" type="submit">Liberar</button></form><p id="bqm" role="status"></p><a href="../">Ir para o site</a></div></div>
@@ -611,8 +618,8 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 <h2>Desconto e pagamento</h2>
 <div class="card">
 <div class="g2">
-<div class="f"><label>Tipo de desconto</label><select id="dtipo"><option value="p">Percentual (%)</option><option value="v">Valor (R$)</option></select></div>
-<div class="f"><label>Desconto</label><input id="dval" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+<div class="f"><label for="dtipo">Tipo de desconto</label><select id="dtipo"><option value="p">Percentual (%)</option><option value="v">Valor (R$)</option></select></div>
+<div class="f"><label for="dval">Desconto</label><input id="dval" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
 </div>
 <div class="f"><label>Código de indicação</label><div class="icodr"><input id="icod" autocomplete="off" autocapitalize="characters" maxlength="16" placeholder="Ex.: JOSY10"><button class="btn sm" type="button" id="icodb">Aplicar</button></div><div class="note" id="icodm" style="text-align:left" aria-live="polite"></div></div>
 <div class="f"><label>Parcelas sem juros</label><input id="parc" type="number" min="1" max="24" step="1" value="3" inputmode="numeric"></div>
@@ -674,7 +681,7 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 <div class="row2"><a class="sec" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="sec" id="cp">Copiar resumo</button></div>
 <button class="sec" id="sv">Salvar sem gerar PDF</button>
 <button class="sec" id="odel" hidden>Excluir este orçamento</button>
-<div class="msg" id="msg"></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
 </section>
 
 <section class="tab" data-t="cli">
@@ -759,7 +766,7 @@ button.v2bc{background:none;border:0;padding:0;margin:0;color:inherit;font:inher
 </div>
 </div>
 
-<script src="../dados.js?v=20261225b"></script>
+<script src="../dados.js?v=20261231c"></script>
 <script>
 /* Catálogo: os serviços e preços vêm do site (dados.js), então mudar um preço no site muda aqui também.
    EXTRAS: serviços que existam só no gerador (hoje todos estão no site). */
@@ -874,6 +881,7 @@ function kmCfg(){var c={v:2.5,g:5};try{var x=JSON.parse(localStorage.getItem('or
 function kmSalva(k){try{localStorage.setItem('orc_km_ida_v2',JSON.stringify({v:kmPos(k.v),g:kmPos(k.g)}))}catch(e){}}
 function kmF(n){return String(Math.round(n*100)/100).replace('.',',')}
 function kmIni(it){if(!DESL_RX.test(it.n||'')||it.kmLegacy)return false;if(!it.km){var c=kmCfg();it.km={m:'iv',k:'',v:c.v,g:c.g,rule:2,f:kmPos(it.p)>0?kmPos(it.p):''}}return true}
+function kmGratuito(x){return !!x.km && x.km.k!=='' && x.km.k!=null && !itBr(x) && (kmPos(x.km.k)>0 || x.km.rule===2)}
 function kmConta(it){var k=it.km,km=kmPos(k.k),ida=k.m==='t'?km/2:km,tot=ida*2,g=kmPos(k.g),v=kmPos(k.v),cob=ida<=g?0:ida,auto=Math.round((cob*v+Number.EPSILON)*100)/100,manual=k.f!=null&&k.f!=='';return {km:km,ida:ida,tot:tot,g:g,cob:cob,v:v,auto:auto,manual:manual,val:manual?Math.round((kmPos(k.f)+Number.EPSILON)*100)/100:auto}}
 function kmTxt(it){return KM_DESC}
 function kmCalc(it,forca){
@@ -890,7 +898,7 @@ function kmRes(it){
 var MIN_EST=150,ESTOF=/sofa|estofad|poltrona|colchao|almofada|puff|cabeceira/;
 function totais(){
  var s=0,di=0,bri=0;IT.forEach(function(i){s+=itBr(i);if(i.b)bri+=itBr(i);else di+=itDesc(i)});
- var base=s-di-bri,dv=num($('dval').value);
+ var base=s-di-bri,dv=Math.max(0,num($('dval').value));
  var d=$('dtipo').value==='p'?base*Math.min(dv,100)/100:Math.min(dv,base);
  var n=Math.max(1,Math.floor(num($('parc').value)||1)),t=base-d;
  var est=IT.some(function(i){return ESTOF.test(nrm(i.n||''))}),m=est&&$('min150').checked&&t>0&&t<MIN_EST?MIN_EST-t:0;t+=m;
@@ -1033,6 +1041,7 @@ $('sv').onclick=function(){
  salvar().then(function(o){if(o&&versao===formVersao)m.textContent='Orçamento Nº '+o.num+' salvo.'}).catch(function(e){if(versao===formVersao)m.textContent='Não foi possível salvar: '+((e&&(e.message||e.code))||e)});
 };
 function limpar(){
+ clearTimeout(_dt);_dt=null;
  formVersao++;CUR=null;numEd=false;IT=[];IM=[];
  if(window.EXSEL)EXSEL.length=0;
  if($('msg').pdfUrl){URL.revokeObjectURL($('msg').pdfUrl);delete $('msg').pdfUrl}
@@ -1158,9 +1167,14 @@ function resumo(){
  L.push((c?'Olá, '+c+'! ':'Olá! ')+'Segue o orçamento Nº '+($('num').value||'-')+' da '+($('emp').value.trim()||'TZ Auto Wash')+':');
  if($('vei').value.trim())L.push($('vei').value.trim());
  L.push('');
- IT.forEach(function(x){L.push('• '+(x.q>1?x.q+'x ':'')+x.n+': '+brl(x.q*x.p))});
+ IT.forEach(function(x){
+  var valor=x.b?'Cortesia':x.inc?'Incluso no combo':kmGratuito(x)?'Gratuito':!x.p?'A combinar':brl(itFin(x));
+  if(!x.b&&itDesc(x)>0)valor+=' (desconto de '+brl(itDesc(x))+')';
+  L.push('• '+(x.q>1?x.q+'x ':'')+x.n+': '+valor);
+  if(x.km&&x.d)L.push(x.d);
+ });
  L.push('');
- if(T.d>0||T.m>0)L.push('Subtotal: '+brl(T.s)+(T.d>0?'\nDesconto: - '+brl(T.d):''));
+ if(T.d>0||T.m>0)L.push('Subtotal: '+brl(T.base)+(T.d>0?'\nDesconto: - '+brl(T.d):''));
  if(T.m>0)L.push('Mínimo de atendimento: + '+brl(T.m));
  L.push('*Total: '+brl(T.t)+'*'+(T.n>1&&T.t>0?' (ou '+T.n+'x de '+brl(T.t/T.n)+' sem juros)':''));
  if($('pag').value.trim())L.push('Pagamento: '+$('pag').value.trim());
@@ -1177,11 +1191,16 @@ $('cp').onclick=function(){
  try{navigator.clipboard.writeText(t).then(function(){m.textContent='Resumo copiado. É só colar no WhatsApp.'},function(){m.textContent='Não consegui copiar. Use o botão Enviar no WhatsApp.'})}
  catch(e){m.textContent='Não consegui copiar. Use o botão Enviar no WhatsApp.'}
 };
+$('wa').addEventListener('click',updWa);
 var _dt=null;
-function rascunho(){clearTimeout(_dt);_dt=setTimeout(function(){
+function guardarRascunho(){
+ clearTimeout(_dt);_dt=null;verificarPdfAtual();
  updWa();
  try{localStorage.setItem('orc_rasc',JSON.stringify({cur:CUR,numEd:numEd,o:coletar(),ait:$('ait').value}))}catch(e){}
-},300)}
+}
+function rascunho(){clearTimeout(_dt);_dt=setTimeout(guardarRascunho,300)}
+window.addEventListener('pagehide',function(){if(_dt!==null)guardarRascunho()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&_dt!==null)guardarRascunho()});
 document.addEventListener('input',rascunho);document.addEventListener('change',rascunho);document.addEventListener('click',rascunho);
 (function(){
  try{
@@ -1342,7 +1361,7 @@ function voltar(){
 }
 function cvFaltas(){return typeof window.tzFaltas==='function'?window.tzFaltas():[]}
 function diaTxt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','')}
-function cvItem(x){return x.n+(x.q>1?' · '+x.q+'x':'')+' · '+(x.b?'brinde':x.p>0?brl(x.p):'sem valor')}
+function cvItem(x){return x.n+(x.q>1?' · '+x.q+'x':'')+' · '+(x.b?'brinde':kmGratuito(x)?'Gratuito':x.p>0?brl(x.p):'sem valor')}
 function passo(){
  var k=CVS[CV.i],T;
  if(k==='inicio'){
@@ -1366,7 +1385,7 @@ function passo(){
   ask('Quantas unidades?',iq.n,{mode:'numeric',ph:'Ex.: 4',skip:false,chips:[1,2,3,4].map(function(n){return {t:String(n),cls:n===1?'':'',f:function(){responder(String(n))}}})});return;
  }
  if(k==='km'){
-  var ik=IT[IT.length-1];kmIni(ik);
+  var ik=IT[CV.volta==='km'&&CV.ed>=0?CV.ed:IT.length-1];kmIni(ik);
   ask('Quantos km de ida até o cliente?','Até '+kmF(kmPos(ik.km.g))+' km de ida é grátis. Acima disso, '+brl(kmPos(ik.km.v))+' por km de toda a ida, com a volta inclusa. Para informar ida e volta, escreva o número seguido de “total”. Tarifa, limite e valor final podem ser ajustados no formulário.',{mode:'text',ph:'Ex.: 15 ou 30 km total',skip:false,
    chips:[5,10,15,20].map(function(n){return {t:n+' km',f:function(){responder(String(n))}}})});return;
  }
@@ -1422,8 +1441,8 @@ function passo(){
   if(!fl.length){CV.i=CVS.indexOf('fim');passo();return}
   var PASSO={cli:'cli',tel:'tel',vei:'vei',addsvc:'svc',agd:'agd',agh:'agh'};
   ask(fl.length===1?'Falta só uma coisa antes do PDF':'Faltam '+fl.length+' coisas antes do PDF','Toque pra preencher agora, ou gere assim mesmo.',{noInput:true,skip:false,chips:fl.map(function(f){
-    var m=/data-i="(\d+)"/.exec(f[0]);
-    return {t:f[1],f:function(){if(m){CV.ed=+m[1];CV.campo='p';corrigir('rev')}else if(f[0]==='addsvc')ir('svc');else corrigir(PASSO[f[0]]||'cli')}}}).concat([{t:'Gerar assim mesmo',f:function(){CV.forca=true;CV.i=CVS.indexOf('fim');passo()}}])});return;
+    var m=/data-i="(\d+)"/.exec(f[0]),kmAlvo=/data-ki="(\d+)"/.exec(f[0]);
+    return {t:f[1],f:function(){if(kmAlvo){CV.ed=+kmAlvo[1];corrigir('km')}else if(m){CV.ed=+m[1];CV.campo='p';corrigir('rev')}else if(f[0]==='addsvc')ir('svc');else corrigir(PASSO[f[0]]||'cli')}}}).concat([{t:'Gerar assim mesmo',f:function(){CV.forca=true;CV.i=CVS.indexOf('fim');passo()}}])});return;
  }
  if(k==='fim'){
   T=totais();draw();rascunho();updWa();
@@ -1454,7 +1473,7 @@ function responder(v){
  if(k==='vei'){if(v){$('vei').value=v;cvLog('Veículo/item',v)}ir('svc');return}
  if(k==='svc'){if(!v)return;svcOpcoes(v,false);$('cvi').value='';return}
  if(k==='qtd'){var nq=Math.round(money(v)||0);if(nq<1){$('cvh').textContent='Diga só o número, ex.: 4.';return}IT[IT.length-1].q=nq;draw();cvLog('Quantidade',String(nq));ir('preco');return}
- if(k==='km'){var ik=IT[IT.length-1],kmInput=/^(\d+(?:[.,]\d+)?)\s*(?:km\s*)?(?:(?:de\s+)?ida\s*e\s*volta|total|(?:de\s+)?ida)?$/i.exec(v),kv=kmInput?num(kmInput[1]):-1;if(kv<0||!Number.isFinite(kv)){$('cvh').textContent='Informe os km de ida (ex.: 15) ou o total (ex.: 30 km total).';return}kmIni(ik);ik.km.m=/total|ida\s*e\s*volta/i.test(v)?'t':'iv';ik.km.k=kv;kmCalc(ik,true);draw();cvLog('Deslocamento',kmF(kmConta(ik).ida)+' km de ida · '+brl(ik.p));ir('mais');return}
+ if(k==='km'){var ik=IT[CV.volta==='km'&&CV.ed>=0?CV.ed:IT.length-1],kmInput=/^(\d+(?:[.,]\d+)?)\s*(?:km\s*)?(?:(?:de\s+)?ida\s*e\s*volta|total|(?:de\s+)?ida)?$/i.exec(v),kv=kmInput?num(kmInput[1]):-1;if(kv<0||!Number.isFinite(kv)){$('cvh').textContent='Informe os km de ida (ex.: 15) ou o total (ex.: 30 km total).';return}kmIni(ik);ik.km.m=/total|ida\s*e\s*volta/i.test(v)?'t':'iv';ik.km.k=kv;kmCalc(ik,true);draw();cvLog('Deslocamento',kmF(kmConta(ik).ida)+' km de ida · '+brl(ik.p));ir('mais');return}
  if(k==='preco'){var m=money(v);if(m==null){$('cvh').textContent='Não entendi o valor. Digite só o número, ex.: 350.';return}
   IT[IT.length-1].p=m;draw();cvLog('Valor',brl(m)+(IT[IT.length-1].q>1?' /un.':''));ir('mais');return}
  if(k==='desc'){
@@ -1647,13 +1666,25 @@ function aplicarSnap(s,col){
  $('hn').textContent='As fotos não entram no histórico.';
 })();
 
+function verificarPdfAtual(){
+ var m=$('msg');
+ if(!m.pdfUrl||!m.pdfDados||m.pdfDados===JSON.stringify(coletar()))return;
+ URL.revokeObjectURL(m.pdfUrl);delete m.pdfUrl;delete m.pdfDados;
+ if(m.querySelector('a[download]'))m.textContent='Orçamento alterado. Gere o PDF novamente antes de enviar.';
+}
+$('msg').addEventListener('click',function(e){
+ var link=e.target.closest('a,button');if(!link)return;
+ verificarPdfAtual();if(!link.isConnected){e.preventDefault();e.stopImmediatePropagation()}
+},true);
 $('pdf').onclick=function(){var versao=formVersao;$('msg').textContent='Gerando PDF...';gerar().catch(function(e){if(versao===formVersao)$('msg').textContent='Erro ao gerar o PDF: '+((e&&(e.message||e.code))||e)})};
 async function gerar(){
  var m=$('msg'),versao=formVersao;
  if(!IT.length){m.textContent='Adicione pelo menos um serviço.';return}
  if(previstoTZ({total:totais().t,repasse:repasseForm()})<0){m.textContent='O repasse não pode ultrapassar o total do orçamento.';return}
- var salvo=false;try{salvo=await salvar()}catch(e){}
+ var antesPdf=JSON.stringify(coletar());
+ var salvo=false;try{salvo=await salvar()}catch(e){if(versao===formVersao)m.textContent='Não foi possível salvar o orçamento. '+(e.message||'Verifique a conexão.')}
  if(versao!==formVersao)return;
+ if(antesPdf!==JSON.stringify(coletar())){m.textContent='Os dados mudaram durante o salvamento. Gere o PDF de novo.';return}
  if(!window.jspdf){m.textContent='O gerador de PDF (jsPDF) não carregou. Verifique a internet e recarregue a página.'+(salvo?' O orçamento foi salvo.':'');return}
  var T=totais(),J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4'}),W=210,M=16,y;
  function cl(t){if(Array.isArray(t))return t.map(cl);return String(t==null?'':t).replace(/[\u2018\u2019\u201A]/g,"'").replace(/[\u201C\u201D\u201E]/g,'"').replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2026/g,'...').replace(/[\u2022\u25CF\u25AA]/g,'-').replace(/\u00A0/g,' ').replace(/[^\x00-\xFF]/g,'').replace(/^[ \t]+/gm,'')}
@@ -1721,7 +1752,7 @@ async function gerar(){
   doc.setFont('helvetica','bold');doc.setFontSize(9);C(GOLD);doc.text(('0'+(i+1)).slice(-2),M,y);
   doc.setFontSize(10.3);C(INK);doc.text(nl,cN,y);
   var dsc=itDesc(it)>0;if(dsc)h=Math.max(h,9);
-  doc.setFont('helvetica','normal');doc.setFontSize(9.5);C(MUT);doc.text(String(it.q),cQ,y,{align:'right'});doc.text(it.inc?'incluso':it.p?brl(it.p):'a combinar',cU,y,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);C(MUT);doc.text(String(it.q),cQ,y,{align:'right'});doc.text(it.inc?'incluso':kmGratuito(it)?'Gratuito':it.p?brl(it.p):'a combinar',cU,y,{align:'right'});
   doc.setFont('helvetica','bold');doc.setFontSize(10);if(it.b){C(GOLD);doc.text('Cortesia',cT,y,{align:'right'})}else if(it.inc){C(GOLD);doc.text('No combo',cT,y,{align:'right'})}else{C(INK);doc.text(brl(itFin(it)),cT,y,{align:'right'})}
   if(dsc){doc.setFont('helvetica','normal');doc.setFontSize(7.8);C(MUT);var ot=brl(itBr(it)),ow=doc.getTextWidth(ot);doc.text(ot,cT,y+4.3,{align:'right'});D(MUT);doc.setLineWidth(.3);doc.line(cT-ow,y+3.2,cT,y+3.2)}
   if(dl.length){doc.setFont('helvetica','normal');doc.setFontSize(8.4);C(MUT);doc.text(dl,cN,y+5+nh,{lineHeightFactor:1.3})}
@@ -1791,11 +1822,12 @@ async function gerar(){
   var ew=doc.getTextWidth(v('emp')||'');doc.setFont('helvetica','normal');C(MUT);doc.text((ew?'  ·  ':'')+'Estética automotiva',M+ew,289.5);
   doc.text('Válido até '+fd(v('val'))+'   ·   Página '+p+' de '+n,W-M,289.5,{align:'right'});
  }
- var fn='orcamento-'+(v('num')||'001')+(v('cli')?'-'+norm(v('cli')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf',ok=salvo?' · salvo no histórico':'';
+ var fn='orcamento-'+(v('num')||'001')+(v('cli')?'-'+norm(v('cli')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'.pdf',ok=salvo?' · salvo no histórico':' · atenção, não foi salvo no histórico';
  var buf=doc.output('arraybuffer');
  var blob=new Blob([buf],{type:'application/pdf'});
  if(m.pdfUrl)URL.revokeObjectURL(m.pdfUrl);
  var url=m.pdfUrl=URL.createObjectURL(blob);
+ m.pdfDados=JSON.stringify(coletar());
  var file=null;
  if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
   try{
@@ -4059,7 +4091,11 @@ function faltas(){
  if(dg($('tel').value).length<10)f.push(['tel','Telefone do cliente']);
  if(!$('vei').value.trim())f.push(['vei','Veículo ou item']);
  if(!its.length)f.push(['addsvc','Pelo menos um serviço']);
- its.forEach(function(x,i){if(!x.b&&!(+x.p>0))f.push(['[data-i="'+i+'"][data-k="p"]','Preço do item '+(i+1)+(x.n?' ('+String(x.n).slice(0,40)+')':'')])});
+ its.forEach(function(x,i){
+  if(x.b||x.inc||+x.p>0||kmGratuito(x))return;
+  if(x.km)f.push(['[data-ki="'+i+'"][data-kk="k"]','Distância do deslocamento']);
+  else f.push(['[data-i="'+i+'"][data-k="p"]','Preço do item '+(i+1)+(x.n?' ('+String(x.n).slice(0,40)+')':'')]);
+ });
  if(!$('agd').value)f.push(['agd','Data do serviço']);
  else if(!$('agh').value)f.push(['agh','Horário do serviço']);
  return f;

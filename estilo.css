@@ -1261,3 +1261,15 @@ html.pausado .cat-card.revelar .cat-card-foto > picture { filter: none; animatio
 .links a.mes-link { color: var(--ouro2); }
 .dep-mais { margin-top: 18px; text-align: center; }
 
+
+/* Busca na página inicial */
+.tz-localizar{max-width:650px;margin:0 auto 24px}
+.tz-localizar input{width:100%;min-height:50px;padding:12px 16px;background:#111113;color:#f5f2ec;border:1px solid #826937;border-radius:12px;font:inherit;font-size:16px}
+.tz-localizar input::placeholder{color:#bbb6ae}
+.tz-localizar :focus-visible{outline:2px solid var(--ouro2);outline-offset:3px}
+#tzAchados{margin-top:8px;background:#111113;border:1px solid #403725;border-radius:12px;overflow:auto;max-height:min(360px,48vh);overscroll-behavior:contain}
+#tzAchados a{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#faf7f0;padding:12px 16px;min-height:48px;line-height:1.35;text-decoration:none}
+#tzAchados a+a{border-top:1px solid #302c25}
+#tzAchados a:hover,#tzAchados a:focus-visible{background:#272219;outline-offset:-3px}
+#tzAchados small,#tzAchados [aria-hidden]{display:block;color:var(--ouro2)}
+#tzAchados small{margin-top:4px;font-size:13px}

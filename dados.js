@@ -39,8 +39,8 @@ const CAMPANHA = { natalAtivo: true, natalAte: '2026-12-31' };
    Preço, preço cheio e itens vêm do combo indicado (e dos ajustes dele no painel). Não aparece enquanto o Natal estiver no ar. */
 const OFERTA_MES = { de: '2027-01-01', ate: '2027-01-31', combo: 'combo-brilho-plus', nome: 'Combo Verão', mes: 'janeiro', lema: 'Seu carro perdeu o brilho e está cheio de marcas?' };
 
-/* Taxa de deslocamento, como o gerador de orçamentos calcula (ida e volta, 5 km livres). */
-const OBS_DESLOCAMENTO = 'Atendimento a domicílio: os primeiros 5 km rodados não são cobrados. Acima disso, R$ 2,50 por km rodado (ida e volta), contando a partir da Rua Hill Moraes, 362.';
+/* Taxa de deslocamento, como o gerador de orçamentos calcula (limite aplicado à ida). */
+const OBS_DESLOCAMENTO = 'Atendimento a domicílio: deslocamento gratuito até 5 km de ida a partir da Rua Hill Moraes, 362. Acima de 5 km, cobramos R$ 2,50 por km sobre toda a distância de ida. A volta já está incluída.';
 
 /* Perfil no Google: aparece no topo e nos depoimentos. O que estiver salvo no painel (tela Site) vale mais do que isto aqui.
    perfil: página da TZ no Google Maps. avaliar: link que já abre a caixa de escrever a avaliação (termina em /review). */
