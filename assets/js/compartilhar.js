@@ -22,12 +22,29 @@
   function fimNatal() {
     try { var d = typeof dataFimNatal === 'function' ? dataFimNatal() : null; return d ? d.toLocaleDateString('pt-BR') : ''; } catch (e) { return ''; }
   }
+  function linkPublico(el) {
+    var sec = el.closest('section[data-cat], #natal, #pacotes, #oferta-mes');
+    var id = sec && sec.id, caminho = typeof PAGINAS !== 'undefined' && PAGINAS[id] || '';
+    var ancora = el.id || id || 'servicos';
+    return 'https://' + SITE + '/' + caminho.split('#')[0] + '#' + encodeURIComponent(ancora);
+  }
+  function copiarLink(el, alvo, msg) {
+    var botao = document.createElement('button');
+    botao.type = 'button'; botao.textContent = 'Copiar link direto';
+    botao.onclick = function () {
+      var link = linkPublico(alvo);
+      function manual() { prompt('Copie o link:', link); }
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
+      navigator.clipboard.writeText(link).then(function () { msg.textContent = 'Link copiado. Cole na conversa.'; }, manual);
+    };
+    el.querySelector('.tzc-acoes').appendChild(botao);
+  }
   function ler(art) {
     var natalSec = !!art.closest('#natal'), pacote = art.classList.contains('pacote');
     var selos = Array.prototype.map.call(art.querySelectorAll('.selos .selo'), txt).filter(function (s) { return s && s !== 'Natal'; });
     var temNatal = natalSec || !!art.querySelector('.selo-natal') || !!art.querySelector('.precos s');
     var d = {
-      titulo: semSr(art.querySelector('h3')),
+      link: linkPublico(art), titulo: semSr(art.querySelector('h3')),
       selo: natalSec ? 'Oferta de Natal' : pacote ? 'Pacote promocional' : temNatal && art.querySelector('.selo-natal') ? 'Oferta de Natal' : selos[0] || '',
       kicker: txt(art.querySelector('.kicker')),
       sub: txt(art.querySelector('.sub, .desc')),
@@ -62,6 +79,7 @@
         nota: (aPartir ? 'a partir de' : '') , cond: smalls.filter(function (x) { return !/a partir/i.test(x); }).join(' '),
       });
     });
+    if (/^Válid[oa] até/i.test(d.kicker)) d.validade = d.kicker;
     if (natalSec || (d.natal && art.querySelector('.selo-natal'))) { var f = fimNatal(); if (f) d.validade = 'Válido até ' + f; }
     Array.prototype.forEach.call(art.querySelectorAll('.obs'), function (o) { var t = txt(o); if (/^Válid[oa] até/i.test(t)) d.validade = t.replace(/\.$/, ''); });
     return d;
@@ -71,7 +89,9 @@
   var cacheImg = {};
   function carregar(src) {
     if (!src) return Promise.resolve(null);
-    if (!cacheImg[src]) cacheImg[src] = new Promise(function (ok) { var i = new Image(); i.decoding = 'async'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; });
+    if (!cacheImg[src]) cacheImg[src] = new Promise(function (ok) { var i = new Image(); i.decoding = 'async'; var timer = setTimeout(falha, 8000);
+      function falha() { clearTimeout(timer); delete cacheImg[src]; ok(null); }
+      i.onload = function () { clearTimeout(timer); ok(i); }; i.onerror = falha; i.crossOrigin = 'anonymous'; i.src = src; });
     return cacheImg[src];
   }
   function fontes() {
@@ -85,7 +105,8 @@
     return linhas;
   }
   function corta(ctx, linhas, max, larg) {
-    if (linhas.length <= max) return linhas;
+    if (linhas.length <= max && linhas.every(function (l) { return ctx.measureText(l).width <= larg; })) return linhas;
+    max = Math.min(max, linhas.length); if (!max) return [];
     var r = linhas.slice(0, max), u = r[max - 1];
     while (u.length && ctx.measureText(u + '…').width > larg) u = u.slice(0, -1).trim();
     r[max - 1] = u + '…';
@@ -111,7 +132,7 @@
       B.push({ font: font, cor: cor, linhas: ls, lh: lh, gap: gap, extra: extra || {} });
     };
     var fT = Math.round((story ? 104 : 88) * k), fS = Math.round(30 * Math.max(k, .82)), fI = Math.round(30 * Math.max(k, .8));
-    if (d.kicker && d.kicker.toLowerCase() !== d.titulo.toLowerCase()) add('700 ' + Math.round(34 * k) + 'px ' + FT, OURO, d.kicker.toUpperCase(), 1, 6, { esp: 3 });
+    if (d.kicker && d.kicker !== d.validade && d.kicker.toLowerCase() !== d.titulo.toLowerCase()) add('700 ' + Math.round(34 * k) + 'px ' + FT, OURO, d.kicker.toUpperCase(), 1, 6, { esp: 3 });
     add('800 ' + fT + 'px ' + FT, TXT, d.titulo.toUpperCase(), 3, Math.round(18 * k), { lh: .98 });
     if (d.sub) add('400 ' + fS + 'px ' + FI, MUT, d.sub, story ? 3 : 2, Math.round(22 * k), { lh: 1.32 });
     var maxIt = Math.max(3, Math.round((story ? 10 : 6) * k)), it = d.itens.slice(0, maxIt);
@@ -143,17 +164,17 @@
     /* Selo */
     if (selo) {
       ctx.font = '700 30px ' + FT; if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-      var st = selo.toUpperCase(), sw = ctx.measureText(st).width + 48;
+      var st = selo.toUpperCase(), sw = Math.min(422, ctx.measureText(st).width + 48);
       ctx.fillStyle = ouroGrad(ctx, W - 84 - sw, 0, W - 84, 0); rret(ctx, W - 84 - sw, my + 6, sw, 58, 29); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.fillText(st, W - 84 - sw + 24, my + 46);
+      ctx.fillStyle = '#111'; ctx.fillText(st, W - 84 - sw + 24, my + 46, sw - 48);
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     }
   }
   /* Rodapé: linha de validade, WhatsApp, Instagram e site */
   function rodape(ctx, W, H, story, rod, linha) {
     /* Rodapé: validade, WhatsApp, Instagram, site */
-    var fy = H - rod + 34;
-    if (linha) { ctx.textAlign = 'center'; ctx.font = '600 28px ' + FI; ctx.fillStyle = MUT; ctx.fillText(linha, W / 2, fy); ctx.textAlign = 'left'; fy += 20; }
+    var fy = H - rod + 30;
+    if (linha) { ctx.textAlign = 'center'; ctx.font = '600 28px ' + FI; ctx.fillStyle = MUT; ctx.fillText(linha, W / 2, fy, W - 160); ctx.textAlign = 'left'; fy += 12; }
     else fy -= 10;
     var lyb = fy + (story ? 34 : 26), alt = story ? 104 : 92;
     ctx.fillStyle = ouroGrad(ctx, 60, 0, W - 60, 0); rret(ctx, 60, lyb, W - 120, alt, alt / 2); ctx.fill();
@@ -167,9 +188,9 @@
     ctx.save(); ctx.strokeStyle = '#111'; ctx.lineWidth = 4; rret(ctx, ix + 4, cy - 18, 36, 36, 10); ctx.stroke(); ctx.beginPath(); ctx.arc(ix + 22, cy, 8, 0, 7); ctx.stroke(); ctx.restore();
     ctx.fillStyle = '#111'; ctx.font = '700 40px ' + FT; ctx.fillText(ins, ix + 52, cy + 14);
     ctx.textAlign = 'center'; ctx.font = '500 24px ' + FI; ctx.fillStyle = 'rgba(244,242,238,.55)';
-    ctx.fillText('Fortaleza · a domicílio ou no nosso espaço · ' + SITE, W / 2, lyb + alt + (story ? 40 : 34)); ctx.textAlign = 'left';
+    ctx.fillText('Fortaleza · a domicílio ou no nosso espaço · ' + SITE, W / 2, lyb + alt + (story ? 38 : 32)); ctx.textAlign = 'left';
   }
-  function alturaPrecos(d, k) { var n = Math.min(d.precos.length, 6); return n ? 40 + n * Math.round(78 * k) + (d.economia ? 56 : 0) : 0; }
+  function alturaPrecos(d, k) { var n = d.precos.length; return n ? 40 + n * Math.round(78 * k) + (d.economia ? 56 : 0) : 0; }
 
   function desenhar(d, fmt) {
     var F = FORMATOS[fmt], W = F.w, H = F.h, story = fmt === 'story';
@@ -196,6 +217,26 @@
       cabecalho(ctx, W, H, logo, d.selo);
       /* Rodapé e preços: reserva espaço e encaixa o texto no meio */
       var rod = story ? 280 : 240;
+      if (d.precos.length > 6) {
+        var top = story ? 534 : 320, bottom = H - rod - 18;
+        var passo = Math.min(story ? 88 : 70, Math.floor((bottom - top - 28) / d.precos.length));
+        ctx.fillStyle = '#09090b'; ctx.fillRect(30, top - 107, W - 60, bottom - top + 108);
+        ctx.font = '800 62px ' + FT; ctx.fillStyle = TXT;
+        ctx.fillText(d.titulo.toUpperCase(), 84, top - 34, W - 168);
+        ctx.fillStyle = 'rgba(255,255,255,.05)'; rret(ctx, 60, top, W - 120, passo * d.precos.length + 26, 24); ctx.fill();
+        d.precos.forEach(function (p, j) {
+          var y = top + 13 + passo * (j + .68);
+          var val = [p.de && 'de ' + p.de + ' por', p.nota, p.por, p.cond].filter(Boolean).join(' ');
+          ctx.textAlign = 'right'; ctx.fillStyle = OURO2; ctx.font = '700 ' + Math.min(42, Math.floor(passo * .66)) + 'px ' + FT;
+          var w = Math.min(430, ctx.measureText(val).width);
+          ctx.fillText(val, W - 94, y, 430);
+          ctx.textAlign = 'left'; ctx.fillStyle = TXT; ctx.font = '500 ' + Math.min(30, Math.floor(passo * .53)) + 'px ' + FI;
+          ctx.fillText(p.rot, 94, y, W - 214 - w);
+          if (j) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(94, top + 13 + j * passo, W - 188, 1); }
+        });
+        rodape(ctx, W, H, story, rod, d.validade || 'Valores sujeitos a avaliação');
+        return cv;
+      }
       var k = 1, m, hp, topo = fh - (story ? 70 : 40), dispo;
       for (var i = 0; i < 12; i++) {
         m = blocos(ctx, d, W, k, story); hp = alturaPrecos(d, k);
@@ -217,7 +258,7 @@
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
       /* Caixa de preços */
       if (d.precos.length) {
-        var py = H - rod - hp, lin = d.precos.slice(0, 6), lh = Math.round(78 * k);
+        var py = H - rod - hp, lin = d.precos, lh = Math.round(78 * k);
         ctx.fillStyle = 'rgba(255,255,255,.04)'; rret(ctx, 60, py, W - 120, hp - 10, 28); ctx.fill();
         ctx.strokeStyle = 'rgba(216,176,98,.45)'; ctx.lineWidth = 2; ctx.stroke();
         var yy = py + 20;
@@ -227,7 +268,7 @@
           var x = W - 100;
           ctx.textAlign = 'right';
           ctx.font = '800 ' + Math.round(62 * k) + 'px ' + FT; ctx.fillStyle = ouroGrad(ctx, 0, base - 60, 0, base);
-          ctx.fillText(p.por + (p.cond ? '' : ''), x, base);
+          ctx.fillText(p.por, x, base);
           var wpor = ctx.measureText(p.por).width;
           x -= wpor + 18;
           if (p.de) {
@@ -236,26 +277,26 @@
             ctx.strokeStyle = MUT; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - wd - 2, base - 16); ctx.lineTo(x + 2, base - 16); ctx.stroke();
             x -= wd + 14;
             ctx.fillText('de', x, base - 6); x -= ctx.measureText('de').width + 10;
-          } else if (p.nota) {
+          } if (p.nota) {
             ctx.font = '500 ' + Math.round(26 * k) + 'px ' + FI; ctx.fillStyle = MUT; ctx.fillText(p.nota, x, base - 6); x -= ctx.measureText(p.nota).width + 10;
           }
           ctx.textAlign = 'left';
-          if (p.rot) {
+          if (p.rot || p.cond) {
             ctx.font = '600 ' + Math.round(32 * k) + 'px ' + FI; ctx.fillStyle = TXT;
-            var rl = corta(ctx, [p.rot], 1, Math.max(120, x - 100 - 10));
+            var rl = [p.rot];
             ctx.font = '600 ' + Math.round(32 * k) + 'px ' + FI;
-            var r1 = p.rot; while (r1.length > 3 && ctx.measureText(r1).width > x - 100 - 10) r1 = r1.slice(0, -2).trim() + '…';
+            var r1 = [p.rot, p.cond].filter(Boolean).join(' · '); while (r1.length > 3 && ctx.measureText(r1).width > x - 100 - 10) r1 = r1.slice(0, -2).trim() + '…';
             ctx.fillText(r1 || rl[0], 100, base - 6);
           }
           if (j < lin.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(100, yy + 4, W - 200, 2); }
         });
-        if (d.economia) { ctx.textAlign = 'center'; ctx.font = '700 ' + 30 + 'px ' + FI; ctx.fillStyle = OURO2; ctx.fillText(d.economia, W / 2, py + hp - 34); ctx.textAlign = 'left'; }
+        if (d.economia) { ctx.textAlign = 'center'; ctx.font = '700 ' + 30 + 'px ' + FI; ctx.fillStyle = OURO2; ctx.fillText(d.economia, W / 2, py + hp - 34, W - 200); ctx.textAlign = 'left'; }
       }
       rodape(ctx, W, H, story, rod, d.validade ? d.validade + ' · sujeito a avaliação do veículo' : '');
       return cv;
     });
   }
-  var paraBlob = function (cv) { return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/jpeg', .92); }); };
+  var paraBlob = function (cv) { return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b && b.size) ok(b); else no(new Error('Imagem vazia')); }, 'image/jpeg', .92); }); };
 
   /* Texto que vai junto (ou para copiar e colar no WhatsApp) */
   function texto(d) {
@@ -265,11 +306,11 @@
     if (d.brindes.length) t.push('', d.brindeTit + ':'), d.brindes.forEach(function (i) { t.push('🎁 ' + i); });
     if (d.precos.length) {
       t.push('');
-      d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
+      d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' + (p.nota ? p.nota + ' ' : '') : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
     }
     if (d.economia) t.push(d.economia);
     if (d.validade) t.push(d.validade + '.');
-    t.push('', 'Agende: wa.me/' + EMP.whatsapp + ' · Instagram @' + EMP.instagram, 'https://' + SITE + '/');
+    t.push('', 'Agende: https://wa.me/' + EMP.whatsapp + ' · Instagram @' + EMP.instagram, d.link || 'https://' + SITE + '/');
     return t.join('\n');
   }
 
@@ -277,7 +318,7 @@
   var jspdfP = null;
   function jspdf() {
     if (window.jspdf) return Promise.resolve(window.jspdf);
-    if (!jspdfP) jspdfP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = url('assets/js/jspdf.umd.min.js'); s.onload = function () { ok(window.jspdf); }; s.onerror = no; document.head.appendChild(s); });
+    if (!jspdfP) jspdfP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = url('assets/js/jspdf.umd.min.js'); s.onload = function () { ok(window.jspdf); }; s.onerror = function () { jspdfP = null; s.remove(); no(new Error('PDF indisponível')); }; document.head.appendChild(s); });
     return jspdfP;
   }
   function pdfDe(cv) {
@@ -307,6 +348,7 @@
     + '.tzc-cat-p{margin-top:6px!important}.tzc-cat{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:#b3aea5;font:500 14px/1.1 Inter,system-ui,sans-serif;cursor:pointer;transition:color .25s}.tzc-cat:hover{color:#f2d79b}.tzc-cat svg{width:17px;height:17px;color:#d8b062}'
     + '.tzc-info{margin:-4px 0 12px;color:#b3aea5;font-size:14px}.tzc-varias{justify-content:flex-start;gap:10px;overflow-x:auto;padding:10px;scroll-snap-type:x mandatory}.tzc-varias img{flex:none;scroll-snap-align:center;max-width:78%}.tzc-varias img:only-child{margin:auto;max-width:100%}'
     + '.tzc-msg{min-height:20px;margin-top:10px;color:#b3aea5;font-size:13px;text-align:center}';
+  css += '.tzc-p{overscroll-behavior:contain;max-height:94dvh}.tzc-msg button{display:block;width:100%;min-height:44px;margin-top:6px;border:1px solid #80652f;border-radius:10px;background:#17171a;color:#f2d79b}.tzc button:focus-visible{outline:2px solid #f2d79b;outline-offset:2px}.tzc-cab{position:sticky;top:-18px;background:#111113;z-index:2;padding:8px 0}.tzc-x{flex:none}.tzc-varias img{max-width:95%}';
   var ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 
   function podeArquivo(f) { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
@@ -329,7 +371,8 @@
       + '<p class="tzc-msg" aria-live="polite"></p></div>';
     document.body.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, msg = $('.tzc-p > .tzc-msg');
-    var fechar = function () { aberto = false; el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
+    copiarLink(el, art, msg);
+    var fechar = function () { aberto = false; Object.keys(arquivos).forEach(function (k) { if (arquivos[k].url) URL.revokeObjectURL(arquivos[k].url); }); el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
     var tecla = function (e) { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', tecla);
     el.addEventListener('click', function (e) { if (e.target === el) fechar(); });
@@ -343,7 +386,7 @@
         return paraBlob(cv);
       }).then(function (b) {
         reg.file = new File([b], nomeArq(d.titulo) + '-' + f + '.jpg', { type: 'image/jpeg' });
-        reg.url = URL.createObjectURL(b);
+        if (aberto) reg.url = URL.createObjectURL(b);
         return reg;
       });
       arquivos[f] = reg;
@@ -352,17 +395,18 @@
     function mostrar() {
       $('[data-a=img]').disabled = true;
       $('.tzc-prev').innerHTML = '<span class="tzc-msg">Montando a imagem…</span>';
-      gerar(fmt).then(function (r) {
-        if (!aberto) return;
+      msg.textContent = ''; var pedido = fmt;
+      gerar(pedido).then(function (r) {
+        if (!aberto || pedido !== fmt) return;
         $('.tzc-prev').innerHTML = '<img alt="Prévia da imagem de ' + d.titulo.replace(/"/g, '&quot;') + '" src="' + r.url + '">';
         $('[data-a=img]').disabled = false;
-      }).catch(function () { $('.tzc-prev').innerHTML = '<span class="tzc-msg">Não deu para montar a imagem. Tente de novo.</span>'; });
+      }).catch(function () { if (!aberto || pedido !== fmt) return; $('.tzc-prev').innerHTML = '<span class="tzc-msg">Não deu para montar a imagem. Tente de novo.</span>'; });
     }
     Array.prototype.forEach.call(el.querySelectorAll('.tzc-fmt button'), function (b) {
       b.onclick = function () { fmt = b.dataset.f; el.querySelectorAll('.tzc-fmt button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); mostrar(); };
     });
     /* O PDF usa a arte "conversa e post": gera em segundo plano para o botão já compartilhar no toque. */
-    gerar('post').then(function () { return pdf; }).then(function () { if (aberto) $('[data-a=pdf]').disabled = !pdfF; });
+    gerar('post').then(function () { return pdf; }).then(function () { if (aberto) { $('[data-a=pdf]').disabled = !pdfF; if (!pdfF) $('[data-a=pdf]').textContent = 'PDF indisponível agora'; } }).catch(function () { if (aberto) $('[data-a=pdf]').textContent = 'PDF indisponível agora'; });
     mostrar();
 
     function enviar(file) {
@@ -398,9 +442,9 @@
     if (natal) itens.forEach(function (d) { if (d.selo === 'Oferta de Natal') d.selo = ''; });
     var f = natal ? fimNatal() : '';
     return {
-      titulo: semSr(h2) || 'Serviços', intro: natal ? '' : txt(intro), natal: natal, itens: itens,
+      link: linkPublico(sec), titulo: semSr(h2) || 'Serviços', intro: natal ? '' : txt(intro), natal: natal, itens: itens,
       selo: natal ? 'Ofertas de Natal' : sec.id === 'combos' ? 'Combos' : 'Catálogo',
-      linha: natal && f ? 'Válidas até ' + f + ' · sujeito a avaliação do veículo' : 'Valores sujeitos a avaliação do veículo',
+      linha: natal && f ? 'Válidas até ' + f + ' · sujeito a avaliação do veículo' : 'Valores sujeitos a avaliação',
       foto: (itens.filter(function (d) { return d.foto; })[0] || {}).foto || fotoPagina(sec),
     };
   }
@@ -411,7 +455,7 @@
     ctx.font = '400 26px ' + FI; r.sub = d.sub ? corta(ctx, quebrar(ctx, d.sub, larg), 2, larg) : [];
     var fonte = (d.destaques && d.destaques.length ? d.destaques : d.itens).slice(0, nIt || 0);
     ctx.font = '500 25px ' + FI; r.itens = fonte.map(function (t) { return corta(ctx, [t], 1, larg - 40)[0]; });
-    r.precos = d.precos.slice(0, 14);
+    r.precos = d.precos.slice();
     /* Tabelas longas (PPF localizado, adicionais) usam linhas mais baixas para caber inteiras. */
     r.lin = r.precos.length > 5 ? 44 : 56;
     r.h = 26 + (d.selo ? 34 : 0) + r.nome.length * 48 + (r.sub.length ? 8 + r.sub.length * 34 : 0) + (r.itens.length ? 10 + r.itens.length * 36 : 0) + 14 + r.precos.length * r.lin + 18;
@@ -433,6 +477,11 @@
     medidas.forEach(function (m) {
       var dispo = H - rod - topoDe(pags.length) - 20;
       if (at.length && usado + m.h > dispo) { pags.push(at); at = []; usado = 0; }
+      dispo = H - rod - topoDe(pags.length) - 20;
+      if (m.h > dispo && m.precos.length) {
+        var ajuste = Math.ceil((m.h - dispo) / m.precos.length);
+        m.lin -= ajuste; m.h -= ajuste * m.precos.length;
+      }
       at.push(m); usado += m.h + gap;
     });
     if (at.length) pags.push(at);
@@ -461,10 +510,10 @@
       cabecalho(ctx, W, H, logo, cat.selo);
       /* Título da categoria */
       var y = n === 0 ? fh - (story ? 10 : 0) : 200;
-      var tit = cat.titulo.toUpperCase() + (n > 0 ? ' (continuação)' : ''), tam = n === 0 ? (story ? 96 : 84) : 64;
+      var tit = cat.titulo.toUpperCase(), tam = n === 0 ? (story ? 96 : 84) : 64;
       ctx.fillStyle = TXT; ctx.font = '800 ' + tam + 'px ' + FT;
       while (tam > 50 && ctx.measureText(tit).width > W - 168) { tam -= 4; ctx.font = '800 ' + tam + 'px ' + FT; }
-      ctx.fillText(corta(ctx, quebrar(ctx, tit, W - 168), 1, W - 168)[0], 84, y);
+      ctx.fillText(tit, 84, y, W - (n ? 296 : 168));
       if (P.pags.length > 1) { ctx.textAlign = 'right'; ctx.font = '600 24px ' + FI; ctx.fillStyle = MUT; ctx.fillText((n + 1) + ' de ' + P.pags.length, W - 84, 186); ctx.textAlign = 'left'; }
       if (n === 0 && cat.intro) {
         ctx.font = '400 28px ' + FI; ctx.fillStyle = MUT;
@@ -496,9 +545,9 @@
             var wd = ctx.measureText(p.de).width; ctx.fillText(p.de, xr, base - 4);
             ctx.strokeStyle = MUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xr - wd - 2, base - 12); ctx.lineTo(xr + 2, base - 12); ctx.stroke();
             xr -= wd + 10; ctx.fillText('de', xr, base - 4); xr -= ctx.measureText('de').width + 10;
-          } else if (p.nota) { ctx.fillText(p.nota, xr, base - 4); xr -= ctx.measureText(p.nota).width + 10; }
+          } if (p.nota) { ctx.fillText(p.nota, xr, base - 4); xr -= ctx.measureText(p.nota).width + 10; }
           ctx.textAlign = 'left';
-          var rot = p.rot || (p.cond ? p.cond : '');
+          var rot = [p.rot, p.cond].filter(Boolean).join(' · ');
           if (rot) { ctx.font = '600 ' + (m.lin < 56 ? 24 : 26) + 'px ' + FI; ctx.fillStyle = TXT; ctx.fillText(corta(ctx, [rot], 1, Math.max(80, xr - tx - 12))[0], tx, base - 4); }
           if (j < m.precos.length - 1) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(tx, ty + 2, tr - tx, 2); }
         });
@@ -514,10 +563,11 @@
     cat.itens.forEach(function (d) {
       t.push('', '*' + d.titulo + '*');
       if (d.sub) t.push(d.sub);
-      d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
+      d.precos.forEach(function (p) { t.push((p.rot ? p.rot + ': ' : '') + (p.de ? 'de ~' + p.de + '~ por ' + (p.nota ? p.nota + ' ' : '') : p.nota ? p.nota + ' ' : '') + '*' + p.por + '*' + (p.cond ? ' ' + p.cond : '')); });
+      if (d.validade && !cat.natal) t.push(d.validade + '.');
       if (d.brindes.length) t.push('🎁 ' + d.brindeTit + ': ' + d.brindes.join(', '));
     });
-    t.push('', cat.linha + '.', 'Agende: wa.me/' + EMP.whatsapp + ' · Instagram @' + EMP.instagram, 'https://' + SITE + '/');
+    t.push('', cat.linha + '.', 'Agende: https://wa.me/' + EMP.whatsapp + ' · Instagram @' + EMP.instagram, cat.link || 'https://' + SITE + '/');
     return t.join('\n');
   }
 
@@ -535,7 +585,8 @@
       + '<p class="tzc-msg" aria-live="polite"></p></div>';
     document.body.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, msg = $('.tzc-p > .tzc-msg');
-    var fechar = function () { aberto = false; el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
+    copiarLink(el, sec, msg);
+    var fechar = function () { aberto = false; Object.keys(pronto).forEach(function (k) { pronto[k].urls.forEach(function (u) { URL.revokeObjectURL(u); }); }); el.remove(); document.removeEventListener('keydown', tecla); if (foco && foco.focus) foco.focus(); };
     var tecla = function (e) { if (e.key === 'Escape') fechar(); };
     document.addEventListener('keydown', tecla);
     el.addEventListener('click', function (e) { if (e.target === el) fechar(); });
@@ -544,25 +595,29 @@
 
     function gerar(f) {
       if (gerado[f]) return gerado[f];
+      gerado[f] = fontes().then(function () {
       var P = paginar(cat, f), cvs = [];
-      var cadeia = P.pags.reduce(function (pr, _, n) { return pr.then(function () { return desenharLista(cat, f, P, n).then(function (cv) { cvs.push(cv); }); }); }, Promise.resolve());
-      gerado[f] = cadeia.then(function () {
+      var cadeia = P.pags.reduce(function (pr, _, n) { return pr.then(function () { if (!aberto) throw new Error('fechado'); return desenharLista(cat, f, P, n).then(function (cv) { cvs.push(cv); }); }); }, Promise.resolve());
+      return cadeia.then(function () {
         return Promise.all(cvs.map(paraBlob)).then(function (bs) {
-          pronto[f] = { cvs: cvs, files: bs.map(function (b, i) { return new File([b], base + '-' + (i + 1) + '-' + f + '.jpg', { type: 'image/jpeg' }); }), urls: bs.map(function (b) { return URL.createObjectURL(b); }) };
+          if (f === 'story') { cvs.forEach(function (cv) { cv.width = 0; }); cvs.length = 0; }
+          pronto[f] = { cvs: cvs, files: bs.map(function (b, i) { return new File([b], base + '-' + (i + 1) + '-' + f + '.jpg', { type: 'image/jpeg' }); }), urls: bs.map(function (b) { return aberto ? URL.createObjectURL(b) : ''; }) };
           return pronto[f];
         });
+      });
       });
       return gerado[f];
     }
     function mostrar() {
       var bi = $('[data-a=img]'); bi.disabled = true;
       $('.tzc-prev').innerHTML = '<span class="tzc-msg">Montando o catálogo…</span>';
-      gerar(fmt).then(function (r) {
-        if (!aberto) return;
+      msg.textContent = ''; var pedido = fmt;
+      gerar(pedido).then(function (r) {
+        if (!aberto || pedido !== fmt) return;
         $('.tzc-prev').innerHTML = r.urls.map(function (u, i) { return '<img alt="Página ' + (i + 1) + ' do catálogo" src="' + u + '">'; }).join('');
         bi.innerHTML = ICO + (r.files.length === 1 ? 'Enviar imagem' : 'Enviar as ' + r.files.length + ' imagens');
         bi.disabled = false;
-      }).catch(function () { $('.tzc-prev').innerHTML = '<span class="tzc-msg">Não deu para montar o catálogo. Tente de novo.</span>'; });
+      }).catch(function () { if (!aberto || pedido !== fmt) return; $('.tzc-prev').innerHTML = '<span class="tzc-msg">Não deu para montar o catálogo. Tente de novo.</span>'; });
     }
     Array.prototype.forEach.call(el.querySelectorAll('.tzc-fmt button'), function (b) {
       b.onclick = function () { fmt = b.dataset.f; el.querySelectorAll('.tzc-fmt button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); mostrar(); };
@@ -573,12 +628,12 @@
     gerar('post').then(function (r) {
       return jspdf().then(function (J) {
         var pw = 540, ph = 675, doc = new J.jsPDF({ unit: 'px', format: [pw, ph], hotfixes: ['px_scaling'] });
-        r.cvs.forEach(function (cv, i) { if (i) doc.addPage([pw, ph]); doc.addImage(cv.toDataURL('image/jpeg', .88), 'JPEG', 0, 0, pw, ph); });
+        r.cvs.forEach(function (cv, i) { if (i) doc.addPage([pw, ph]); doc.addImage(cv.toDataURL('image/jpeg', .88), 'JPEG', 0, 0, pw, ph); cv.width = 0; });
         return cat.itens.reduce(function (pr, d, i) {
           return pr.then(function () {
             if (!aberto) throw new Error('fechado');
             bp.textContent = 'Montando o PDF (' + (i + 1) + ' de ' + cat.itens.length + ')…';
-            return desenhar(d, 'post').then(function (cv) { doc.addPage([pw, ph]); doc.addImage(cv.toDataURL('image/jpeg', .85), 'JPEG', 0, 0, pw, ph); });
+            return desenhar(d, 'post').then(function (cv) { doc.addPage([pw, ph]); doc.addImage(cv.toDataURL('image/jpeg', .85), 'JPEG', 0, 0, pw, ph); cv.width = 0; });
           });
         }, Promise.resolve()).then(function () { doc.setProperties({ title: 'Catálogo ' + cat.titulo + ' · TZ Auto Wash' }); return doc.output('blob'); });
       });
@@ -589,7 +644,14 @@
 
     function enviar(files) {
       msg.textContent = '';
-      var baixa = function () { files.forEach(function (f) { baixar(f, f.name); }); msg.textContent = files.length > 1 ? 'Arquivos baixados. Mande pelo WhatsApp.' : 'Arquivo baixado. Mande pelo WhatsApp.'; };
+      var baixa = function () {
+        if (files.length === 1) { baixar(files[0], files[0].name); msg.textContent = 'Download solicitado. Anexe o arquivo no WhatsApp.'; return; }
+        msg.textContent = 'Baixe cada página ou use o PDF completo.';
+        files.forEach(function (f, i) {
+          var a = document.createElement('button'); a.type = 'button'; a.textContent = 'Baixar página ' + (i + 1);
+          a.onclick = function () { baixar(f, f.name); }; msg.appendChild(a);
+        });
+      };
       var ok = false; try { ok = !!(navigator.canShare && navigator.share && navigator.canShare({ files: files })); } catch (e) { ok = false; }
       if (ok) navigator.share({ files: files, title: 'Catálogo ' + cat.titulo + ' · TZ Auto Wash' }).catch(function (e) { if (!e || e.name !== 'AbortError') baixa(); });
       else baixa();
@@ -614,7 +676,7 @@
       art.appendChild(b);
     });
     /* Catálogo inteiro: um botão no topo de cada categoria e das ofertas de Natal */
-    Array.prototype.forEach.call((raiz || document).querySelectorAll('section[data-cat], section#natal'), function (sec) {
+    Array.prototype.forEach.call((raiz || document).querySelectorAll('section[data-cat], section#natal, section#pacotes'), function (sec) {
       var h2 = sec.querySelector('h2');
       if (!h2 || sec.querySelector('.tzc-cat') || !sec.querySelector('article .precos')) return;
       var b = document.createElement('button');
